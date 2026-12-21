@@ -7,11 +7,18 @@ dependencies = [
     "numpy>=1.26",
     "scipy>=1.12",
     "matplotlib>=3.8",
-    "marimo>=0.9",
+    "ipywidgets>=8",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8",
+    "jupyterlab>=4",
+]
+web = [
+    "jupyterlite-core>=0.5",
+    "jupyterlite-pyodide-kernel>=0.5",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

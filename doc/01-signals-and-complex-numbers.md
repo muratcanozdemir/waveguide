@@ -14,7 +14,7 @@
 
 ## Interactive demo
 
-Open the [Stage 1 demo](demos/stage01_signals.html) to change frequency, amplitude, phase and time shift, and watch the sinusoid and phasor update.
+Open the [Stage 1 demo](demos/lab/index.html?path=stage01_signals/demo.ipynb) to change frequency, amplitude, phase and time shift, and watch the sinusoid and phasor update.
 
 ## Implementation
 

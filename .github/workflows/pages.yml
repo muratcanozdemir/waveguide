@@ -29,11 +29,13 @@ jobs:
           tar -xzf mdbook.tar.gz -C "$RUNNER_TEMP/bin" mdbook
           rm mdbook.tar.gz
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install Python dependencies
+        run: uv sync --frozen --all-groups
       - name: Test Python
         run: uv run --frozen pytest -q
       - name: Build book
         run: mdbook build
-      - name: Export demos
+      - name: Build demos (JupyterLite)
         run: scripts/build_demos.sh
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3

@@ -2,8 +2,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-.marimo/
 site/
-__marimo__/
 book/
 _site/
+_build/
+.jupyterlite.doit.db
