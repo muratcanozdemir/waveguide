@@ -1,0 +1,11 @@
+[book]
+title = "Waveguide"
+description = "Interactive implementations of the signals (ENS 211) and wireless communications (TE 412 / EE 413) curriculum"
+authors = ["Murat Can Ozdemir"]
+language = "en"
+src = "doc"
+
+[output.html]
+site-url = "/waveguide/"
+git-repository-url = "https://github.com/muratcanozdemir/waveguide"
+edit-url-template = "https://github.com/muratcanozdemir/waveguide/edit/main/{path}"

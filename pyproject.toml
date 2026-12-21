@@ -1,0 +1,25 @@
+[project]
+name = "waveguide"
+version = "0.1.0"
+description = "Interactive implementations of the signals and wireless curriculum"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "matplotlib>=3.8",
+    "ipywidgets>=8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "jupyterlab>=4",
+]
+web = [
+    "jupyterlite-core>=0.5",
+    "jupyterlite-pyodide-kernel>=0.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["implementations"]

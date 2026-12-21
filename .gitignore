@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+site/
+book/
+_site/
+_build/
+.jupyterlite.doit.db
