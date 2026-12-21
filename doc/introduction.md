@@ -1,6 +1,6 @@
 # Signals → Wireless: Reconstruction Curriculum
 
-Built from [`../chat.md`](../chat.md). It covers the two courses:
+It covers the two courses:
 
 - **ENS 211 — Signals** (reference: *Signal Processing First*, McClellan, Schafer, Yoder)
 - **TE 412 / EE 413 — Wireless Communications** (reference: *Wireless Communications*, Goldsmith)

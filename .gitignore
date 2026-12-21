@@ -5,4 +5,4 @@ __pycache__/
 .marimo/
 site/
 __marimo__/
-_site/
+book/
