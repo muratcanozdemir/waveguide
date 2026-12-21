@@ -10,14 +10,19 @@ tests, and an interactive Jupyter notebook.
 
 - `doc/`: the book (mdBook source), one chapter per stage
 - `implementations/stageNN_*/`: code (`signals.py`) and Jupyter notebooks (`demo.ipynb`)
+- `implementations/stage12_mimo_cellular/`: also the 3G, 4G and 5G scheduler Livebooks, with their Elixir code and tests in `elixir/`
 - `tests/`: pytest suite
 - `scripts/build_demos.sh`: builds the notebooks into a JupyterLite site under `book/demos/`
+- `scripts/sync_demos.py`: copies tested code into the notebooks and Livebooks; run it after editing that code
+- `scripts/run_livebooks.sh`: checks that the Livebooks evaluate
 
 ## Build
 
 ```bash
 uv sync --all-groups
 uv run pytest
+(cd implementations/stage12_mimo_cellular/elixir && mix test)   # Elixir 1.18+
+scripts/run_livebooks.sh
 mdbook build
 scripts/build_demos.sh
 ```
@@ -30,4 +35,6 @@ uv run jupyter lab implementations/stage01_signals/demo.ipynb
 
 The demos run in the browser on GitHub Pages through JupyterLite, so no local install is needed to use them.
 
-Scheduling-heavy cellular material from 3G onwards is implemented in Elixir (Livebook).
+Scheduling-heavy cellular material from 3G onwards is implemented in Elixir (Livebook). Open a `.livemd` file in [Livebook](https://livebook.dev) to run it.
+
+Every chapter ends with its references.

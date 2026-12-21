@@ -24,3 +24,164 @@
   - **5G (NR):** resource allocation with numerology and multi-user scheduling.
 
   Each demo simulates users as concurrent processes, so the scheduler's per-user state and time slots are explicit.
+
+## Diversity
+
+A single Rayleigh channel is often in a deep fade (Stage 9). **Diversity** sends or receives the same data over several branches that fade independently, so that all are rarely bad at once [1, 2]:
+
+| Kind | Branches | Independent when separated by more than |
+|---|---|---|
+| Time | repetitions or coded bits over time | the coherence time |
+| Frequency | subbands | the coherence bandwidth |
+| Spatial | antennas | about half a wavelength (rich scattering) |
+
+With L receive branches of SNR γᵢ [3]:
+
+| Combining | Output SNR | Mean gain in Rayleigh fading | Needs |
+|---|---|---|---|
+| Selection (SC) | max γᵢ | 1 + ½ + … + 1/L | the strongest branch |
+| Equal gain (EGC) | (Σ√γᵢ)²/L | 1 + (L − 1)π/4 | branch phases |
+| Maximal ratio (MRC) | Σ γᵢ | L | branch phases and amplitudes |
+
+MRC weights each branch by the conjugate of its channel gain and gives the highest possible output SNR. With L = 4 its mean gain is 4 (6 dB), against 2.08 (3.2 dB) for selection.
+
+The larger effect is on the **slope**. The outage probability of SC is (1 − e^{−γ₀/γ̄})^L ≈ (γ₀/γ̄)^L, and the BER with MRC falls as 1/γ̄^L. The exponent L is the **diversity order**. Array gain shifts a curve sideways; diversity order makes it steeper.
+
+## MIMO
+
+With N_t transmit and N_r receive antennas the channel is a matrix, y = Hx + n. Extra antennas can be used in two ways.
+
+**Space-time coding** spends them on reliability, without the transmitter knowing H. **Alamouti's scheme** [4] sends two symbols over two antennas and two symbol times:
+
+| | time 1 | time 2 |
+|---|---|---|
+| antenna 1 | s₁ | −s₂* |
+| antenna 2 | s₂ | s₁* |
+
+The two columns are orthogonal, so simple linear combining separates s₁ and s₂, each with gain |h₁|² + |h₂|². It has the diversity order of two-branch MRC, but 3 dB less SNR because the power is split between the antennas. Orthogonal designs extend it to more antennas, at a rate below one symbol per use [5].
+
+**Spatial multiplexing** spends them on rate: send a different stream on each antenna and separate them at the receiver, for instance by **zero forcing** (the pseudo-inverse of H), which amplifies noise when H is nearly singular. With rich scattering the capacity [6, 7]
+
+C = log₂ det(I + (SNR/N_t)·H·H^*) bit/s/Hz
+
+grows about **linearly** in min(N_t, N_r) at high SNR, without more power or bandwidth. An antenna system cannot have all of the diversity and all of the multiplexing gain at once [8].
+
+## Multiple access
+
+| | Users separated by | Characteristic |
+|---|---|---|
+| FDMA | frequency band | guard bands; first-generation cellular |
+| TDMA | time slot | guard times and synchronisation; GSM |
+| CDMA | spreading code | all use the whole band at once; 3G |
+
+**Walsh codes** are orthogonal: correlating the sum of all users with one code removes the others exactly, as long as the users are synchronised and there is no multipath. On a real uplink the codes are not orthogonal on arrival, and each user sees the others as noise. Then **power control** is essential, or a near user drowns a far one (the near–far problem) [1].
+
+For equal users with ideal coding, FDMA or TDMA (each using its full power budget in its share) reaches the sum rate log₂(1 + K·SNR). CDMA that treats other users as noise saturates near log₂e ≈ 1.44 bit/s/Hz. Joint decoding would recover the difference [2].
+
+**Resource allocation** then decides who gets how much. LTE and NR use **OFDMA**: users share a grid of frequency blocks and time slots, and the scheduler fills it (below).
+
+## Cellular systems
+
+**Frequency reuse.** The area is divided into hexagonal cells, each served by a base station, and the spectrum into N groups, one per cell of a **cluster** [9]. Hexagons tile with cluster sizes
+
+N = i² + ij + j² = 1, 3, 4, 7, 9, 12, …
+
+and the nearest co-channel cells are a **reuse distance** D = R·√(3N) apart, for cell radius R.
+
+**Co-channel interference.** With six first-tier interferers at distance about D and path-loss exponent n,
+
+SIR ≈ (D/R)^n/6 = (√(3N))^n/6
+
+For N = 7 and n = 4 this is 73.5, or 18.7 dB. The exact geometry at a cell corner, in `downlink_sir_db`, gives a little less. A larger N lowers interference but leaves each cell 1/N of the spectrum. CDMA, LTE and NR reuse every frequency in every cell (N = 1) and manage **inter-cell interference** by spreading, coding, power control and coordination between cells.
+
+**Channel assignment.** **Fixed** assignment gives each cell its own group. **Dynamic** assignment picks a channel, when a call arrives, that no neighbour is using. Some channels may be held back for handoffs, since dropping a call is worse than refusing one.
+
+**Handoff.** A moving terminal is passed to a new base station when that one is stronger. Without a margin, shadowing makes the choice flip back and forth (**ping-pong**). A **hysteresis** margin, often with a minimum time, prevents it, at the price of a later handoff. CDMA also allows **soft handoff**, connected to two stations at once.
+
+**System capacity.** With S channels per cell, offered traffic A (in erlangs) is blocked with the **Erlang B** probability. A large pool blocks less than two small ones with the same channels per user (**trunking efficiency**). Capacity per area grows by making cells smaller, since the same spectrum is then reused more often [9].
+
+## Scheduling: 3G, 4G, 5G
+
+A scheduler chooses, slot by slot, which user to serve using each user's reported channel quality.
+
+| Policy | Serve the user with the largest | Effect |
+|---|---|---|
+| Round robin | (take turns) | equal airtime, ignores the channel |
+| Max rate | rate rᵢ now | highest cell throughput, starves weak users |
+| Proportional fair | rᵢ / average throughput R̄ᵢ | serves each user near its own peaks |
+
+Proportional fairness maximises Σ log R̄ᵢ [10]; CDMA/HDR, the data system of the CDMA2000 family, was designed around it [11]. Serving whoever is at a peak turns fading into a gain: **multi-user diversity** [2]. Fairness is measured by **Jain's index** (Σxᵢ)²/(n·Σxᵢ²) [12].
+
+With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
+
+| Policy | HSDPA cell | HSDPA fairness | LTE cell | LTE fairness |
+|---|---|---|---|---|
+| Round robin | 6.2 Mbit/s | 0.65 | 15.2 Mbit/s | 0.59 |
+| Max rate | 13.4 Mbit/s | 0.30 | 36.6 Mbit/s | 0.28 |
+| Proportional fair | 8.8 Mbit/s | 0.71 | 23.3 Mbit/s | 0.65 |
+
+- **3G HSDPA** shares one high-speed channel in 2 ms intervals, scheduled in the base station (Node-B) [13].
+- **4G LTE** schedules 180 kHz resource blocks every 1 ms subframe, so users can be matched to good frequencies as well as good times [14].
+- **5G NR** adds a choice of **numerology** μ: subcarrier spacing 15·2^μ kHz and slot length 1/2^μ ms [15, 16]. Shorter slots cut waiting time. In the demo, small URLLC packets wait on average 1.6 ms at μ = 0 and 0.35 ms at μ = 2, while broadband throughput falls a little, partly because 20 MHz then holds fewer subcarriers in total [17].
+
+These are teaching models: rates come from a capacity formula with a fixed gap, and control signalling, retransmissions, interference and reporting delay are left out.
+
+## Interactive demo
+
+Open the [Stage 12 demo](demos/lab/index.html?path=stage12_mimo_cellular/demo.ipynb) for diversity, MIMO, multiple access, frequency reuse and handoff.
+
+The schedulers are Elixir Livebooks:
+
+- [3G HSDPA](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage12_mimo_cellular%2Fhsdpa.livemd)
+- [4G LTE](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage12_mimo_cellular%2Flte.livemd)
+- [5G NR](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage12_mimo_cellular%2Fnr.livemd)
+
+These links open the Livebook in your own Livebook installation.
+
+## Implementation
+
+The Python functions are in `implementations/stage12_mimo_cellular/signals.py`, and the tests are in `tests/test_stage12_mimo_cellular.py`.
+
+```python
+{{#include ../implementations/stage12_mimo_cellular/signals.py}}
+```
+
+The Elixir schedulers are in `implementations/stage12_mimo_cellular/elixir/`, tested with `mix test`.
+
+### 3G: HSDPA
+
+```elixir
+{{#include ../implementations/stage12_mimo_cellular/elixir/lib/hsdpa.ex}}
+```
+
+### 4G: LTE
+
+```elixir
+{{#include ../implementations/stage12_mimo_cellular/elixir/lib/lte.ex}}
+```
+
+### 5G: NR
+
+```elixir
+{{#include ../implementations/stage12_mimo_cellular/elixir/lib/nr.ex}}
+```
+
+## References
+
+1. A. Goldsmith, *Wireless Communications*, Cambridge University Press, 2005. Chapters 7, 10, 14 and 15. [doi:10.1017/CBO9780511841224](https://doi.org/10.1017/CBO9780511841224)
+2. D. Tse and P. Viswanath, *Fundamentals of Wireless Communication*, Cambridge University Press, 2005. Chapters 3, 6 and 7. [doi:10.1017/CBO9780511807213](https://doi.org/10.1017/CBO9780511807213)
+3. D. G. Brennan, "Linear diversity combining techniques", *Proceedings of the IRE*, vol. 47, pp. 1075–1102, 1959. [doi:10.1109/JRPROC.1959.287136](https://doi.org/10.1109/JRPROC.1959.287136)
+4. S. M. Alamouti, "A simple transmit diversity technique for wireless communications", *IEEE Journal on Selected Areas in Communications*, vol. 16, pp. 1451–1458, 1998. [doi:10.1109/49.730453](https://doi.org/10.1109/49.730453)
+5. V. Tarokh, H. Jafarkhani and A. R. Calderbank, "Space-time block codes from orthogonal designs", *IEEE Transactions on Information Theory*, vol. 45, pp. 1456–1467, 1999. [doi:10.1109/18.771146](https://doi.org/10.1109/18.771146)
+6. E. Telatar, "Capacity of multi-antenna Gaussian channels", *European Transactions on Telecommunications*, vol. 10, pp. 585–595, 1999. [doi:10.1002/ett.4460100604](https://doi.org/10.1002/ett.4460100604)
+7. G. J. Foschini and M. J. Gans, "On limits of wireless communications in a fading environment when using multiple antennas", *Wireless Personal Communications*, vol. 6, pp. 311–335, 1998. [doi:10.1023/A:1008889222784](https://doi.org/10.1023/A:1008889222784)
+8. L. Zheng and D. N. C. Tse, "Diversity and multiplexing: a fundamental tradeoff in multiple-antenna channels", *IEEE Transactions on Information Theory*, vol. 49, pp. 1073–1096, 2003. [doi:10.1109/TIT.2003.810646](https://doi.org/10.1109/TIT.2003.810646)
+9. V. H. Mac Donald, "Advanced mobile phone service: the cellular concept", *Bell System Technical Journal*, vol. 58, pp. 15–41, 1979. [doi:10.1002/j.1538-7305.1979.tb02209.x](https://doi.org/10.1002/j.1538-7305.1979.tb02209.x)
+10. F. P. Kelly, A. K. Maulloo and D. K. H. Tan, "Rate control for communication networks: shadow prices, proportional fairness and stability", *Journal of the Operational Research Society*, vol. 49, pp. 237–252, 1998. [doi:10.1057/palgrave.jors.2600523](https://doi.org/10.1057/palgrave.jors.2600523)
+11. A. Jalali, R. Padovani and R. Pankaj, "Data throughput of CDMA-HDR a high efficiency-high data rate personal communication wireless system", *IEEE VTC 2000-Spring*, pp. 1854–1858, 2000. [doi:10.1109/VETECS.2000.851593](https://doi.org/10.1109/VETECS.2000.851593)
+12. R. Jain, D. Chiu and W. Hawe, "A quantitative measure of fairness and discrimination for resource allocation in shared computer systems", DEC Research Report TR-301, 1984. [arXiv:cs/9809099](https://arxiv.org/abs/cs/9809099)
+13. 3GPP TS 25.214, *Physical layer procedures (FDD)*.
+14. 3GPP TS 36.213, *Evolved Universal Terrestrial Radio Access (E-UTRA); Physical layer procedures*.
+15. 3GPP TS 38.211, *NR; Physical channels and modulation*.
+16. 3GPP TS 38.214, *NR; Physical layer procedures for data*.
+17. 3GPP TS 38.101-1, *NR; User Equipment radio transmission and reception; Part 1: Range 1 Standalone*.
