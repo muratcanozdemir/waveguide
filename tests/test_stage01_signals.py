@@ -77,3 +77,22 @@ def test_aperiodic_step_has_no_period():
 def test_constant_signal_is_periodic_with_any_period():
     t = np.arange(0, 2.0, 1e-3)
     assert is_periodic(lambda s: np.ones_like(s), t)
+
+
+def test_discrete_period_needs_rational_frequency():
+    n = np.arange(0, 100)
+    assert fundamental_period(lambda k: np.cos(2 * np.pi * 0.3 * k), n) == 10
+    assert fundamental_period(np.cos, n) is None
+
+
+def test_same_frequency_sinusoids_add_as_phasors():
+    t = np.linspace(0, 2, 500)
+    X = phasor(1.0, 0.0, 3.0) + phasor(1.0, np.pi / 2, 4.0)
+    total = sinusoid(t, 1.0, 0.0, 3.0) + sinusoid(t, 1.0, np.pi / 2, 4.0)
+    assert np.allclose(total, sinusoid(t, 1.0, np.angle(X), abs(X)))
+
+
+def test_impulse_and_step_give_each_other():
+    n = np.arange(-5, 6)
+    assert np.allclose(unit_impulse_discrete(n), unit_step(n) - unit_step(n - 1))
+    assert np.allclose(np.cumsum(unit_impulse_discrete(n)), unit_step(n))
