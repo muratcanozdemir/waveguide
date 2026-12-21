@@ -21,6 +21,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v5
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19"
       - name: Install mdBook
         run: |
           curl -sSfL -o mdbook.tar.gz "https://github.com/rust-lang/mdBook/releases/download/$MDBOOK_VERSION/mdbook-$MDBOOK_VERSION-x86_64-unknown-linux-gnu.tar.gz"
@@ -33,6 +37,17 @@ jobs:
         run: uv sync --frozen --all-groups
       - name: Test Python
         run: uv run --frozen pytest -q
+      - name: Test Elixir
+        working-directory: implementations/stage12_mimo_cellular/elixir
+        run: |
+          mix format --check-formatted
+          mix compile --warnings-as-errors
+          mix test
+      - name: Run Livebooks
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          scripts/run_livebooks.sh
       - name: Build book
         run: mdbook build
       - name: Build demos (JupyterLite)
