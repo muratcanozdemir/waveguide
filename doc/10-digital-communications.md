@@ -13,3 +13,77 @@
 - [ ] Explain how fading changes BER compared with AWGN
 - [ ] Describe maximum-likelihood detection at a high level
 - [ ] Explain coding gain and why coding helps more under fading
+
+## Digital modulation
+
+Bits are grouped, k = log₂M at a time, into one of M **symbols**. Each symbol is a point of a **constellation** in the plane of the two carriers cos and sin (in-phase I and quadrature Q), written as one complex number [1].
+
+| Scheme | Points | Information in |
+|---|---|---|
+| BPSK | ±1 | sign |
+| M-PSK | M points on a circle | phase |
+| M-QAM | a square grid | amplitude and phase |
+
+**Gray labelling** gives neighbouring points labels that differ in one bit, so the most likely symbol error costs one bit: BER ≈ SER/k.
+
+## Detection
+
+The matched-filter receiver reduces each symbol to one complex number r = s + n, with n circular Gaussian of variance N₀. The **maximum-likelihood** detector picks the point that makes r most probable. With Gaussian noise that is simply the **nearest** point [1, 2]. In fading, r = h·s + n: divide by h first (coherent detection with a known channel).
+
+## Error rates over AWGN
+
+With Q(x) the Gaussian tail from Stage 8 [2, 3]:
+
+| Scheme | Symbol error rate |
+|---|---|
+| BPSK | Q(√(2·E_b/N₀)) |
+| QPSK | 2q − q², q = Q(√(E_s/N₀)) |
+| M-PSK, M > 4 | ≈ 2·Q(√(2E_s/N₀)·sin(π/M)) |
+| square M-QAM | 1 − (1 − p)², p = 2(1 − 1/√M)·Q(√(3E_s/((M−1)N₀))) |
+
+## SNR, Es/N0 and Eb/N0
+
+- E_s = energy per symbol, E_b = E_s/k = energy per information bit
+- received power P = E_s/T_s, noise power N = N₀B
+- SNR = P/N = (E_s/N₀)/(T_s·B) = (E_b/N₀)·(R_b/B), with R_b the bit rate
+
+With Nyquist pulses B = 1/T_s, so SNR = E_s/N₀ = k·E_b/N₀. With a rate-R code, E_s/N₀ = R·k·E_b/N₀. Compare schemes at equal E_b/N₀, which charges each for the energy per delivered bit.
+
+Worked example: BPSK needs E_b/N₀ ≈ 9.6 dB for BER 10⁻⁵. QPSK needs the same E_b/N₀ and carries twice the rate, so its SNR is 3 dB higher. 16-QAM needs about 4 dB more E_b/N₀ for twice the rate again.
+
+## Fading
+
+Over flat Rayleigh fading the instantaneous SNR is random, and errors are dominated by the deep fades. Averaging Q(√(2γ)) over an exponential γ with mean γ̄ gives [2]
+
+BER = ½(1 − √(γ̄/(1 + γ̄))) ≈ 1/(4γ̄)
+
+The BER falls only as 1/SNR instead of exponentially. BER 10⁻³ needs about 7 dB over AWGN but 24 dB over Rayleigh fading. Stage 12 recovers much of this with diversity.
+
+## Channel coding
+
+A code adds redundancy so that errors can be corrected. **Coding gain** is the reduction in the E_b/N₀ needed for a target BER, after paying for the extra bits.
+
+- **Hamming (7,4)** [4]: 4 data bits become 7. The minimum distance is 3, so it corrects any one error per word. The **syndrome** H·r names the wrong position.
+- **Convolutional code** with **Viterbi** decoding [5]: each output depends on the last few input bits. The Viterbi algorithm finds the most likely path through the trellis. Using **soft** values rather than hard bit decisions is worth about 2 dB.
+
+Under fading, errors come in bursts while the channel is deep. An **interleaver** spreads the bits of each codeword across different fades. A code of minimum distance d then has to suffer about d bad fades to fail (soft decisions), so BER falls like 1/γ̄^d instead of 1/γ̄: coding provides **diversity**, and its gain is much larger than on AWGN [2].
+
+## Interactive demo
+
+Open the [Stage 10 demo](demos/lab/index.html?path=stage10_digital_comms/demo.ipynb) to see noisy constellations, BER curves with and without fading, and coding gain.
+
+## Implementation
+
+The functions below are in `implementations/stage10_digital_comms/signals.py`, and the tests are in `tests/test_stage10_digital_comms.py`.
+
+```python
+{{#include ../implementations/stage10_digital_comms/signals.py}}
+```
+
+## References
+
+1. J. G. Proakis and M. Salehi, *Digital Communications*, 5th ed., McGraw-Hill, 2008.
+2. A. Goldsmith, *Wireless Communications*, Cambridge University Press, 2005. Chapters 5, 6 and 8. [doi:10.1017/CBO9780511841224](https://doi.org/10.1017/CBO9780511841224)
+3. D. Tse and P. Viswanath, *Fundamentals of Wireless Communication*, Cambridge University Press, 2005. Chapter 3. [doi:10.1017/CBO9780511807213](https://doi.org/10.1017/CBO9780511807213)
+4. R. W. Hamming, "Error detecting and error correcting codes", *Bell System Technical Journal*, vol. 29, pp. 147–160, 1950. [doi:10.1002/j.1538-7305.1950.tb00463.x](https://doi.org/10.1002/j.1538-7305.1950.tb00463.x)
+5. A. J. Viterbi, "Error bounds for convolutional codes and an asymptotically optimum decoding algorithm", *IEEE Transactions on Information Theory*, vol. 13, pp. 260–269, 1967. [doi:10.1109/TIT.1967.1054010](https://doi.org/10.1109/TIT.1967.1054010)
