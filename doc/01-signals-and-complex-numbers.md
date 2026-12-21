@@ -14,7 +14,7 @@
 
 ## Continuous and discrete time
 
-A **continuous-time** signal x(t) has a value at every real time t. A **discrete-time** signal x[n] is defined only for integer n: it is a sequence. Sampling gives one from the other, x[n] = x(n·Ts), where Ts is the sampling period (Stage 6).
+A **continuous-time** signal x(t) has a value at every real time t. A **discrete-time** signal x[n] is defined only for integer n: it is a sequence. Sampling gives one from the other, x[n] = x(n·Ts), where Ts is the sampling period (Stage 6) [1].
 
 The classification is about the time axis, not the values. A discrete-time signal can still take any real or complex value. A computer only holds samples, so the code below evaluates "continuous" signals on a fine grid.
 
@@ -35,7 +35,7 @@ With j² = −1, a complex number can be written in two ways:
 - rectangular: z = a + jb
 - polar: z = r·e^{jθ}, with r = |z| = √(a² + b²) and θ the angle of the point (a, b), `atan2(b, a)`
 
-**Euler's formula** links them: e^{jθ} = cos θ + j sin θ. It follows that cos θ = (e^{jθ} + e^{−jθ})/2 and sin θ = (e^{jθ} − e^{−jθ})/(2j).
+**Euler's formula** links them: e^{jθ} = cos θ + j sin θ [1]. It follows that cos θ = (e^{jθ} + e^{−jθ})/2 and sin θ = (e^{jθ} − e^{−jθ})/(2j).
 
 Add in rectangular form. Multiply in polar form: magnitudes multiply and angles add. The conjugate z* = a − jb = r·e^{−jθ} gives z·z* = |z|².
 
@@ -76,7 +76,7 @@ In continuous time δ(t) is zero for t ≠ 0 and has unit area. It is not an ord
 - δ(t) = du(t)/dt
 - ∫ x(t)·δ(t − t₀) dt = x(t₀) (sifting property)
 
-The sifting property is the basis of convolution in Stage 4.
+The sifting property is the basis of convolution in Stage 4 [2].
 
 ## Interactive demo
 
@@ -89,3 +89,8 @@ The functions below are in `implementations/stage01_signals/signals.py`, and the
 ```python
 {{#include ../implementations/stage01_signals/signals.py}}
 ```
+
+## References
+
+1. J. H. McClellan, R. W. Schafer and M. A. Yoder, *Signal Processing First*, Pearson Prentice Hall, 2003. Chapter 2 and Appendix A.
+2. A. V. Oppenheim and A. S. Willsky with S. H. Nawab, *Signals and Systems*, 2nd ed., Prentice Hall, 1997. Chapter 1.

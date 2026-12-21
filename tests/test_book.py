@@ -18,8 +18,6 @@ def test_chapter_is_complete(stage):
     assert (stage / "demo.ipynb").exists()
 
     body, separator, references = text.partition("\n## References\n")
-    if number == "01" and not separator:
-        pytest.skip("Stage 1 has no references yet")
     assert separator, "no References section"
     listed = [int(n) for n in re.findall(r"^(\d+)\. ", references, re.M)]
     assert listed == list(range(1, len(listed) + 1)) and listed
