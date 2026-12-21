@@ -1,0 +1,79 @@
+import numpy as np
+import pytest
+
+from stage01_signals.signals import (
+    complex_exponential,
+    fundamental_period,
+    is_periodic,
+    phasor,
+    sinusoid,
+    time_reflect,
+    time_scale,
+    time_shift,
+    unit_impulse_discrete,
+    unit_step,
+)
+
+
+def test_unit_step_values():
+    assert np.allclose(unit_step(np.array([-1.0, 0.0, 2.0])), [0.0, 1.0, 1.0])
+
+
+def test_discrete_impulse():
+    assert np.allclose(unit_impulse_discrete(np.arange(-2, 3)), [0, 0, 1, 0, 0])
+
+
+def test_complex_exponential_matches_euler():
+    t = np.linspace(0, 1, 50)
+    x = complex_exponential(t, freq_hz=3.0, phase_rad=0.4, amplitude=2.0)
+    assert np.allclose(x, 2.0 * (np.cos(2 * np.pi * 3 * t + 0.4) + 1j * np.sin(2 * np.pi * 3 * t + 0.4)))
+
+
+def test_sinusoid_is_real_part():
+    t = np.linspace(0, 1, 50)
+    assert np.allclose(sinusoid(t, 5.0, 0.3), np.real(complex_exponential(t, 5.0, 0.3)))
+
+
+def test_phasor_magnitude_and_angle():
+    X = phasor(freq_hz=1.0, phase_rad=np.pi / 2, amplitude=3.0)
+    assert abs(X) == pytest.approx(3.0)
+    assert np.angle(X) == pytest.approx(np.pi / 2)
+
+
+def test_time_shift_delays_signal():
+    t = np.linspace(0, 10, 1001)
+    x = lambda s: unit_step(s)
+    y = time_shift(x, t, t0=2.0)
+    assert y[t < 2].max() == 0.0 and y[t > 2.5].min() == 1.0
+
+
+def test_time_scale_compresses():
+    t = np.linspace(0, 2, 2001)
+    x = lambda s: np.sin(2 * np.pi * s)
+    y = time_scale(x, t, a=2.0)
+    assert np.allclose(y, np.sin(4 * np.pi * t))
+
+
+def test_time_reflect():
+    t = np.linspace(-1, 1, 201)
+    x = lambda s: unit_step(s)
+    assert np.allclose(time_reflect(x, t), unit_step(-t))
+
+
+def test_fundamental_period_of_sinusoid():
+    f = 4.0
+    t = np.arange(0, 2.0, 1e-3)
+    T = fundamental_period(lambda s: sinusoid(s, f), t)
+    assert T == pytest.approx(1 / f, abs=2e-3)
+    assert is_periodic(lambda s: sinusoid(s, f), t)
+
+
+def test_aperiodic_step_has_no_period():
+    # Window must contain the step edge: a constant (step on t >= 0 only) is periodic.
+    t = np.arange(-1.0, 1.0, 1e-3)
+    assert not is_periodic(unit_step, t)
+
+
+def test_constant_signal_is_periodic_with_any_period():
+    t = np.arange(0, 2.0, 1e-3)
+    assert is_periodic(lambda s: np.ones_like(s), t)
