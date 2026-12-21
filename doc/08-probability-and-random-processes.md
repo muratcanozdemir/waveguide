@@ -2,7 +2,7 @@
 
 **Goal:** Model noise and uncertainty.
 
-**Source:** Not covered in the ENS 211 syllabus (chat.md §3 lists probability as "limited coverage"). This stage is needed for TE 412 and comes from the mathematical foundations in chat.md §5.
+**Source:** Not covered in the ENS 211 syllabus. This stage is needed for TE 412 and comes from the mathematical foundations in the introduction.
 
 **Depends on:** Stages 1 and 3.
 

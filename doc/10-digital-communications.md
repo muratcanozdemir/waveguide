@@ -2,7 +2,7 @@
 
 **Goal:** Calculate BER and transmission performance.
 
-**Source topics (TE 412 / EE 413 §D, §G):** digital modulation, modulation over fading channels, signal detection, receiver performance, BER, SER, SNR, performance evaluation, channel coding, coding gain, coding under fading.
+**Source topics (TE 412 / EE 413):** digital modulation, modulation over fading channels, signal detection, receiver performance, BER, SER, SNR, performance evaluation, channel coding, coding gain, coding under fading.
 
 **Depends on:** Stages 7, 8 and 9.
 

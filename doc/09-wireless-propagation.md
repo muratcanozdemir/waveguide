@@ -2,7 +2,7 @@
 
 **Goal:** Model fading and multipath.
 
-**Source topics (TE 412 / EE 413 §A, §B, §C):** electromagnetic and free-space propagation, large-scale path loss, log-distance models, shadowing, multipath, small-scale fading, statistical channel models, Rayleigh and Rician fading, delay spread, Doppler spread, coherence time and bandwidth, flat and frequency-selective fading.
+**Source topics (TE 412 / EE 413):** electromagnetic and free-space propagation, large-scale path loss, log-distance models, shadowing, multipath, small-scale fading, statistical channel models, Rayleigh and Rician fading, delay spread, Doppler spread, coherence time and bandwidth, flat and frequency-selective fading.
 
 **Note:** Some items (coherence time, coherence bandwidth, flat vs. frequency-selective fading) are standard background concepts, not confirmed headings in the faculty syllabus.
 

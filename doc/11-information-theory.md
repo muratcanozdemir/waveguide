@@ -2,7 +2,7 @@
 
 **Goal:** Calculate channel capacity.
 
-**Source topics (TE 412 / EE 413 §E):** Shannon channel capacity, capacity of wireless channels, capacity under fading, spectral efficiency, bandwidth and power constraints, channel performance.
+**Source topics (TE 412 / EE 413):** Shannon channel capacity, capacity of wireless channels, capacity under fading, spectral efficiency, bandwidth and power constraints, channel performance.
 
 **Depends on:** Stages 8, 9 and 10.
 

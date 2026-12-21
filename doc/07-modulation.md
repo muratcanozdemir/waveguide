@@ -2,7 +2,7 @@
 
 **Goal:** Encode information onto carrier signals.
 
-**Source topics (ENS 211 §I):** amplitude modulation (AM), basic AM transmitter principles, AM demodulation, modulation in time and frequency domains.
+**Source topics (ENS 211):** amplitude modulation (AM), basic AM transmitter principles, AM demodulation, modulation in time and frequency domains.
 
 **Depends on:** Stages 2, 3 and 5.
 

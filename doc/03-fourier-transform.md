@@ -2,7 +2,7 @@
 
 **Goal:** Move between time and frequency domains.
 
-**Source topics (ENS 211 §F, plus §B):** CTFT, forward and inverse transforms, transforms of periodic and aperiodic signals, Laplace transform, Z-transform. The Laplace and Z-transforms appear in the archived 2021 syllabus.
+**Source topics (ENS 211):** CTFT, forward and inverse transforms, transforms of periodic and aperiodic signals, Laplace transform, Z-transform. The Laplace and Z-transforms appear in the archived 2021 syllabus.
 
 **Depends on:** Stage 2.
 

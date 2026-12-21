@@ -5,7 +5,7 @@ It covers the two courses:
 - **ENS 211 — Signals** (reference: *Signal Processing First*, McClellan, Schafer, Yoder)
 - **TE 412 / EE 413 — Wireless Communications** (reference: *Wireless Communications*, Goldsmith)
 
-This follows the dependency order from chat.md §4, not the original semester schedules.
+This follows a dependency order, not the original semester schedules.
 
 ## Stages
 
@@ -26,13 +26,13 @@ This follows the dependency order from chat.md §4, not the original semester sc
 
 ## Implementation language
 
-- **Python** for every stage: NumPy, SciPy, Matplotlib, and marimo demos. Each demo shows its code.
+- **Python** for every stage: NumPy, SciPy, Matplotlib, and Jupyter notebooks. Each demo shows its code.
 - **Elixir** (Livebook demos) for scheduling-heavy cellular material from **3G onwards**: packet scheduling, resource allocation, and multiple-access scheduling. Stage 12 has the Elixir parts, split by generation: 3G (HSDPA), 4G (LTE), 5G (NR).
 - Stages 1–11 are Python only. They cover physical-layer and generation-independent material, with no scheduler.
 
 ## Mathematical foundations
 
-Recover these first. They connect almost everything in both courses (chat.md §5):
+Recover these first. They connect almost everything in both courses:
 
 | Subject | Applications |
 |---|---|
@@ -51,4 +51,4 @@ Recover these first. They connect almost everything in both courses (chat.md §5
 
 - Work the stages in order. Each file lists what you should be able to do before moving on.
 - Tick the checklist in each file only when you can do the task without notes.
-- Note: some wireless topics are standard background concepts, not headings confirmed in the faculty syllabus (chat.md §2C). The stage files mark these.
+- Note: some wireless topics are standard background concepts, not headings confirmed in the faculty syllabus. The stage files mark these.

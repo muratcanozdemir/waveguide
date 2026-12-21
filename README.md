@@ -12,7 +12,6 @@ tests, and an interactive Jupyter notebook.
 - `implementations/stageNN_*/`: code (`signals.py`) and Jupyter notebooks (`demo.ipynb`)
 - `tests/`: pytest suite
 - `scripts/build_demos.sh`: builds the notebooks into a JupyterLite site under `book/demos/`
-- `docs/chat.md`: the original course notes the curriculum was built from
 
 ## Build
 

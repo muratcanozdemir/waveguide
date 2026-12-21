@@ -2,7 +2,7 @@
 
 **Goal:** Understand modern wireless architectures.
 
-**Source topics (TE 412 / EE 413 §F, §H, §I, §J):** diversity (time, frequency, spatial), selection combining, maximal ratio combining (MRC), multiple-antenna systems, MIMO, spatial multiplexing, space-time coding, multiple-access techniques (FDMA, TDMA, CDMA), resource allocation, cellular architecture, frequency reuse, channel assignment, handoff, inter-cell interference, system capacity.
+**Source topics (TE 412 / EE 413):** diversity (time, frequency, spatial), selection combining, maximal ratio combining (MRC), multiple-antenna systems, MIMO, spatial multiplexing, space-time coding, multiple-access techniques (FDMA, TDMA, CDMA), resource allocation, cellular architecture, frequency reuse, channel assignment, handoff, inter-cell interference, system capacity.
 
 **Depends on:** Stages 9–11.
 

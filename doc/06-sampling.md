@@ -2,7 +2,7 @@
 
 **Goal:** Understand discretisation and aliasing.
 
-**Source topics (ENS 211 §H):** sampling continuous-time signals, sampling theorem, Nyquist criterion, aliasing, bandlimited signals, reconstruction, interpolation, continuous-to-discrete conversion.
+**Source topics (ENS 211):** sampling continuous-time signals, sampling theorem, Nyquist criterion, aliasing, bandlimited signals, reconstruction, interpolation, continuous-to-discrete conversion.
 
 **Depends on:** Stages 3 and 5.
 
