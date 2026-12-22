@@ -16,6 +16,7 @@ Whole systems built from the stages.
 | [Acoustic modem](https://muratcanozdemir.github.io/waveguide/capstone-acoustic.html) | a file sent as sound, through a WAV file or between two computers |
 | [Adaptive link](https://muratcanozdemir.github.io/waveguide/capstone-adaptive.html) | modulation and code rate that follow the channel, with hybrid ARQ |
 | [MIMO-OFDM](https://muratcanozdemir.github.io/waveguide/capstone-mimo.html) | several antennas on the OFDM modem, for reliability or rate |
+| [Cellular network](https://muratcanozdemir.github.io/waveguide/capstone-cellular.html) | frequency reuse, handoff, call blocking and a scheduler in every cell |
 
 ## Layout
 
@@ -35,6 +36,7 @@ uv sync --all-groups
 uv run ruff check . && uv run ruff format --check .
 uv run pytest
 (cd implementations/stage12_mimo_cellular/elixir && mix test)   # Elixir 1.18+
+(cd capstone/cellular/elixir && mix test)
 scripts/run_livebooks.sh
 mdbook build                                                    # needs mdbook-katex (see below)
 scripts/build_demos.sh
