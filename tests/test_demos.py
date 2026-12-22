@@ -1,4 +1,5 @@
 """Every notebook runs, at the ends of every control, on the tested code."""
+
 import itertools
 import json
 import re
@@ -25,7 +26,9 @@ def _choices(control):
 @pytest.mark.parametrize("notebook", NOTEBOOKS, ids=lambda p: p.parent.name)
 def test_demo_runs(notebook, monkeypatch):
     calls = []
-    monkeypatch.setattr(ipywidgets, "interact", lambda function, /, **controls: calls.append((function, controls)))
+    monkeypatch.setattr(
+        ipywidgets, "interact", lambda function, /, **controls: calls.append((function, controls))
+    )
     monkeypatch.setattr(plt, "show", lambda: plt.close("all"))
     env = {}
     module_cells = 0
@@ -38,7 +41,7 @@ def test_demo_runs(notebook, monkeypatch):
             )
         # The install cell uses top-level await, and magics are not Python.
         if cell["cell_type"] == "code" and "micropip" not in source:
-            exec("".join(l for l in source.splitlines(True) if not l.startswith("%")), env)
+            exec("".join(line for line in source.splitlines(True) if not line.startswith("%")), env)
     assert module_cells == 1
     assert calls, "the demo has no interactive control"
 
@@ -53,7 +56,7 @@ def test_demo_runs(notebook, monkeypatch):
         for case in [c for c, _ in itertools.groupby(cases)]:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", RuntimeWarning)
-                function(**dict(zip(names, case)))
+                function(**dict(zip(names, case, strict=True)))
             plt.close("all")
 
 

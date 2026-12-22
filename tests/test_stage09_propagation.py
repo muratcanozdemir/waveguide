@@ -1,7 +1,6 @@
 import numpy as np
 import pytest
 from scipy.special import j0
-
 from stage09_propagation.signals import (
     channel_frequency_response,
     classify_channel,
@@ -20,7 +19,9 @@ from stage09_propagation.signals import (
 
 def test_free_space_loss():
     assert free_space_path_loss_db(1000, 2.4e9) == pytest.approx(100.05, abs=0.01)
-    assert free_space_path_loss_db(2000, 2.4e9) - free_space_path_loss_db(1000, 2.4e9) == pytest.approx(6.02, abs=0.01)
+    assert free_space_path_loss_db(2000, 2.4e9) - free_space_path_loss_db(1000, 2.4e9) == pytest.approx(
+        6.02, abs=0.01
+    )
 
 
 def test_log_distance():

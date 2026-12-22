@@ -1,7 +1,7 @@
 """The numbers in the chapters' exercise solutions agree with the chapter code."""
+
 import numpy as np
 import pytest
-
 from stage01_signals import signals as s1
 from stage02_fourier_series import signals as s2
 from stage03_fourier_transform import signals as s3

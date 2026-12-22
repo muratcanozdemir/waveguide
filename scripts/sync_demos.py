@@ -6,6 +6,7 @@ without installing the package. Each Livebook block after a `<!-- module: path -
 gets that file, so it runs on its own. Run this after editing either kind of source:
 uv run python scripts/sync_demos.py
 """
+
 import json
 import re
 from pathlib import Path

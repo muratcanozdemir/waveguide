@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage05_filtering.signals import (
     bandpass,
     continuous_response,

@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage07_modulation.signals import (
     am_efficiency,
     am_modulate,
@@ -17,7 +16,7 @@ m = np.cos(2 * np.pi * fm * t)
 
 def lines(x):
     f, a = spectrum(x, fs)
-    return {float(fi): float(round(ai, 6)) for fi, ai in zip(f, a) if ai > 1e-6}
+    return {float(fi): float(round(ai, 6)) for fi, ai in zip(f, a, strict=True) if ai > 1e-6}
 
 
 def test_am_spectrum_is_carrier_plus_two_sidebands():

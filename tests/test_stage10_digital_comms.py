@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage10_digital_comms.signals import (
     HAMMING_G,
     HAMMING_H,
@@ -18,13 +17,15 @@ from stage10_digital_comms.signals import (
 )
 
 
-@pytest.mark.parametrize("scheme, M", [("psk", 2), ("psk", 4), ("psk", 8), ("qam", 4), ("qam", 16), ("qam", 64)])
+@pytest.mark.parametrize(
+    "scheme, M", [("psk", 2), ("psk", 4), ("psk", 8), ("qam", 4), ("qam", 16), ("qam", 64)]
+)
 def test_unit_energy_and_gray_labels(scheme, M):
     points = constellation(scheme, M)
     assert np.mean(np.abs(points) ** 2) == pytest.approx(1)
     distance = np.abs(points[:, None] - points[None, :])
     nearest = distance[distance > 1e-9].min()
-    for i, j in zip(*np.nonzero(np.isclose(distance, nearest))):
+    for i, j in zip(*np.nonzero(np.isclose(distance, nearest)), strict=True):
         assert bin(i ^ j).count("1") == 1
     assert np.array_equal(detect(points, points), np.arange(M))
 
@@ -46,7 +47,7 @@ def test_simulation_matches_theory(scheme, M, ebn0_db):
 
 
 def test_bpsk_reference_point():
-    assert ber_bpsk(10 ** 0.96) == pytest.approx(1e-5, rel=0.05)  # 9.6 dB
+    assert ber_bpsk(10**0.96) == pytest.approx(1e-5, rel=0.05)  # 9.6 dB
 
 
 def test_rayleigh_fading_ber():

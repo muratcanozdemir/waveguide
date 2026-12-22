@@ -1,5 +1,4 @@
 import numpy as np
-
 from stage06_sampling.signals import (
     alias_frequency,
     is_aliased,

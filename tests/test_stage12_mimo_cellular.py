@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage12_mimo_cellular.signals import (
     alamouti_decode,
     alamouti_encode,

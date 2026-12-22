@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage04_lti_systems.signals import (
     convolve,
     convolve_continuous,

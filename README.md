@@ -20,6 +20,7 @@ tests, and an interactive Jupyter notebook.
 
 ```bash
 uv sync --all-groups
+uv run ruff check . && uv run ruff format --check .
 uv run pytest
 (cd implementations/stage12_mimo_cellular/elixir && mix test)   # Elixir 1.18+
 scripts/run_livebooks.sh
