@@ -65,6 +65,8 @@ jobs:
         run: mdbook build
       - name: Add the capstone demos
         run: uv run --frozen python scripts/build_web.py
+      - name: Run the capstone demos in a browser
+        run: uv run --frozen python scripts/check_demos.py
       - name: Build demos (JupyterLite)
         run: scripts/build_demos.sh
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
