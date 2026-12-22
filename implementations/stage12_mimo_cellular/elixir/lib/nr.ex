@@ -83,7 +83,7 @@ defmodule Nr do
     end
 
     def handle_call(:stats, _from, state),
-      do: {:reply, %{kind: state.kind, bits: state.total, latencies: state.latencies}, state}
+      do: {:reply, Map.take(state, [:kind, :total, :latencies, :queue]), state}
 
     defp arrivals(%{kind: :urllc, next_arrival: at} = state, now) when at <= now do
       queue = state.queue ++ [{at, state.packet_bits}]
@@ -147,6 +147,8 @@ defmodule Nr do
   @doc """
   Simulate. users is a list of keyword lists with :kind (:embb or :urllc) and :snr_db, and for
   URLLC optionally :packet_bits and :period_ms. Options: :numerology (0, 1, 2), :duration_ms, :seed.
+  The URLLC latencies cover delivered packets only. Packets still queued at the end are counted in
+  :urllc_undelivered, and :urllc_oldest_wait_ms is how long the oldest of them has waited.
   """
   def run(users, opts \\ []) do
     mu = Keyword.get(opts, :numerology, 1)
@@ -186,14 +188,18 @@ defmodule Nr do
     Enum.each(pids, &GenServer.stop/1)
 
     latencies = Enum.flat_map(stats, & &1.latencies)
-    embb_bits = for %{kind: :embb, bits: bits} <- stats, reduce: 0.0, do: (sum -> sum + bits)
+    end_ms = slots * slot_ms
+    waits = for %{queue: queue} <- stats, {at, _bits} <- queue, do: end_ms - at
+    embb_bits = for %{kind: :embb, total: bits} <- stats, reduce: 0.0, do: (sum -> sum + bits)
 
     %{
       embb_bps: embb_bits / (slots * slot_ms / 1000),
       urllc_packets: length(latencies),
       urllc_mean_ms: if(latencies == [], do: nil, else: Enum.sum(latencies) / length(latencies)),
       urllc_max_ms: Enum.max(latencies, fn -> nil end),
-      per_user_bits: Enum.map(stats, & &1.bits)
+      urllc_undelivered: length(waits),
+      urllc_oldest_wait_ms: Enum.max(waits, fn -> nil end),
+      per_user_bits: Enum.map(stats, & &1.total)
     }
   end
 end

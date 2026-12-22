@@ -122,7 +122,7 @@ With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
 
 - **3G HSDPA** shares one high-speed channel in 2 ms intervals, scheduled in the base station (Node-B) [13].
 - **4G LTE** schedules 180 kHz resource blocks every 1 ms subframe, so users can be matched to good frequencies as well as good times [14].
-- **5G NR** adds a choice of **numerology** $\mu$: subcarrier spacing $15 \cdot 2^\mu$ kHz and slot length $1/2^\mu$ ms [15, 16]. Shorter slots cut waiting time. In the demo, small URLLC packets wait on average 1.6 ms at $\mu = 0$ and 0.35 ms at $\mu = 2$, while broadband throughput falls a little, partly because 20 MHz then holds fewer subcarriers in total [17].
+- **5G NR** adds a choice of **numerology** $\mu$: subcarrier spacing $15 \cdot 2^\mu$ kHz and slot length $1/2^\mu$ ms [15, 16]. Shorter slots cut waiting time. In the demo, small URLLC packets wait on average 1.6 ms at $\mu = 0$ and 0.35 ms at $\mu = 2$, while broadband throughput falls a little, partly because 20 MHz then holds fewer subcarriers in total [17]. These means cover delivered packets only, so read them together with the number still queued, which grows when a user's channel is too weak for its traffic.
 
 These are teaching models: rates come from a capacity formula with a fixed gap, and control signalling, retransmissions, interference and reporting delay are left out.
 
