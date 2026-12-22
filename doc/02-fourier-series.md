@@ -70,6 +70,46 @@ $$a_k = \frac{\tau}{T_0}\, \mathrm{sinc}\left(\frac{k\tau}{T_0}\right), \quad \m
 
 As $T_0$ grows, the lines crowd together under a fixed sinc-shaped envelope whose first zero is at $1/\tau$. In the limit $T_0 \to \infty$ the signal is a single pulse and the line spectrum becomes a continuous one: the Fourier transform of Stage 3.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Find the Fourier series coefficients of $x(t) = 1 + 2\cos(2\pi f_0 t) + \sin(4\pi f_0 t)$ without integrating.
+
+<details>
+<summary>Solution</summary>
+
+Expand with Euler's formula and read off the factor of each exponential: $a_0 = 1$, $a_1 = a_{-1} = 1$, $a_2 = 1/(2j) = -j/2$ and $a_{-2} = j/2$. All others are 0.
+
+</details>
+
+**2.** A real signal has $a_0 = 2$, $a_1 = e^{j\pi/3}$, $a_{-1} = e^{-j\pi/3}$ and no other nonzero coefficients. Synthesise it.
+
+<details>
+<summary>Solution</summary>
+
+$x(t) = 2 + e^{j(2\pi f_0 t + \pi/3)} + e^{-j(2\pi f_0 t + \pi/3)} = 2 + 2\cos(2\pi f_0 t + \pi/3)$.
+
+</details>
+
+**3.** A pulse train of height 1 is on for a quarter of each period. Give the amplitudes of harmonics 0 to 4. Which harmonics are missing?
+
+<details>
+<summary>Solution</summary>
+
+$a_k = 0.25\, \mathrm{sinc}(k/4)$, so the amplitudes are 0.25, 0.225, 0.159, 0.075 and 0. Every fourth harmonic ($k = \pm 4, \pm 8, \dots$) is missing, because the sinc is zero there.
+
+</details>
+
+**4.** A pulse train has 0.5 ms pulses every 2 ms. What are the line spacing and the first zero of the envelope? What changes if the period doubles?
+
+<details>
+<summary>Solution</summary>
+
+The spacing is $1/T_0 = 500$ Hz and the first zero is at $1/\tau = 2$ kHz. With a 4 ms period the lines are 250 Hz apart. The zero stays at 2 kHz, because it depends only on the pulse width.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 2 demo](demos/lab/index.html?path=stage02_fourier_series/demo.ipynb) to choose a waveform, change the number of harmonics and the period, and watch the partial sum and the line spectrum.

@@ -67,6 +67,46 @@ Uncoded QPSK carries $\eta = 2$ and needs $E_b/N_0 = 9.6$ dB for BER $10^{-5}$. 
 
 In Rayleigh fading the gap is far larger still, about 40 dB for uncoded transmission at that BER, while the ergodic capacity is only a little below the AWGN one. Coding with interleaving and diversity recover much of the difference.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Find the capacity of a 200 kHz channel at 20 dB SNR.
+
+<details>
+<summary>Solution</summary>
+
+$C = 2 \times 10^5 \cdot \log_2(101) \approx 1.33$ Mbit/s.
+
+</details>
+
+**2.** Find the smallest $E_b/N_0$ for 4 bit/s/Hz, and for 1 bit/s/Hz.
+
+<details>
+<summary>Solution</summary>
+
+$(2^4 - 1)/4 = 3.75$, or 5.7 dB. For $\eta = 1$ it is $(2 - 1)/1 = 1$, or 0 dB. Higher spectral efficiency costs more energy per bit.
+
+</details>
+
+**3.** For Rayleigh fading with a mean SNR of 20 dB, compare the AWGN, ergodic and 1 % outage spectral efficiencies.
+
+<details>
+<summary>Solution</summary>
+
+AWGN: $\log_2 101 \approx 6.66$. Ergodic: $e^{0.01} E_1(0.01)/\ln 2 \approx 5.88$. 1 % outage: $\log_2(1 + 100 \cdot (-\ln 0.99)) \approx 1.00$ bit/s/Hz.
+
+</details>
+
+**4.** Uncoded BPSK carries 1 bit/s/Hz and needs 9.6 dB for BER $10^{-5}$. How far is it from capacity?
+
+<details>
+<summary>Solution</summary>
+
+Capacity allows $\eta = 1$ at 0 dB, so the gap is about 9.6 dB, which is what coding can aim to recover.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 11 demo](demos/lab/index.html?path=stage11_information_theory/demo.ipynb) to trade bandwidth against power, compare fading capacities and see water-filling.

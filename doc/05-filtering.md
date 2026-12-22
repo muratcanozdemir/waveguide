@@ -63,6 +63,55 @@ Manipulating the spectrum directly, for example setting unwanted bins to zero, i
 
 A digital filter can process an analog signal: sample at rate $f_s$, filter, and reconstruct. For inputs below $f_s/2$ the whole chain behaves as a continuous-time LTI system with response $H(f/f_s)$ [1]. Stage 6 shows why the limit is $f_s/2$.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Find the frequency response of $h = \{1, 0, -1\}$.
+
+<details>
+<summary>Solution</summary>
+
+$$H(F) = 1 - e^{-j4\pi F} = e^{-j2\pi F}\big(e^{j2\pi F} - e^{-j2\pi F}\big) = 2j \sin(2\pi F)\, e^{-j2\pi F}$$
+
+</details>
+
+**2.** For that filter, what is the gain in dB at $F = 0.25$, and by how many samples does it delay the signal?
+
+<details>
+<summary>Solution</summary>
+
+$\lvert H(0.25) \rvert = 2$, which is $20 \log_{10} 2 \approx 6$ dB. For $0 < F < 0.5$ the phase is $\pi/2 - 2\pi F$: a straight line of slope $-2\pi$, so the delay is 1 sample, $(L - 1)/2$ for $L = 3$ taps.
+
+</details>
+
+**3.** Classify $\{0.5, -0.5\}$, $\{0.25, 0.5, 0.25\}$ and $\{0.5, 0, -0.5\}$ as low-pass, high-pass or band-pass.
+
+<details>
+<summary>Solution</summary>
+
+Their gains are $\sin(\pi F)$, $\cos^2(\pi F)$ and $\lvert \sin 2\pi F \rvert$ for $0 \le F \le 0.5$. The first rises from 0 to 1 (**high-pass**), the second falls from 1 to 0 (**low-pass**), and the third is 0 at both ends and 1 at $F = 0.25$ (**band-pass**).
+
+</details>
+
+**4.** Filter $x = \{1, 1\}$ with $h = \{1, 1\}$ by convolution and again with 4-point DFTs.
+
+<details>
+<summary>Solution</summary>
+
+Convolution gives $\{1, 2, 1\}$. The 4-point DFT of each sequence is $\{2, 1 - j, 0, 1 + j\}$. The product is $\{4, -2j, 0, 2j\}$ and its inverse DFT is $\{1, 2, 1, 0\}$: the same result, followed by a zero.
+
+</details>
+
+**5.** What happens in the previous exercise with 2-point DFTs, and why?
+
+<details>
+<summary>Solution</summary>
+
+Both DFTs are $\{2, 0\}$, the product is $\{4, 0\}$ and the inverse is $\{2, 2\}$. Multiplying DFTs is **circular** convolution: the third output sample wraps round and adds to the first. Zero-padding to at least 3 points prevents it.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 5 demo](demos/lab/index.html?path=stage05_filtering/demo.ipynb) to design a filter and apply it to a sum of tones with noise.
