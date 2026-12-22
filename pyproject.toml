@@ -22,8 +22,8 @@ web = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["implementations"]
+testpaths = ["tests", "capstone"]
+pythonpath = ["implementations", "capstone"]
 
 [tool.ruff]
 line-length = 110

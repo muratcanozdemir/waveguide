@@ -6,12 +6,21 @@ tests, and an interactive Jupyter notebook.
 
 **Read the book:** <https://muratcanozdemir.github.io/waveguide/>
 
+## Capstones
+
+Whole systems built from the stages.
+
+| Capstone | What it is |
+|---|---|
+| [OFDM modem](https://muratcanozdemir.github.io/waveguide/capstone-ofdm.html) | bits to samples and back through multipath, carrier offset and noise |
+
 ## Layout
 
 - `doc/`: the book (mdBook source), one chapter per stage
 - `implementations/stageNN_*/`: code (`signals.py`) and Jupyter notebooks (`demo.ipynb`)
 - `implementations/stage12_mimo_cellular/`: also the 3G, 4G and 5G scheduler Livebooks, with their Elixir code and tests in `elixir/`
-- `tests/`: pytest suite
+- `capstone/`: the capstone packages, each with its tests beside it
+- `tests/`: pytest suite for the stages and the book
 - `scripts/build_demos.sh`: builds the notebooks into a JupyterLite site under `book/demos/`
 - `scripts/sync_demos.py`: copies tested code into the notebooks and Livebooks; run it after editing that code
 - `scripts/run_livebooks.sh`: checks that the Livebooks evaluate

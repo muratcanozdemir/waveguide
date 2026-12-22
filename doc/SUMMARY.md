@@ -19,3 +19,7 @@
 - [10. Digital communications](10-digital-communications.md)
 - [11. Information theory](11-information-theory.md)
 - [12. Diversity, MIMO and cellular](12-mimo-and-cellular.md)
+
+# Capstones
+
+- [OFDM modem](capstone-ofdm.md)
