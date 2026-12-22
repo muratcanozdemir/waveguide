@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.special import erfcinv, exp1
+
+# SciPy is imported where it is used: the browser demos then need not download it.
 
 
 def spectral_efficiency(snr):
@@ -25,6 +26,8 @@ def min_ebn0(efficiency):
 
 def ergodic_capacity_rayleigh(mean_snr):
     """E[log2(1 + g)] for exponential g: exp(1/m) E1(1/m) / ln 2. Receiver knows the channel."""
+    from scipy.special import exp1
+
     x = 1 / np.asarray(mean_snr, dtype=float)
     # exp(x) overflows below about -28.5 dB, so use the asymptotic series of exp(x) E1(x) there.
     small = np.minimum(x, 500.0)
@@ -65,5 +68,7 @@ def capacity_water_filling(mean_snr: float, gains) -> float:
 
 def snr_gap_db(efficiency: float, ber: float) -> float:
     """Extra Eb/N0 that uncoded Gray QPSK/BPSK needs beyond the Shannon limit, in dB."""
+    from scipy.special import erfcinv
+
     needed = float(erfcinv(2 * ber)) ** 2  # inverts BER = Q(sqrt(2 Eb/N0))
     return float(10 * np.log10(needed / min_ebn0(efficiency)))

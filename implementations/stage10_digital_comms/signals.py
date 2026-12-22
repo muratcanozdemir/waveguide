@@ -6,10 +6,13 @@ Constellations have unit average symbol energy, and point i carries the bits of 
 from __future__ import annotations
 
 import numpy as np
-from scipy.special import erfc
+
+# SciPy is imported where it is used: the browser demos then need not download it.
 
 
 def q_function(x):
+    from scipy.special import erfc
+
     return 0.5 * erfc(np.asarray(x, dtype=float) / np.sqrt(2))
 
 

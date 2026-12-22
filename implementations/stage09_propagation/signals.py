@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.special import erfc, i0e
+
+# SciPy is imported where it is used: the browser demos then need not download it.
 
 C = 299_792_458.0  # speed of light, m/s
 
@@ -32,6 +33,8 @@ def correlated_shadowing_db(distances_m, std_db: float, decorrelation_m: float, 
 
 def outage_probability(mean_rx_dbm, threshold_dbm: float, std_db: float):
     """P(received power < threshold) under log-normal shadowing."""
+    from scipy.special import erfc
+
     margin = np.asarray(mean_rx_dbm, dtype=float) - threshold_dbm
     return 0.5 * erfc(margin / (std_db * np.sqrt(2)))
 
@@ -73,6 +76,8 @@ def channel_frequency_response(delays_s, gains, f_hz):
 
 def rician_pdf(r, k_factor: float, mean_power: float = 1.0):
     """Envelope density with K = line-of-sight power / scattered power. K = 0 is Rayleigh."""
+    from scipy.special import i0e
+
     r = np.asarray(r, dtype=float)
     s = np.sqrt(k_factor * mean_power / (k_factor + 1))  # line-of-sight amplitude
     var = mean_power / (2 * (k_factor + 1))  # scattered power per dimension
