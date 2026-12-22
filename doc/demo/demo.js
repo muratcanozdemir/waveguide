@@ -41,6 +41,12 @@
     context.putImageData(data, 0, 0);
   }
 
+  function sound({ title, wav }) {
+    const player = element("audio", figure(title));
+    player.controls = true;
+    player.src = `data:audio/wav;base64,${wav}`;
+  }
+
   function points({ title, data, ideal }) {
     const size = 240;
     const canvas = element("canvas", figure(title));
@@ -60,6 +66,7 @@
 
   function show(result) {
     output.replaceChildren();
+    (result.audio ?? []).forEach(sound);
     (result.images ?? []).forEach(image);
     if (result.points) points(result.points);
     const list = element("dl", output);
@@ -75,7 +82,8 @@
         .filter((control) => control.name)
         .map((control) => {
           if (control.type === "checkbox") return [control.name, control.checked];
-          const number = Number(control.value);
+          // Typed text stays text, even when it looks like a number.
+          const number = control.type === "text" ? NaN : Number(control.value);
           return [control.name, Number.isNaN(number) ? control.value : number];
         })
     );

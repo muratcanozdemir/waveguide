@@ -11,4 +11,6 @@
 .demo-output canvas.demo-plot { image-rendering: auto; background: #fff; border-radius: 4px; }
 .demo-output dl { display: grid; grid-template-columns: auto auto; gap: 0.2em 1em; margin: 0; }
 .demo-output dt { font-weight: bold; }
-.demo-output dd { margin: 0; }
+.demo-output dd { margin: 0; white-space: pre-wrap; }
+.demo input[type="text"] { width: 20em; max-width: 60vw; }
+.demo-output dd { max-width: 30em; overflow-wrap: anywhere; }
