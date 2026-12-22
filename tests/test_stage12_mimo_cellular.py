@@ -124,3 +124,8 @@ def test_hysteresis_prevents_ping_pong():
     rx = np.stack([-80 + wobble, -80 - wobble])
     assert np.count_nonzero(np.diff(handoffs(rx, 0.0))) == 39
     assert np.count_nonzero(np.diff(handoffs(rx, 3.0))) == 0
+
+
+def test_mrc_outage_keeps_precision_for_small_ratios():
+    ratio = np.array([1e-4, 1e-5])
+    assert outage_mrc(ratio, 4) == pytest.approx(ratio**4 / 24, rel=1e-3, abs=0)
