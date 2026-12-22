@@ -1,0 +1,2 @@
+/* KaTeX can overflow a table by 1px, which shows a stray scrollbar. */
+.table-wrapper { overflow-y: hidden; }

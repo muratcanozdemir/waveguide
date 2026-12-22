@@ -15,56 +15,60 @@
 
 ## The idea
 
-A periodic signal with period T₀ can be written as a sum of complex exponentials whose frequencies are whole multiples of f₀ = 1/T₀ [1, 2]:
+A periodic signal with period $T_0$ can be written as a sum of complex exponentials whose frequencies are whole multiples of $f_0 = 1/T_0$ [1, 2]:
 
-**Synthesis:** x(t) = Σ aₖ e^{j2πkf₀t}, over all integers k
+**Synthesis**, over all integers $k$:
 
-**Analysis:** aₖ = (1/T₀) ∫ x(t) e^{−j2πkf₀t} dt, over any one period
+$$x(t) = \sum_{k=-\infty}^{\infty} a_k\, e^{j2\pi k f_0 t}$$
 
-The analysis formula works because the exponentials are **orthogonal** over a period: the average of e^{j2πkf₀t}·e^{−j2πmf₀t} is 1 when k = m and 0 otherwise. Multiplying x(t) by e^{−j2πmf₀t} and averaging therefore removes every term but the m-th.
+**Analysis**, over any one period:
 
-The series converges to x(t) wherever x is continuous and well behaved (the Dirichlet conditions), and to the midpoint of a jump where it is not [2].
+$$a_k = \frac{1}{T_0} \int_{T_0} x(t)\, e^{-j2\pi k f_0 t}\, dt$$
+
+The analysis formula works because the exponentials are **orthogonal** over a period: the average of $e^{j2\pi k f_0 t} \cdot e^{-j2\pi m f_0 t}$ is 1 when $k = m$ and 0 otherwise. Multiplying $x(t)$ by $e^{-j2\pi m f_0 t}$ and averaging therefore removes every term but the $m$-th.
+
+The series converges to $x(t)$ wherever $x$ is continuous and well behaved (the Dirichlet conditions), and to the midpoint of a jump where it is not [2].
 
 ## Coefficients: a worked example
 
 Take the square wave that is +1 on the first half of each period and −1 on the second.
 
-- a₀ is the average value, here 0.
-- For k ≠ 0, the two half-period integrals give aₖ = (1 − (−1)ᵏ)/(jπk).
+- $a_0$ is the average value, here 0.
+- For $k \neq 0$, the two half-period integrals give $a_k = \dfrac{1 - (-1)^k}{j\pi k}$.
 
-So aₖ = 2/(jπk) for odd k and 0 for even k. Pairing k with −k gives a real series:
+So $a_k = 2/(j\pi k)$ for odd $k$ and 0 for even $k$. Pairing $k$ with $-k$ gives a real series:
 
-x(t) = (4/π)·[sin(ω₀t) + sin(3ω₀t)/3 + sin(5ω₀t)/5 + …], with ω₀ = 2πf₀
+$$x(t) = \frac{4}{\pi} \left[ \sin \omega_0 t + \frac{\sin 3\omega_0 t}{3} + \frac{\sin 5\omega_0 t}{5} + \dots \right], \quad \omega_0 = 2\pi f_0$$
 
 Useful symmetries for a real signal:
 
-- a₋ₖ = aₖ*, so the amplitude spectrum is even and the phase spectrum is odd.
-- x even (x(−t) = x(t)) gives real aₖ. x odd gives imaginary aₖ.
-- Half-wave symmetry, x(t + T₀/2) = −x(t), removes all even harmonics.
+- $a_{-k} = a_k^{\ast}$, so the amplitude spectrum is even and the phase spectrum is odd.
+- $x$ even ($x(-t) = x(t)$) gives real $a_k$. $x$ odd gives imaginary $a_k$.
+- Half-wave symmetry, $x(t + T_0/2) = -x(t)$, removes all even harmonics.
 
 ## Synthesis and the Gibbs phenomenon
 
-A computer keeps finitely many terms, |k| ≤ K. For a smooth signal the error falls quickly as K grows. At a jump, the partial sum overshoots by about 9 % of the jump height. Adding terms makes the ripple narrower but not lower [3]. The overshoot is called the **Gibbs phenomenon**.
+A computer keeps finitely many terms, $\lvert k \rvert \le K$. For a smooth signal the error falls quickly as $K$ grows. At a jump, the partial sum overshoots by about 9 % of the jump height. Adding terms makes the ripple narrower but not lower [3]. The overshoot is called the **Gibbs phenomenon**.
 
-How fast |aₖ| decays tells you how smooth the signal is: 1/k for a signal with jumps (square wave), 1/k² for a continuous signal with corners (triangle wave).
+How fast $\lvert a_k \rvert$ decays tells you how smooth the signal is: $1/k$ for a signal with jumps (square wave), $1/k^2$ for a continuous signal with corners (triangle wave).
 
 ## Amplitude and phase spectra
 
-Plot |aₖ| and arg aₖ against frequency kf₀ to get a **line spectrum**. Each line is a **harmonic**: k = ±1 is the fundamental, k = ±2 the second harmonic, and so on. k = 0 is the DC term, the average value. A real cosine A cos(2πf₀t + φ) has two lines, at ±f₀, each of height A/2 and with phases ±φ.
+Plot $\lvert a_k \rvert$ and $\arg a_k$ against frequency $kf_0$ to get a **line spectrum**. Each line is a **harmonic**: $k = \pm 1$ is the fundamental, $k = \pm 2$ the second harmonic, and so on. $k = 0$ is the DC term, the average value. A real cosine $A \cos(2\pi f_0 t + \varphi)$ has two lines, at $\pm f_0$, each of height $A/2$ and with phases $\pm\varphi$.
 
 **Parseval's theorem** says the average power can be computed in either domain [2]:
 
-(1/T₀) ∫ |x(t)|² dt = Σ |aₖ|²
+$$\frac{1}{T_0} \int_{T_0} \lvert x(t) \rvert^2\, dt = \sum_{k=-\infty}^{\infty} \lvert a_k \rvert^2$$
 
-For the square wave the power is 1, and the two fundamental lines alone carry 8/π² ≈ 81 % of it.
+For the square wave the power is 1, and the two fundamental lines alone carry $8/\pi^2 \approx 81\,\%$ of it.
 
 ## Period and harmonic spacing
 
-Lines sit at kf₀ = k/T₀, so their spacing is 1/T₀. A longer period packs the lines closer together. For a pulse train with fixed pulse width τ, the coefficients are
+Lines sit at $kf_0 = k/T_0$, so their spacing is $1/T_0$. A longer period packs the lines closer together. For a pulse train with fixed pulse width $\tau$, the coefficients are
 
-aₖ = (τ/T₀)·sinc(kτ/T₀), with sinc(u) = sin(πu)/(πu)
+$$a_k = \frac{\tau}{T_0}\, \mathrm{sinc}\left(\frac{k\tau}{T_0}\right), \quad \mathrm{sinc}(u) = \frac{\sin \pi u}{\pi u}$$
 
-As T₀ grows, the lines crowd together under a fixed sinc-shaped envelope whose first zero is at 1/τ. In the limit T₀ → ∞ the signal is a single pulse and the line spectrum becomes a continuous one: the Fourier transform of Stage 3.
+As $T_0$ grows, the lines crowd together under a fixed sinc-shaped envelope whose first zero is at $1/\tau$. In the limit $T_0 \to \infty$ the signal is a single pulse and the line spectrum becomes a continuous one: the Fourier transform of Stage 3.
 
 ## Interactive demo
 

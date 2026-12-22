@@ -16,28 +16,28 @@
 
 ## Random variables
 
-A random variable X has a **cumulative distribution function** F(x) = P(X ≤ x) and, when it is continuous, a **probability density** p(x) = dF/dx. Probabilities are areas under p. The **mean** is E[X] = ∫ x·p(x) dx and the **variance** is E[(X − E[X])²] [1].
+A random variable $X$ has a **cumulative distribution function** $F(x) = P(X \le x)$ and, when it is continuous, a **probability density** $p(x) = dF/dx$. Probabilities are areas under $p$. The **mean** is $E[X] = \int x\, p(x)\, dx$ and the **variance** is $E[(X - E[X])^2]$ [1].
 
 | Distribution | Density | Mean | Variance | Where it appears |
 |---|---|---|---|---|
-| Uniform on (a, b) | 1/(b − a) | (a + b)/2 | (b − a)²/12 | unknown carrier phase |
-| Gaussian N(μ, σ²) | e^{−(x−μ)²/2σ²}/(σ√(2π)) | μ | σ² | thermal noise |
-| Rayleigh(σ) | (r/σ²)e^{−r²/2σ²}, r ≥ 0 | σ√(π/2) | (2 − π/2)σ² | fading envelope |
-| Exponential, mean Ω | e^{−x/Ω}/Ω, x ≥ 0 | Ω | Ω² | fading power |
+| Uniform on $(a, b)$ | $1/(b - a)$ | $(a + b)/2$ | $(b - a)^2/12$ | unknown carrier phase |
+| Gaussian $N(\mu, \sigma^2)$ | $e^{-(x - \mu)^2/2\sigma^2}/(\sigma\sqrt{2\pi})$ | $\mu$ | $\sigma^2$ | thermal noise |
+| Rayleigh($\sigma$) | $(r/\sigma^2)\, e^{-r^2/2\sigma^2}$, $r \ge 0$ | $\sigma\sqrt{\pi/2}$ | $(2 - \pi/2)\sigma^2$ | fading envelope |
+| Exponential, mean $\Omega$ | $e^{-x/\Omega}/\Omega$, $x \ge 0$ | $\Omega$ | $\Omega^2$ | fading power |
 
-The Gaussian CDF has no elementary form. Wireless texts use its tail, Q(x) = P(Z > x) for Z ~ N(0, 1), so P(X > a) = Q((a − μ)/σ). The Rayleigh envelope is √(A² + B²) for independent A, B ~ N(0, σ²), and its square is exponential with mean 2σ² [2].
+The Gaussian CDF has no elementary form. Wireless texts use its tail, $Q(x) = P(Z > x)$ for $Z \sim N(0, 1)$, so $P(X > a) = Q((a - \mu)/\sigma)$. The Rayleigh envelope is $\sqrt{A^2 + B^2}$ for independent $A, B \sim N(0, \sigma^2)$, and its square is exponential with mean $2\sigma^2$ [2].
 
 The **central limit theorem** says a sum of many small independent effects is close to Gaussian. That is why Gaussian models fit both thermal noise and the sum of many scattered radio paths.
 
 ## Random processes
 
-A **random process** x(t) is a random signal: one random variable for each time, or equivalently a random choice of a whole waveform, called a **realisation**. It is described by [1]
+A **random process** $x(t)$ is a random signal: one random variable for each time, or equivalently a random choice of a whole waveform, called a **realisation**. It is described by [1]
 
-- mean: m(t) = E[x(t)]
-- variance: E[|x(t) − m(t)|²]
-- autocorrelation: R(t₁, t₂) = E[x(t₁)·x*(t₂)]
+- mean: $m(t) = E[x(t)]$
+- variance: $E[\lvert x(t) - m(t) \rvert^2]$
+- autocorrelation: $R(t_1, t_2) = E[x(t_1)\, x^*(t_2)]$
 
-**Wide-sense stationary (WSS):** the mean is constant and the autocorrelation depends only on the lag τ = t₁ − t₂. Then R(0) is the average power and |R(τ)| ≤ R(0). Example: A·cos(2πft + Θ) with Θ uniform is WSS, with R(τ) = (A²/2)·cos 2πfτ. With a fixed phase it is not, because its mean changes with time.
+**Wide-sense stationary (WSS):** the mean is constant and the autocorrelation depends only on the lag $\tau = t_1 - t_2$. Then $R(0)$ is the average power and $\lvert R(\tau) \rvert \le R(0)$. Example: $A \cos(2\pi f t + \Theta)$ with $\Theta$ uniform is WSS, with $R(\tau) = (A^2/2) \cos 2\pi f \tau$. With a fixed phase it is not, because its mean changes with time.
 
 A process is **ergodic** when time averages of one realisation equal the ensemble averages. The estimators in the code assume this.
 
@@ -45,23 +45,23 @@ A process is **ergodic** when time averages of one realisation equal the ensembl
 
 The **Wiener–Khinchin theorem** states that the power spectral density of a WSS process is the Fourier transform of its autocorrelation [3, 4]:
 
-S(f) = ∫ R(τ) e^{−j2πfτ} dτ
+$$S(f) = \int R(\tau)\, e^{-j2\pi f \tau}\, d\tau$$
 
-S(f) ≥ 0, and its integral is the average power R(0). Through an LTI filter, S_y(f) = |H(f)|²·S_x(f).
+$S(f) \ge 0$, and its integral is the average power $R(0)$. Through an LTI filter, $S_y(f) = \lvert H(f) \rvert^2 S_x(f)$.
 
-Example: the first-order recursion x[n] = ρ·x[n − 1] + noise has R[m] = ρ^{|m|} at unit power, and so S(F) = (1 − ρ²)/(1 − 2ρ cos 2πF + ρ²). Slow correlation (ρ near 1) puts the power at low frequencies.
+Example: the first-order recursion $x[n] = \rho\, x[n - 1] + \text{noise}$ has $R[m] = \rho^{\lvert m \rvert}$ at unit power, and so $S(F) = (1 - \rho^2)/(1 - 2\rho \cos 2\pi F + \rho^2)$. Slow correlation ($\rho$ near 1) puts the power at low frequencies.
 
-The **periodogram** |X(F)|²/N of one block is a noisy estimate of S. Averaging over blocks reduces the variance.
+The **periodogram** $\lvert X(F) \rvert^2/N$ of one block is a noisy estimate of $S$. Averaging over blocks reduces the variance.
 
 ## Gaussian noise and SNR
 
 **Additive white Gaussian noise** (AWGN) is the standard receiver noise model [5, 6]:
 
-- additive: r(t) = s(t) + n(t)
-- white: flat PSD N₀/2 over all frequencies of interest, so samples are uncorrelated
+- additive: $r(t) = s(t) + n(t)$
+- white: flat PSD $N_0/2$ over all frequencies of interest, so samples are uncorrelated
 - Gaussian: each sample is normally distributed
 
-For thermal noise N₀ = k·T, with Boltzmann's constant k, about −174 dBm/Hz at 290 K. A receiver of bandwidth B and noise figure NF sees noise power N = −174 + 10·log₁₀B + NF dBm. The **signal-to-noise ratio** SNR = P/N decides how well symbols can be told apart (Stage 10) and how many bits per second are possible (Stage 11).
+For thermal noise $N_0 = kT$, with Boltzmann's constant $k$, about −174 dBm/Hz at 290 K. A receiver of bandwidth $B$ and noise figure NF sees noise power $N = -174 + 10 \log_{10} B + \text{NF}$ dBm. The **signal-to-noise ratio** $\text{SNR} = P/N$ decides how well symbols can be told apart (Stage 10) and how many bits per second are possible (Stage 11).
 
 ## Interactive demo
 
