@@ -15,3 +15,4 @@
 .demo input[type="text"] { width: 20em; max-width: 60vw; }
 .demo-output dd { max-width: 30em; overflow-wrap: anywhere; }
 .demo-output canvas.demo-wide { width: 480px; }
+.demo-output canvas.demo-map { cursor: crosshair; }
