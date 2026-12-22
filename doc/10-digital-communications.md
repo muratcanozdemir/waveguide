@@ -68,6 +68,55 @@ A code adds redundancy so that errors can be corrected. **Coding gain** is the r
 
 Under fading, errors come in bursts while the channel is deep. An **interleaver** spreads the bits of each codeword across different fades. A code of minimum distance $d$ then has to suffer about $d$ bad fades to fail (soft decisions), so BER falls like $1/\bar\gamma^d$ instead of $1/\bar\gamma$: coding provides **diversity**, and its gain is much larger than on AWGN [2].
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Find the symbol error rate of QPSK over AWGN at $E_s/N_0 = 10$ dB.
+
+<details>
+<summary>Solution</summary>
+
+$E_s/N_0 = 10$, so $q = Q(\sqrt{10}) \approx 7.8 \times 10^{-4}$ and the SER is $2q - q^2 \approx 1.6 \times 10^{-3}$.
+
+</details>
+
+**2.** 16-QAM with a rate-1/2 code runs at $E_b/N_0 = 10$ dB. Find $E_s/N_0$. With Gray labels, how does BER relate to SER?
+
+<details>
+<summary>Solution</summary>
+
+$E_s/N_0 = R k\, E_b/N_0 = 0.5 \cdot 4 \cdot 10 = 20$, or 13 dB. A symbol error usually costs one of the $k = 4$ bits, so BER is about SER/4.
+
+</details>
+
+**3.** Compare BPSK at a mean $E_b/N_0$ of 20 dB over Rayleigh fading with its approximation.
+
+<details>
+<summary>Solution</summary>
+
+Exactly, $\tfrac12 (1 - \sqrt{100/101}) \approx 2.5 \times 10^{-3}$, and $1/(4 \bar\gamma) = 2.5 \times 10^{-3}$. Over AWGN the BER at 20 dB would be negligible: deep fades dominate.
+
+</details>
+
+**4.** A QPSK receiver with points $(\pm 1 \pm j)/\sqrt2$ gets $r = 0.3 - 0.9j$. Which point does it choose when $h = 1$, and when $h = j$?
+
+<details>
+<summary>Solution</summary>
+
+With $h = 1$ the nearest point is $(1 - j)/\sqrt2$. With $h = j$, first divide: $r/h = -0.9 - 0.3j$, whose nearest point is $(-1 - j)/\sqrt2$.
+
+</details>
+
+**5.** What does the rate of the Hamming (7,4) code cost in $E_b/N_0$ per channel bit, and why can the code still help much more under fading?
+
+<details>
+<summary>Solution</summary>
+
+Each data bit's energy is spread over 7/4 channel bits, a cost of $10 \log_{10}(7/4) \approx 2.4$ dB, which error correction has to earn back. With interleaving over independent fades, a codeword fails only if several of its bits fade together, so BER falls with a higher power of $1/\bar\gamma$.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 10 demo](demos/lab/index.html?path=stage10_digital_comms/demo.ipynb) to see noisy constellations, BER curves with and without fading, and coding gain.

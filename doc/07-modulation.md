@@ -66,6 +66,46 @@ A low-pass filter removes the term at $2f_c$. The output is scaled by $\cos\thet
 
 Modulation is linear but **time-varying**, so it can create new frequencies, which no LTI system can. Modern digital systems use the same idea with two carriers 90° apart, cos and sin (Stage 10) [2].
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** For $s(t) = 10\, [1 + 0.5 \cos(2\pi \cdot 1000 t)] \cos(2\pi \cdot 10^5 t)$, give the spectral lines, the bandwidth and the fraction of power in the sidebands.
+
+<details>
+<summary>Solution</summary>
+
+A carrier of amplitude 10 at 100 kHz and sidebands of amplitude $A_c\mu/2 = 2.5$ at 99 and 101 kHz. The bandwidth is 2 kHz. The sideband fraction is $0.125/1.125 = 1/9 \approx 11\,\%$.
+
+</details>
+
+**2.** A transmitter has a 5 kHz message and a 1 MHz carrier. What should the audio filter and the final band-pass filter pass?
+
+<details>
+<summary>Solution</summary>
+
+The audio stage passes 0 to 5 kHz. After modulation and amplification, the band-pass filter keeps $f_c \pm B$, from 995 to 1005 kHz, and removes harmonics of the carrier.
+
+</details>
+
+**3.** A synchronous detector has a phase error of 60°. What does it do to the output? For an envelope detector with the same carrier and message, suggest an $RC$.
+
+<details>
+<summary>Solution</summary>
+
+The output is multiplied by $\cos 60^\circ = 0.5$, a 6 dB loss. The envelope detector needs $1\ \mu\text{s} \ll RC \ll 200\ \mu\text{s}$; about 20 µs works.
+
+</details>
+
+**4.** Where are the spectral lines of $\cos(2\pi f_m t) \cos(2\pi f_c t)$? Could an LTI filter produce it from the message?
+
+<details>
+<summary>Solution</summary>
+
+Two lines at $f_c - f_m$ and $f_c + f_m$ (and their negatives), each a cosine of amplitude one half, with none at $f_c$. An LTI filter cannot create a frequency that is not in its input, so this needs a time-varying operation.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 7 demo](demos/lab/index.html?path=stage07_modulation/demo.ipynb) to change the modulation index and compare both detectors.

@@ -30,3 +30,13 @@ def test_chapter_is_complete(stage):
 def test_relative_links_resolve(chapter):
     for target in re.findall(r"\]\(([^)#:?]+\.md)\)", chapter.read_text(encoding="utf-8")):
         assert (chapter.parent / target).exists(), target
+
+
+@pytest.mark.parametrize("stage", STAGES, ids=lambda p: p.name)
+def test_every_checklist_item_has_an_exercise(stage):
+    (chapter,) = ROOT.glob(f"doc/{stage.name[len('stage') : len('stage') + 2]}-*.md")
+    text = chapter.read_text(encoding="utf-8")
+    items = text.count("\n- [ ] ")
+    exercises = text.partition("\n## Exercises\n")[2].partition("\n## ")[0]
+    assert [int(n) for n in re.findall(r"^\*\*(\d+)\.\*\* ", exercises, re.M)] == list(range(1, items + 1))
+    assert exercises.count("<details>") == exercises.count("</details>") == items

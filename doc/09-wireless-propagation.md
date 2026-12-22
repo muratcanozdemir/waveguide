@@ -92,6 +92,64 @@ With a line-of-sight path, the envelope is **Rician** with factor $K$ = (line-of
 
 Clarke's model adds scattered waves arriving uniformly from all angles [6]. The gain's autocorrelation is then $J_0(2\pi f_D \tau)$, which `fading_process` reproduces.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** At 900 MHz, find the free-space path loss at 100 m, and the log-distance loss with $n = 3.5$ and $d_0 = 1$ m.
+
+<details>
+<summary>Solution</summary>
+
+Free space: $20 \log_{10}(4\pi d f/c) \approx 71.5$ dB. Log-distance: the loss at 1 m is 31.5 dB, plus $10 \cdot 3.5 \cdot \log_{10} 100 = 70$ dB, about 101.5 dB.
+
+</details>
+
+**2.** Shadowing has $\sigma = 8$ dB and the fade margin is 8 dB. What is the outage probability?
+
+<details>
+<summary>Solution</summary>
+
+$P_\text{out} = Q(8/8) = Q(1) \approx 0.16$. In dB the received power is Gaussian, so the power ratio is log-normal.
+
+</details>
+
+**3.** A channel has two paths of equal power, 1 µs apart. Find the rms delay spread and the coherence bandwidth.
+
+<details>
+<summary>Solution</summary>
+
+The delays are 0.5 µs either side of their mean, so $\sigma_\tau = 0.5$ µs and $B_c \approx 1/(5 \sigma_\tau) = 400$ kHz.
+
+</details>
+
+**4.** Find the maximum Doppler shift and coherence time for 100 km/h at 2 GHz.
+
+<details>
+<summary>Solution</summary>
+
+$v = 27.8$ m/s, so $f_D = v f_c/c \approx 185$ Hz and $T_c \approx 0.423/f_D \approx 2.3$ ms.
+
+</details>
+
+**5.** For the channel of the last two exercises, classify a signal with 20 kHz bandwidth and 50 µs symbols, and one with 5 MHz bandwidth and 0.2 µs symbols.
+
+<details>
+<summary>Solution</summary>
+
+20 kHz is below the 400 kHz coherence bandwidth and 50 µs is far below 2.3 ms: **flat, slow**. 5 MHz is well above the coherence bandwidth: **frequency-selective, slow**.
+
+</details>
+
+**6.** With Rayleigh fading, how often is the power more than 10 dB below its mean? Which model suits a satellite link in clear view?
+
+<details>
+<summary>Solution</summary>
+
+The power is exponential, so the probability is $1 - e^{-0.1} \approx 9.5\,\%$. A clear satellite link has a strong line-of-sight path, so use **Rician** with a large $K$.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 9 demo](demos/lab/index.html?path=stage09_propagation/demo.ipynb) for a link budget along a drive, a two-path frequency response and a fading trace.

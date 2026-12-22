@@ -78,6 +78,55 @@ In continuous time $\delta(t)$ is zero for $t \ne 0$ and has unit area. It is no
 
 The sifting property is the basis of convolution in Stage 4 [2].
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** A thermometer is read once a minute and each reading is stored as a real number. Is the stored signal continuous-time or discrete-time? What about the air temperature itself?
+
+<details>
+<summary>Solution</summary>
+
+The stored readings are **discrete-time**: they exist only at integer reading numbers $n$, even though each value is real. The air temperature is **continuous-time**, with a value at every instant.
+
+</details>
+
+**2.** Find the fundamental period and frequency of $x(t) = \cos(10\pi t) + \sin(15\pi t)$. What is the fundamental period of $x[n] = \cos(0.4\pi n)$?
+
+<details>
+<summary>Solution</summary>
+
+The two terms have frequencies 5 Hz and 7.5 Hz. The largest frequency that divides both is $f_0 = 2.5$ Hz, so $T_0 = 0.4$ s. For the sequence, $F = 0.4\pi/2\pi = 1/5$ cycles per sample, so $N = 5$.
+
+</details>
+
+**3.** Write $x(t) = -2 \sin(100\pi t)$ as the real part of a complex exponential, and give its phasor.
+
+<details>
+<summary>Solution</summary>
+
+Since $-\sin\theta = \cos(\theta + \pi/2)$, $x(t) = 2\cos(100\pi t + \pi/2) = \mathrm{Re}\{2 e^{j(100\pi t + \pi/2)}\}$. The phasor is $X = 2 e^{j\pi/2} = 2j$.
+
+</details>
+
+**4.** Let $x(t)$ be 1 for $0 \le t < 2$ and 0 elsewhere. Where are $x(2t - 4)$ and $x(-t)$ equal to 1?
+
+<details>
+<summary>Solution</summary>
+
+$x(2t - 4) = 1$ when $0 \le 2t - 4 < 2$, that is for $2 \le t < 3$: shifted by 4, then compressed by 2. $x(-t) = 1$ when $0 \le -t < 2$, that is for $-2 < t \le 0$.
+
+</details>
+
+**5.** Write the sequence that is 1 for $n = 0, 1, 2, 3$ and 0 elsewhere, once with unit steps and once with unit impulses. What is the derivative of $u(t) - u(t - 2)$?
+
+<details>
+<summary>Solution</summary>
+
+With steps it is $u[n] - u[n - 4]$. With impulses it is $\delta[n] + \delta[n - 1] + \delta[n - 2] + \delta[n - 3]$. The derivative is $\delta(t) - \delta(t - 2)$: an impulse up where the pulse rises and one down where it falls.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 1 demo](demos/lab/index.html?path=stage01_signals/demo.ipynb) to change frequency, amplitude, phase and time shift, and watch the sinusoid and phasor update. A second set of sliders scales and reflects a pulse.

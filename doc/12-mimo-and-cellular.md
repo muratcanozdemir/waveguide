@@ -126,6 +126,64 @@ With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
 
 These are teaching models: rates come from a capacity formula with a fixed gap, and control signalling, retransmissions, interference and reporting delay are left out.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Two branches have SNRs of 4 and 9 (linear). Find the output SNR of selection, equal gain and maximal ratio combining, and the mean gains of SC and MRC in Rayleigh fading.
+
+<details>
+<summary>Solution</summary>
+
+SC: 9. EGC: $(2 + 3)^2/2 = 12.5$. MRC: $4 + 9 = 13$. The mean gains for $L = 2$ are $1 + 1/2 = 1.5$ for SC and 2 for MRC.
+
+</details>
+
+**2.** With selection combining, how likely is the output to be 10 dB below the mean branch SNR for 1, 2 and 4 branches?
+
+<details>
+<summary>Solution</summary>
+
+$(1 - e^{-0.1})^L$ gives about 0.095, 0.0091 and $8.2 \times 10^{-5}$. Each extra branch makes a deep fade roughly ten times rarer at this level.
+
+</details>
+
+**3.** What gain does Alamouti decoding give each symbol when $h_1 = 1$ and $h_2 = j$? At high SNR, what does a 4×4 spatial-multiplexing link gain from 3 dB more power, compared with a single antenna pair?
+
+<details>
+<summary>Solution</summary>
+
+The gain is $\lvert h_1 \rvert^2 + \lvert h_2 \rvert^2 = 2$. The 4×4 link gains about 4 bit/s/Hz and the single pair about 1.
+
+</details>
+
+**4.** Ten users each have 0 dB SNR. Compare the sum rate of orthogonal access with CDMA that treats other users as noise.
+
+<details>
+<summary>Solution</summary>
+
+Orthogonal: $\log_2(1 + 10) \approx 3.46$ bit/s/Hz. CDMA: $10 \log_2(1 + 1/10) \approx 1.37$ bit/s/Hz.
+
+</details>
+
+**5.** For $i = 2$, $j = 1$ and cell radius 1 km, find the cluster size, the reuse distance and the approximate SIR with $n = 4$. Compare with $N = 3$.
+
+<details>
+<summary>Solution</summary>
+
+$N = 4 + 2 + 1 = 7$, $D = \sqrt{21} \approx 4.6$ km and SIR $\approx 441/6 = 73.5$, or 18.7 dB. With $N = 3$, $D = 3$ km and SIR $\approx 81/6 = 13.5$, or 11.3 dB: more spectrum per cell, more interference.
+
+</details>
+
+**6.** A terminal receives −70, −74, −76, −75, −80 dBm from station A and −75, −72, −73, −76, −72 dBm from station B. Count the handoffs with no hysteresis and with 3 dB.
+
+<details>
+<summary>Solution</summary>
+
+Without hysteresis the server is A, B, B, A, B: three handoffs. With 3 dB, B must be more than 3 dB stronger, which happens only at the last sample: one handoff.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 12 demo](demos/lab/index.html?path=stage12_mimo_cellular/demo.ipynb) for diversity, MIMO, multiple access, frequency reuse and handoff.

@@ -64,6 +64,55 @@ Each sinc is 1 at its own sample and 0 at all others. The ideal filter is not ca
 
 Real signals and noise are never exactly bandlimited. Anything above $f_s/2$ folds into the band of interest, and no processing after sampling can remove it. So a low-pass **anti-aliasing filter** goes before the sampler. Because it cannot cut off sharply, systems sample somewhat faster than $2B$: audio up to 20 kHz uses 44.1 or 48 kHz.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** A signal is the sum of tones at 1.2 kHz and 3.4 kHz. What is its Nyquist rate?
+
+<details>
+<summary>Solution</summary>
+
+The highest frequency is 3.4 kHz, so the Nyquist rate is 6.8 kHz. The sampling rate must be above it.
+
+</details>
+
+**2.** A 3 kHz cosine is sampled at 8 kHz. List the spectral lines with $\lvert f \rvert \le 12$ kHz.
+
+<details>
+<summary>Solution</summary>
+
+The lines are at $\pm 3 + 8k$ kHz: $\pm 3$, $\pm 5$ and $\pm 11$ kHz.
+
+</details>
+
+**3.** Tones at 200, 700 and 1300 Hz are sampled at 1000 Hz. What frequency does each appear to have?
+
+<details>
+<summary>Solution</summary>
+
+200 Hz is below $f_s/2 = 500$ Hz and is unchanged. 700 Hz and 1300 Hz are each 300 Hz from the nearest multiple of $f_s$, so both appear at 300 Hz and cannot be told apart.
+
+</details>
+
+**4.** With $f_s = 1$ Hz, the samples are 1 at $n = 0$ and 0 elsewhere. What is the value at $t = 0.5$ s with a zero-order hold, linear interpolation and sinc interpolation?
+
+<details>
+<summary>Solution</summary>
+
+The hold keeps the last sample: 1. Linear interpolation gives the midpoint: 0.5. Sinc interpolation gives $\mathrm{sinc}(0.5) = 2/\pi \approx 0.637$.
+
+</details>
+
+**5.** Audio is sampled at 48 kHz without a filter, and there is interference at 30 kHz. What is heard, and can it be removed afterwards?
+
+<details>
+<summary>Solution</summary>
+
+30 kHz appears at $48 - 30 = 18$ kHz, inside the audio band. Afterwards it cannot be separated from a real 18 kHz sound, so a low-pass filter must remove it **before** the sampler.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 6 demo](demos/lab/index.html?path=stage06_sampling/demo.ipynb) to move a tone past the Nyquist frequency, watch its alias and replicas, and compare interpolators.

@@ -68,6 +68,55 @@ The stability condition is sufficient because $\lvert y[n] \rvert \le \max \lver
 
 In the frequency domain convolution becomes a product, $Y = HX$, which is where Stage 5 starts.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Is $y[n] = n\, x[n]$ linear, time-invariant, causal and BIBO stable?
+
+<details>
+<summary>Solution</summary>
+
+It is **linear** (scaling and adding inputs does the same to the output) and **causal** (only the present input is used). It is **not time-invariant**: the gain depends on $n$. It is **not stable**: the bounded input $x[n] = 1$ gives $y[n] = n$, which grows without bound.
+
+</details>
+
+**2.** Convolve $x = \{1, 2, 1\}$ with $h = \{1, -1\}$.
+
+<details>
+<summary>Solution</summary>
+
+Add a copy of $h$ scaled by each sample of $x$, each shifted one step further: $y = \{1, 1, -1, -1\}$. The length is $3 + 2 - 1 = 4$.
+
+</details>
+
+**3.** Convolve the pulse $u(t) - u(t - 1)$ with itself.
+
+<details>
+<summary>Solution</summary>
+
+The integral is the length of overlap of two unit pulses. It is $t$ for $0 \le t \le 1$, $2 - t$ for $1 \le t \le 2$ and 0 elsewhere: a triangle.
+
+</details>
+
+**4.** Find the impulse response of $y[n] = 0.5\, y[n - 1] + x[n] + x[n - 1]$, starting at rest.
+
+<details>
+<summary>Solution</summary>
+
+Recursion gives $h[0] = 1$, $h[1] = 0.5 + 1 = 1.5$ and $h[2] = 0.75$, halving from then on. In closed form, $h[n] = 0.5^n u[n] + 0.5^{n-1} u[n - 1]$.
+
+</details>
+
+**5.** Which of these are causal, and which are stable: $h(t) = e^{2t}u(t)$, $h[n] = 0.9^n u[n]$, $h[n] = \delta[n + 1]$?
+
+<details>
+<summary>Solution</summary>
+
+$e^{2t}u(t)$ is causal and unstable, since its integral diverges. $0.9^n u[n]$ is causal and stable, with $\sum \lvert h \rvert = 10$. $\delta[n + 1]$ is not causal ($y[n] = x[n + 1]$) but is stable.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 4 demo](demos/lab/index.html?path=stage04_lti_systems/demo.ipynb) to step through a convolution and to see how the feedback coefficient sets stability.

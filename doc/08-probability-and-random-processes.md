@@ -63,6 +63,57 @@ The **periodogram** $\lvert X(F) \rvert^2/N$ of one block is a noisy estimate of
 
 For thermal noise $N_0 = kT$, with Boltzmann's constant $k$, about −174 dBm/Hz at 290 K. A receiver of bandwidth $B$ and noise figure NF sees noise power $N = -174 + 10 \log_{10} B + \text{NF}$ dBm. The **signal-to-noise ratio** $\text{SNR} = P/N$ decides how well symbols can be told apart (Stage 10) and how many bits per second are possible (Stage 11).
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** $X$ is Gaussian with mean 1 and variance 4. Find $P(X > 5)$. A fading power is exponential with mean $\Omega$: how likely is it to be below $\Omega/10$?
+
+<details>
+<summary>Solution</summary>
+
+$P(X > 5) = Q((5 - 1)/2) = Q(2) \approx 0.023$. For the power, the CDF gives $1 - e^{-0.1} \approx 0.095$.
+
+</details>
+
+**2.** $w[n]$ is zero-mean, unit-variance white noise and $x[n] = w[n] + w[n - 1]$. Find its mean, variance and autocorrelation.
+
+<details>
+<summary>Solution</summary>
+
+The mean is 0 and the variance is $1 + 1 = 2$. $R[0] = 2$, $R[\pm 1] = 1$ (one shared noise sample) and $R[m] = 0$ for larger lags.
+
+</details>
+
+**3.** Is $x(t) = A \cos(2\pi f t)$ wide-sense stationary when $A$ is random with zero mean and unit variance?
+
+<details>
+<summary>Solution</summary>
+
+No. The mean is constant (zero), but $E[x(t_1) x(t_2)] = \cos(2\pi f t_1) \cos(2\pi f t_2)$ depends on the two times themselves, not only on their difference.
+
+</details>
+
+**4.** A receiver has 200 kHz bandwidth and a 7 dB noise figure. Find the noise power, and the SNR for a signal of −100 dBm.
+
+<details>
+<summary>Solution</summary>
+
+$N = -174 + 10 \log_{10}(2 \times 10^5) + 7 \approx -114$ dBm, so the SNR is about 14 dB.
+
+</details>
+
+**5.** Find the power spectral density of $x[n] = w[n] + w[n - 1]$ from its autocorrelation, and check the total power.
+
+<details>
+<summary>Solution</summary>
+
+$$S(F) = \sum_m R[m]\, e^{-j2\pi F m} = 2 + 2 \cos 2\pi F$$
+
+It is largest at $F = 0$ and zero at $F = 0.5$. Its average over one period is 2, which equals $R[0]$.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 8 demo](demos/lab/index.html?path=stage08_random_processes/demo.ipynb) to compare histograms with densities, and autocorrelation with the spectrum.

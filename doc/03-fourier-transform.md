@@ -92,6 +92,65 @@ $$H(z) = \frac{1}{(1 - 0.5z^{-1})(1 - 0.25z^{-1})} = \frac{2}{1 - 0.5z^{-1}} - \
 
 so $h[n] = (2 \cdot 0.5^n - 0.25^n)\, u[n]$ for the causal ROC $\lvert z \rvert > 0.5$. `inverse_z` checks this by running the difference equation on an impulse.
 
+## Exercises
+
+One for each item on the checklist. Try it before opening the solution.
+
+**1.** Find the transform of $x(t) = e^{-2\lvert t \rvert}$.
+
+<details>
+<summary>Solution</summary>
+
+Split the integral at 0 and use the decaying exponential twice:
+
+$$X(f) = \frac{1}{2 - j2\pi f} + \frac{1}{2 + j2\pi f} = \frac{4}{4 + (2\pi f)^2}$$
+
+It is real and even, as $x$ is.
+
+</details>
+
+**2.** Find the transform of $x(t) = 3 + \cos(100\pi t)$.
+
+<details>
+<summary>Solution</summary>
+
+The constant gives $3\delta(f)$ and the 50 Hz cosine gives two impulses of weight one half:
+
+$$X(f) = 3\delta(f) + \tfrac12 \delta(f - 50) + \tfrac12 \delta(f + 50)$$
+
+</details>
+
+**3.** A pulse of height 1 and width $\tau$ has transform $\tau\, \mathrm{sinc}(f\tau)$. Find the transform of the same pulse delayed by $\tau/2$, and of the pulse compressed to $x(2t)$.
+
+<details>
+<summary>Solution</summary>
+
+The delay only adds phase: $\tau\, \mathrm{sinc}(f\tau)\, e^{-j\pi f \tau}$. Scaling gives $X(f/2)/2 = (\tau/2)\, \mathrm{sinc}(f\tau/2)$: half as long in time, twice as wide in frequency.
+
+</details>
+
+**4.** Find the Laplace transform and region of convergence of $x(t) = e^{-3t}u(t) + e^{2t}u(-t)$. Give the Z-transform of $0.5^n u[n]$ with its region.
+
+<details>
+<summary>Solution</summary>
+
+The first term is $1/(s + 3)$ for $\mathrm{Re}\, s > -3$. The second is $-1/(s - 2)$ for $\mathrm{Re}\, s < 2$. So
+
+$$X(s) = \frac{1}{s + 3} - \frac{1}{s - 2}, \quad -3 < \mathrm{Re}\, s < 2$$
+
+For the sequence, $X(z) = 1/(1 - 0.5 z^{-1})$ for $\lvert z \rvert > 0.5$.
+
+</details>
+
+**5.** Find the causal signal whose transform is $X(s) = (s + 3)/((s + 1)(s + 2))$.
+
+<details>
+<summary>Solution</summary>
+
+Partial fractions give $X(s) = 2/(s + 1) - 1/(s + 2)$, so from the table $x(t) = (2e^{-t} - e^{-2t})\, u(t)$.
+
+</details>
+
 ## Interactive demo
 
 Open the [Stage 3 demo](demos/lab/index.html?path=stage03_fourier_transform/demo.ipynb) to change pulse width, delay and decay rate and watch the spectrum, then move poles and see the impulse response and frequency response.
