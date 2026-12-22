@@ -26,7 +26,7 @@ A sum of periodic signals is periodic when the ratios of their periods are ratio
 
 In discrete time the period $N$ must be an integer. $\cos(2\pi F n)$, with $F$ in cycles per sample, is periodic only if $F$ is rational. If $F = k/N$ in lowest terms, the fundamental period is $N$. So $\cos(2\pi \cdot \tfrac{3}{10} n)$ has period 10, while $\cos(n)$ is aperiodic.
 
-`fundamental_period` in the code below searches a sampled grid. It only finds periods that are a whole number of grid steps and at most half the window, so `None` does not prove that a signal is aperiodic.
+`fundamental_period` in the code below searches a sampled grid. It only finds periods that are a whole number of grid steps and at most half the window, so `None` does not prove that a signal is aperiodic. It also returns `None` for a constant; `is_periodic` returns `True` for one.
 
 ## Complex numbers
 
