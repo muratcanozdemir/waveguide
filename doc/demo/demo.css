@@ -16,3 +16,5 @@
 .demo-output dd { max-width: 30em; overflow-wrap: anywhere; }
 .demo-output canvas.demo-wide { width: 480px; }
 .demo-output canvas.demo-map { cursor: crosshair; }
+.demo-presets { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }
+.demo-presets button { padding: 0.2em 0.8em; cursor: pointer; }
