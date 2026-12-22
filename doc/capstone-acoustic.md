@@ -4,6 +4,27 @@ Sends a file as sound. It writes a WAV file that a loudspeaker can play, and rec
 from a recording of it. It puts the [OFDM modem](capstone-ofdm.md) on an audio carrier and adds
 what a real link needs: packets, checksums, and finding them in a long recording.
 
+## Try it
+
+Type a message, hear it as the modem sends it, and see whether it survives a simulated room.
+The first run downloads Python, so it takes a while.
+
+<link rel="stylesheet" href="demo/demo.css">
+<div class="demo" data-demo="acoustic">
+<form>
+<label>Message <input type="text" name="message" maxlength="64" value="Hello from the waveguide!"></label>
+<label>Signal to noise <input type="range" name="snr_db" min="-5" max="35" value="25"> <output></output> dB</label>
+<label>Echoes die in <input type="range" name="reverb_ms" min="1" max="30" value="4"> <output></output> ms</label>
+<label>Recorder clock off by <input type="range" name="clock_ppm" min="0" max="500" step="25" value="0"> <output></output> ppm</label>
+<label>Send it <select name="repeat"><option value="1" selected>once</option><option value="2">twice</option><option value="3">three times</option></select></label>
+<label>Room number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
+<button type="submit">Run</button>
+</form>
+<p class="demo-status" role="status"></p>
+<div class="demo-output"></div>
+</div>
+<script src="demo/demo.js"></script>
+
 ## Architecture
 
 ```text
