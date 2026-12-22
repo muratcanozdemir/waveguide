@@ -27,7 +27,10 @@ def room(
     response[0] = 1.0
     delays = rng.integers(1, len(response), echoes)
     np.add.at(response, delays, 0.5 * rng.standard_normal(echoes) * np.exp(-delays / (reverb_s * FS)))
-    heard = gain * np.convolve(audio, response)
+    # Convolved through the FFT: a long echo makes the direct sum very slow.
+    length = len(audio) + len(response) - 1
+    size = 1 << length.bit_length()
+    heard = gain * np.fft.irfft(np.fft.rfft(audio, size) * np.fft.rfft(response, size), size)[:length]
 
     lead, tail = (rng.uniform(0.5, 1.0, 2) * silence_s * FS).astype(int)
     heard = np.concatenate([np.zeros(lead), heard, np.zeros(tail)])
