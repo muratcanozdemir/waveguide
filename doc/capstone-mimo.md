@@ -8,6 +8,27 @@ and of LTE and NR.
 Extra antennas can be spent on **reliability** (receive combining, Alamouti's code) or on
 **rate** (a separate stream from each antenna), and this capstone measures both.
 
+## Try it
+
+Send one picture twice: over one antenna each end, and over more. Each few rows of the picture
+travel as a packet with its own fade, so bad luck shows as damaged stripes. The first run
+downloads Python, so it takes a while.
+
+<link rel="stylesheet" href="demo/demo.css">
+<div class="demo" data-demo="mimo">
+<form>
+<label>Compare 1 antenna with <select name="arrangement"><option value="alamouti" selected>Alamouti's code, 2 send, 1 receives</option><option value="receive">1 sends, 2 receive</option><option value="alamouti2">Alamouti's code, 2 send, 2 receive</option><option value="mmse">2 streams at once, MMSE</option><option value="zf">2 streams at once, zero forcing</option></select></label>
+<label>Signal to noise, E<sub>b</sub>/N<sub>0</sub> <input type="range" name="ebn0_db" min="0" max="30" value="8"> <output></output> dB</label>
+<label>Modulation <select name="bits_per_symbol"><option value="2" selected>QPSK</option><option value="4">16-QAM</option><option value="6">64-QAM</option></select></label>
+<label><input type="checkbox" name="coded" checked> Error correction</label>
+<label>Channel number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
+<button type="submit">Run</button>
+</form>
+<p class="demo-status" role="status"></p>
+<div class="demo-output"></div>
+</div>
+<script src="demo/demo.js"></script>
+
 ## Architecture
 
 ```text

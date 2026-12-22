@@ -31,7 +31,7 @@ def picture():
     return image.astype(np.uint8)
 
 
-def _grey(title, image):
+def grey(title, image):
     return {
         "title": title,
         "width": image.shape[1],
@@ -73,7 +73,7 @@ def run(
     cloud = np.concatenate(symbols)
     cloud = cloud[:: max(len(cloud) // 800, 1)]
     return {
-        "images": [_grey("Sent", image), _grey("Received", arrived)],
+        "images": [grey("Sent", image), grey("Received", arrived)],
         "points": {
             "title": "Symbols after equalising",
             "data": np.round(np.c_[cloud.real, cloud.imag], 3).tolist(),
