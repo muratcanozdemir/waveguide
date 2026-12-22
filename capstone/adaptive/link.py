@@ -106,6 +106,7 @@ class Stats:
     transmissions: int = 0
     bits: int = 0  # information bits delivered
     schemes: dict = field(default_factory=dict)  # (bits per symbol, rate) to blocks
+    trace: list = field(default_factory=list)  # per block: SNR as it was first sent, scheme, delivered, sent
 
     @property
     def throughput(self) -> float:
@@ -158,7 +159,7 @@ def simulate(
         bits = rng.integers(0, 2, scheme.block)
         coded = coding.encode(bits)
         total = np.zeros(scheme.coded)
-        start = 0
+        start, first = 0, now
         for attempt in range(attempts):
             where, likelihood = send(coded, scheme, start, gains[now], n0, rng)
             now += 1
@@ -182,6 +183,7 @@ def simulate(
                 stats.bits += scheme.block
                 break
         stats.blocks += 1
+        stats.trace.append((float(snr_db[first]), scheme, bool(done), attempt + 1))
         key = (scheme.bits_per_symbol, scheme.rate)
         stats.schemes[key] = stats.schemes.get(key, 0) + 1
     return stats

@@ -7,6 +7,29 @@ capacity of Stage 11.
 One fixed scheme is always wrong on a fading channel: too slow when the signal is strong, and
 lost when it is weak.
 
+## Try it
+
+Set the average signal strength and watch the sender follow the channel through its fades.
+Compare it with a fixed scheme, or give it a wrong channel report. The first run downloads
+Python, so it takes a while, and each run simulates 100 blocks.
+
+<link rel="stylesheet" href="demo/demo.css">
+<div class="demo" data-demo="adaptive">
+<form>
+<label>Average signal to noise <input type="range" name="snr_db" min="0" max="30" value="15"> <output></output> dB</label>
+<label>Channel changes <select name="doppler"><option value="0.001">very slowly</option><option value="0.01" selected>slowly</option><option value="0.05">quickly</option><option value="0.2">very quickly</option></select></label>
+<label>Scheme <select name="scheme"><option value="-1" selected>adaptive</option><option value="1">always QPSK 1/2</option><option value="3">always 16-QAM 1/2</option><option value="5">always 64-QAM 2/3</option></select></label>
+<label>Retransmission <select name="harq"><option value="incremental" selected>incremental redundancy</option><option value="chase">Chase combining</option><option value="none">nothing combined</option></select></label>
+<label>Report is wrong by <input type="range" name="report_error_db" min="-6" max="6" value="0"> <output></output> dB</label>
+<label><input type="checkbox" name="outer_loop" checked> Outer loop</label>
+<label>Channel number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
+<button type="submit">Run</button>
+</form>
+<p class="demo-status" role="status"></p>
+<div class="demo-output"></div>
+</div>
+<script src="demo/demo.js"></script>
+
 ## Architecture
 
 ```text
