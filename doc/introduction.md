@@ -36,6 +36,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Acoustic modem](capstone-acoustic.md) | 5–7, 10 | How a file travels as sound |
 | [Adaptive link](capstone-adaptive.md) | 10, 11 | How LTE and NR chase a fading channel |
 | [MIMO-OFDM](capstone-mimo.md) | 9, 10, 12 | What more antennas buy |
+| [Cellular network](capstone-cellular.md) | 9, 12 | How a network shares spectrum, and hands users over |
 
 ## Implementation language
 

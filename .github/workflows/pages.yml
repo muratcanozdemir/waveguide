@@ -50,6 +50,12 @@ jobs:
           mix format --check-formatted
           mix compile --warnings-as-errors
           mix test
+      - name: Test capstone Elixir
+        working-directory: capstone/cellular/elixir
+        run: |
+          mix format --check-formatted
+          mix compile --warnings-as-errors
+          mix test
       - name: Run Livebooks
         run: |
           mix local.hex --force
