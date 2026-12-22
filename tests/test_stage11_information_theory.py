@@ -54,3 +54,10 @@ def test_transmitter_knowledge_helps_most_at_low_snr():
 
 def test_uncoded_qpsk_gap():
     assert snr_gap_db(2, 1e-5) == pytest.approx(9.59 - 1.76, abs=0.02)
+
+
+def test_ergodic_capacity_at_very_low_snr():
+    snr = np.array([1 / 499.999, 1 / 500.001, 1e-3, 1e-6])
+    capacity = ergodic_capacity_rayleigh(snr)
+    assert capacity == pytest.approx(snr / np.log(2), rel=3e-3)  # linear at low SNR
+    assert capacity[0] / capacity[1] == pytest.approx(500.001 / 499.999, rel=1e-8)  # no step
