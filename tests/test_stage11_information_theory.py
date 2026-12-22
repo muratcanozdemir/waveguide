@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage11_information_theory.signals import (
     capacity_awgn,
     capacity_water_filling,

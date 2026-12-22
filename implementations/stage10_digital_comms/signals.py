@@ -139,7 +139,7 @@ def viterbi_decode(received):
         for state in range(4):
             for bit in (0, 1):
                 nxt, out = _branch(state, bit)
-                m = metric[state] + sum(r if o else -r for r, o in zip(pair, out))
+                m = metric[state] + sum(r if o else -r for r, o in zip(pair, out, strict=True))
                 if m > new[nxt]:
                     new[nxt], back[nxt] = m, (state, bit)
         metric = new

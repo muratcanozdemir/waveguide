@@ -1,4 +1,5 @@
 """Every finished chapter includes its code, links its demo and cites its references."""
+
 import re
 from pathlib import Path
 
@@ -21,7 +22,9 @@ def test_chapter_is_complete(stage):
     assert separator, "no References section"
     listed = [int(n) for n in re.findall(r"^(\d+)\. ", references, re.M)]
     assert listed == list(range(1, len(listed) + 1)) and listed
-    cited = {int(n) for group in re.findall(r"(?<![\w)\]])\[(\d+(?:, \d+)*)\]", body) for n in group.split(", ")}
+    cited = {
+        int(n) for group in re.findall(r"(?<![\w)\]])\[(\d+(?:, \d+)*)\]", body) for n in group.split(", ")
+    }
     assert set(listed) <= cited, f"listed but never cited: {set(listed) - cited}"
     assert cited <= set(listed) | {0}, f"cited but not listed: {cited - set(listed)}"
 

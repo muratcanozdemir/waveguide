@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage03_fourier_transform.signals import (
     ctft,
     exponential,

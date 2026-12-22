@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage08_random_processes.signals import (
     add_awgn,
     ar1,

@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage02_fourier_series.signals import (
     fourier_coefficients,
     harmonics,

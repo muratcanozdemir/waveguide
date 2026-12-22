@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from stage01_signals.signals import (
     complex_exponential,
     fundamental_period,
