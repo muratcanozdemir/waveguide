@@ -65,7 +65,7 @@ class Reception:
     symbols: np.ndarray  # equalised data symbols, one row per OFDM symbol
 
 
-def _with_prefix(spectra, cp: int):
+def with_prefix(spectra, cp: int):
     """Frequency-domain rows to time-domain samples, each row behind its cyclic prefix."""
     time = np.fft.ifft(spectra, axis=-1, norm="ortho")
     return np.concatenate([time[..., N - cp :], time], axis=-1).ravel()
@@ -73,11 +73,11 @@ def _with_prefix(spectra, cp: int):
 
 # The interleaver writes rows and reads columns, so neighbouring coded bits land on distant
 # subcarriers and one faded region does not hit a run of them.
-def _interleave(x):
+def interleave(x):
     return x.reshape(16, -1).T.ravel()
 
 
-def _deinterleave(x):
+def deinterleave(x):
     return x.reshape(-1, 16).T.ravel()
 
 
@@ -91,13 +91,13 @@ def transmit(bits, config: Config = Config()):
     coded = conv_encode(bits) if config.coded else bits
     on_air[: len(coded)] = coded
     if config.coded:
-        on_air = _interleave(on_air)
+        on_air = interleave(on_air)
     labels = on_air.reshape(-1, width) @ (1 << np.arange(width)[::-1])
 
     spectra = np.zeros((n_symbols, N), complex)
     spectra[:, DATA] = config.points[labels].reshape(n_symbols, len(DATA))
     spectra[:, PILOTS] = PILOT_VALUES
-    return _with_prefix(np.vstack([PREAMBLE, TRAINING, spectra]), config.cp)
+    return with_prefix(np.vstack([PREAMBLE, TRAINING, spectra]), config.cp)
 
 
 # ANCHOR_END: transmit
@@ -136,7 +136,7 @@ def synchronise(samples, config: Config = Config()):
 
     flat = r * np.exp(-2j * np.pi * cfo / N * np.arange(len(r)))
     # With its prefix the training symbol matches in full at one place only.
-    known = _with_prefix(TRAINING[None], config.cp)
+    known = with_prefix(TRAINING[None], config.cp)
     # It follows the preamble, one symbol after the frame's start.
     low = max(coarse + step - config.cp - half, 0)
     window = flat[low : coarse + step + half + len(known)]
@@ -160,7 +160,7 @@ def _channel_fit(taps: int):
     return basis @ np.linalg.pinv(basis[USED])
 
 
-def _estimate_channel(received_training, taps: int):
+def estimate_channel(received_training, taps: int):
     """Least-squares fit of a channel no longer than the prefix to the training symbol.
 
     Fitting a few delay taps to 52 subcarriers averages out much of the noise, and fills in
@@ -208,7 +208,7 @@ def receive(samples, n_bits: int, config: Config = Config(), start: int | None =
 
     data = spectra[2:]
     if channel is None:
-        gains = _estimate_channel(spectra[1], max(config.cp, 1))
+        gains = estimate_channel(spectra[1], max(config.cp, 1))
         # Pilots measure the phase that has turned since the training symbol.
         expected = gains[PILOTS] * PILOT_VALUES
         turn = np.angle(data[:, PILOTS] @ np.conj(expected))
@@ -221,7 +221,7 @@ def receive(samples, n_bits: int, config: Config = Config(), start: int | None =
     equalised = data[:, DATA] / np.where(used_gains == 0, 1e-12, used_gains)
     soft = soft_bits(equalised.ravel(), np.tile(used_gains, len(data)), config.points)
     if config.coded:
-        bits = viterbi_decode(_deinterleave(soft)[: 2 * (n_bits + 2)])
+        bits = viterbi_decode(deinterleave(soft)[: 2 * (n_bits + 2)])
     else:
         bits = (soft[:n_bits] > 0).astype(int)
     return Reception(bits, start, cfo, gains, equalised)
