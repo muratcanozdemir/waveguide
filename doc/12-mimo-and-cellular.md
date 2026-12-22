@@ -35,36 +35,36 @@ A single Rayleigh channel is often in a deep fade (Stage 9). **Diversity** sends
 | Frequency | subbands | the coherence bandwidth |
 | Spatial | antennas | about half a wavelength (rich scattering) |
 
-With L receive branches of SNR γᵢ [3]:
+With $L$ receive branches of SNR $\gamma_i$ [3]:
 
 | Combining | Output SNR | Mean gain in Rayleigh fading | Needs |
 |---|---|---|---|
-| Selection (SC) | max γᵢ | 1 + ½ + … + 1/L | the strongest branch |
-| Equal gain (EGC) | (Σ√γᵢ)²/L | 1 + (L − 1)π/4 | branch phases |
-| Maximal ratio (MRC) | Σ γᵢ | L | branch phases and amplitudes |
+| Selection (SC) | $\max \gamma_i$ | $1 + \tfrac12 + \dots + 1/L$ | the strongest branch |
+| Equal gain (EGC) | $\big(\sum \sqrt{\gamma_i}\big)^2/L$ | $1 + (L - 1)\pi/4$ | branch phases |
+| Maximal ratio (MRC) | $\sum \gamma_i$ | $L$ | branch phases and amplitudes |
 
-MRC weights each branch by the conjugate of its channel gain and gives the highest possible output SNR. With L = 4 its mean gain is 4 (6 dB), against 2.08 (3.2 dB) for selection.
+MRC weights each branch by the conjugate of its channel gain and gives the highest possible output SNR. With $L = 4$ its mean gain is 4 (6 dB), against 2.08 (3.2 dB) for selection.
 
-The larger effect is on the **slope**. The outage probability of SC is (1 − e^{−γ₀/γ̄})^L ≈ (γ₀/γ̄)^L, and the BER with MRC falls as 1/γ̄^L. The exponent L is the **diversity order**. Array gain shifts a curve sideways; diversity order makes it steeper.
+The larger effect is on the **slope**. The outage probability of SC is $(1 - e^{-\gamma_0/\bar\gamma})^L \approx (\gamma_0/\bar\gamma)^L$, and the BER with MRC falls as $1/\bar\gamma^L$. The exponent $L$ is the **diversity order**. Array gain shifts a curve sideways; diversity order makes it steeper.
 
 ## MIMO
 
-With N_t transmit and N_r receive antennas the channel is a matrix, y = Hx + n. Extra antennas can be used in two ways.
+With $N_t$ transmit and $N_r$ receive antennas the channel is a matrix, $y = Hx + n$. Extra antennas can be used in two ways.
 
-**Space-time coding** spends them on reliability, without the transmitter knowing H. **Alamouti's scheme** [4] sends two symbols over two antennas and two symbol times:
+**Space-time coding** spends them on reliability, without the transmitter knowing $H$. **Alamouti's scheme** [4] sends two symbols over two antennas and two symbol times:
 
 | | time 1 | time 2 |
 |---|---|---|
-| antenna 1 | s₁ | −s₂* |
-| antenna 2 | s₂ | s₁* |
+| antenna 1 | $s_1$ | $-s_2^*$ |
+| antenna 2 | $s_2$ | $s_1^*$ |
 
-The two columns are orthogonal, so simple linear combining separates s₁ and s₂, each with gain |h₁|² + |h₂|². It has the diversity order of two-branch MRC, but 3 dB less SNR because the power is split between the antennas. Orthogonal designs extend it to more antennas, at a rate below one symbol per use [5].
+The two columns are orthogonal, so simple linear combining separates $s_1$ and $s_2$, each with gain $\lvert h_1 \rvert^2 + \lvert h_2 \rvert^2$. It has the diversity order of two-branch MRC, but 3 dB less SNR because the power is split between the antennas. Orthogonal designs extend it to more antennas, at a rate below one symbol per use [5].
 
-**Spatial multiplexing** spends them on rate: send a different stream on each antenna and separate them at the receiver, for instance by **zero forcing** (the pseudo-inverse of H), which amplifies noise when H is nearly singular. With rich scattering the capacity [6, 7]
+**Spatial multiplexing** spends them on rate: send a different stream on each antenna and separate them at the receiver, for instance by **zero forcing** (the pseudo-inverse of $H$), which amplifies noise when $H$ is nearly singular. With rich scattering the capacity [6, 7]
 
-C = log₂ det(I + (SNR/N_t)·H·H^*) bit/s/Hz
+$$C = \log_2 \det\left(I + \frac{\text{SNR}}{N_t} H H^{H}\right) \ \text{bit/s/Hz}$$
 
-grows about **linearly** in min(N_t, N_r) at high SNR, without more power or bandwidth. An antenna system cannot have all of the diversity and all of the multiplexing gain at once [8].
+grows about **linearly** in $\min(N_t, N_r)$ at high SNR, without more power or bandwidth. An antenna system cannot have all of the diversity and all of the multiplexing gain at once [8].
 
 ## Multiple access
 
@@ -76,29 +76,29 @@ grows about **linearly** in min(N_t, N_r) at high SNR, without more power or ban
 
 **Walsh codes** are orthogonal: correlating the sum of all users with one code removes the others exactly, as long as the users are synchronised and there is no multipath. On a real uplink the codes are not orthogonal on arrival, and each user sees the others as noise. Then **power control** is essential, or a near user drowns a far one (the near–far problem) [1].
 
-For equal users with ideal coding, FDMA or TDMA (each using its full power budget in its share) reaches the sum rate log₂(1 + K·SNR). CDMA that treats other users as noise saturates near log₂e ≈ 1.44 bit/s/Hz. Joint decoding would recover the difference [2].
+For equal users with ideal coding, FDMA or TDMA (each using its full power budget in its share) reaches the sum rate $\log_2(1 + K \cdot \text{SNR})$. CDMA that treats other users as noise saturates near $\log_2 e \approx 1.44$ bit/s/Hz. Joint decoding would recover the difference [2].
 
 **Resource allocation** then decides who gets how much. LTE and NR use **OFDMA**: users share a grid of frequency blocks and time slots, and the scheduler fills it (below).
 
 ## Cellular systems
 
-**Frequency reuse.** The area is divided into hexagonal cells, each served by a base station, and the spectrum into N groups, one per cell of a **cluster** [9]. Hexagons tile with cluster sizes
+**Frequency reuse.** The area is divided into hexagonal cells, each served by a base station, and the spectrum into $N$ groups, one per cell of a **cluster** [9]. Hexagons tile with cluster sizes
 
-N = i² + ij + j² = 1, 3, 4, 7, 9, 12, …
+$$N = i^2 + ij + j^2 = 1, 3, 4, 7, 9, 12, \dots$$
 
-and the nearest co-channel cells are a **reuse distance** D = R·√(3N) apart, for cell radius R.
+and the nearest co-channel cells are a **reuse distance** $D = R\sqrt{3N}$ apart, for cell radius $R$.
 
-**Co-channel interference.** With six first-tier interferers at distance about D and path-loss exponent n,
+**Co-channel interference.** With six first-tier interferers at distance about $D$ and path-loss exponent $n$,
 
-SIR ≈ (D/R)^n/6 = (√(3N))^n/6
+$$\text{SIR} \approx \frac{(D/R)^n}{6} = \frac{(\sqrt{3N})^n}{6}$$
 
-For N = 7 and n = 4 this is 73.5, or 18.7 dB. The exact geometry at a cell corner, in `downlink_sir_db`, gives a little less. A larger N lowers interference but leaves each cell 1/N of the spectrum. CDMA, LTE and NR reuse every frequency in every cell (N = 1) and manage **inter-cell interference** by spreading, coding, power control and coordination between cells.
+For $N = 7$ and $n = 4$ this is 73.5, or 18.7 dB. The exact geometry at a cell corner, in `downlink_sir_db`, gives a little less. A larger $N$ lowers interference but leaves each cell $1/N$ of the spectrum. CDMA, LTE and NR reuse every frequency in every cell ($N = 1$) and manage **inter-cell interference** by spreading, coding, power control and coordination between cells.
 
 **Channel assignment.** **Fixed** assignment gives each cell its own group. **Dynamic** assignment picks a channel, when a call arrives, that no neighbour is using. Some channels may be held back for handoffs, since dropping a call is worse than refusing one.
 
 **Handoff.** A moving terminal is passed to a new base station when that one is stronger. Without a margin, shadowing makes the choice flip back and forth (**ping-pong**). A **hysteresis** margin, often with a minimum time, prevents it, at the price of a later handoff. CDMA also allows **soft handoff**, connected to two stations at once.
 
-**System capacity.** With S channels per cell, offered traffic A (in erlangs) is blocked with the **Erlang B** probability. A large pool blocks less than two small ones with the same channels per user (**trunking efficiency**). Capacity per area grows by making cells smaller, since the same spectrum is then reused more often [9].
+**System capacity.** With $S$ channels per cell, offered traffic $A$ (in erlangs) is blocked with the **Erlang B** probability. A large pool blocks less than two small ones with the same channels per user (**trunking efficiency**). Capacity per area grows by making cells smaller, since the same spectrum is then reused more often [9].
 
 ## Scheduling: 3G, 4G, 5G
 
@@ -107,10 +107,10 @@ A scheduler chooses, slot by slot, which user to serve using each user's reporte
 | Policy | Serve the user with the largest | Effect |
 |---|---|---|
 | Round robin | (take turns) | equal airtime, ignores the channel |
-| Max rate | rate rᵢ now | highest cell throughput, starves weak users |
-| Proportional fair | rᵢ / average throughput R̄ᵢ | serves each user near its own peaks |
+| Max rate | rate $r_i$ now | highest cell throughput, starves weak users |
+| Proportional fair | $r_i$ / average throughput $\bar R_i$ | serves each user near its own peaks |
 
-Proportional fairness maximises Σ log R̄ᵢ [10]; CDMA/HDR, the data system of the CDMA2000 family, was designed around it [11]. Serving whoever is at a peak turns fading into a gain: **multi-user diversity** [2]. Fairness is measured by **Jain's index** (Σxᵢ)²/(n·Σxᵢ²) [12].
+Proportional fairness maximises $\sum \log \bar R_i$ [10]; CDMA/HDR, the data system of the CDMA2000 family, was designed around it [11]. Serving whoever is at a peak turns fading into a gain: **multi-user diversity** [2]. Fairness is measured by **Jain's index** $\big(\sum x_i\big)^2/\big(n \sum x_i^2\big)$ [12].
 
 With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
 
@@ -122,7 +122,7 @@ With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
 
 - **3G HSDPA** shares one high-speed channel in 2 ms intervals, scheduled in the base station (Node-B) [13].
 - **4G LTE** schedules 180 kHz resource blocks every 1 ms subframe, so users can be matched to good frequencies as well as good times [14].
-- **5G NR** adds a choice of **numerology** μ: subcarrier spacing 15·2^μ kHz and slot length 1/2^μ ms [15, 16]. Shorter slots cut waiting time. In the demo, small URLLC packets wait on average 1.6 ms at μ = 0 and 0.35 ms at μ = 2, while broadband throughput falls a little, partly because 20 MHz then holds fewer subcarriers in total [17].
+- **5G NR** adds a choice of **numerology** $\mu$: subcarrier spacing $15 \cdot 2^\mu$ kHz and slot length $1/2^\mu$ ms [15, 16]. Shorter slots cut waiting time. In the demo, small URLLC packets wait on average 1.6 ms at $\mu = 0$ and 0.35 ms at $\mu = 2$, while broadband throughput falls a little, partly because 20 MHz then holds fewer subcarriers in total [17].
 
 These are teaching models: rates come from a capacity formula with a fixed gap, and control signalling, retransmissions, interference and reporting delay are left out.
 

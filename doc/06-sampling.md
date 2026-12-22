@@ -16,53 +16,53 @@
 
 ## The sampling theorem
 
-A signal is **bandlimited** to B Hz if X(f) = 0 for |f| > B.
+A signal is **bandlimited** to $B$ Hz if $X(f) = 0$ for $\lvert f \rvert > B$.
 
-> A signal bandlimited to B is determined by its samples x(n/fₛ) if fₛ > 2B.
+> A signal bandlimited to $B$ is determined by its samples $x(n/f_s)$ if $f_s > 2B$.
 
-2B is the **Nyquist rate**, and fₛ/2 the **Nyquist frequency**. The result goes back to Nyquist's work on telegraph signalling [1] and was stated and used in this form by Shannon [2].
+$2B$ is the **Nyquist rate**, and $f_s/2$ the **Nyquist frequency**. The result goes back to Nyquist's work on telegraph signalling [1] and was stated and used in this form by Shannon [2].
 
-Converting x(t) to the sequence x[n] = x(n/fₛ) is **continuous-to-discrete** (C/D) conversion. A real converter also rounds each sample to a finite number of bits, which is quantisation and is a separate effect.
+Converting $x(t)$ to the sequence $x[n] = x(n/f_s)$ is **continuous-to-discrete** (C/D) conversion. A real converter also rounds each sample to a finite number of bits, which is quantisation and is a separate effect.
 
 ## Spectrum of a sampled signal
 
 Sampling is multiplication by an impulse train. By the transform pair from Stage 3, that convolves the spectrum with an impulse train [3]:
 
-Xₛ(f) = fₛ · Σ X(f − kfₛ)
+$$X_s(f) = f_s \sum_k X(f - k f_s)$$
 
-So the sampled spectrum is the original, repeated at every multiple of fₛ. A cosine at f₀ has lines at ±f₀ + kfₛ for every integer k.
+So the sampled spectrum is the original, repeated at every multiple of $f_s$. A cosine at $f_0$ has lines at $\pm f_0 + k f_s$ for every integer $k$.
 
 ## Aliasing
 
-If fₛ > 2B the copies do not overlap. Otherwise they do, and overlapping parts add and cannot be separated. A high frequency then appears as a low one, its **alias**. For a real sinusoid at f the apparent frequency is the distance from f to the nearest multiple of fₛ.
+If $f_s > 2B$ the copies do not overlap. Otherwise they do, and overlapping parts add and cannot be separated. A high frequency then appears as a low one, its **alias**. For a real sinusoid at $f$ the apparent frequency is the distance from $f$ to the nearest multiple of $f_s$.
 
-At fₛ = 10 Hz, tones at 3, 7, 13 and 17 Hz all give the same kind of samples, with apparent frequency 3 Hz.
+At $f_s = 10$ Hz, tones at 3, 7, 13 and 17 Hz all give the same kind of samples, with apparent frequency 3 Hz.
 
-To decide whether aliasing occurs, compare the highest frequency B with fₛ/2:
+To decide whether aliasing occurs, compare the highest frequency $B$ with $f_s/2$:
 
-| B | fₛ | Result |
+| $B$ | $f_s$ | Result |
 |---|---|---|
 | 3 kHz | 8 kHz | no aliasing |
 | 5 kHz | 8 kHz | aliasing; 5 kHz appears at 3 kHz |
-| 4 kHz | 8 kHz | not guaranteed; sin(2π·4000t) samples to all zeros |
+| 4 kHz | 8 kHz | not guaranteed; $\sin(2\pi \cdot 4000t)$ samples to all zeros |
 
 ## Reconstruction and interpolation
 
-With no aliasing, an ideal low-pass with cutoff fₛ/2 and gain 1/fₛ removes all copies but the one at k = 0. In time this is **sinc interpolation** [2, 3]:
+With no aliasing, an ideal low-pass with cutoff $f_s/2$ and gain $1/f_s$ removes all copies but the one at $k = 0$. In time this is **sinc interpolation** [2, 3]:
 
-x(t) = Σ x[n]·sinc(fₛt − n)
+$$x(t) = \sum_n x[n]\, \mathrm{sinc}(f_s t - n)$$
 
 Each sinc is 1 at its own sample and 0 at all others. The ideal filter is not causal and lasts forever, so practical converters use simpler pulses:
 
 | Method | Pulse | Behaviour |
 |---|---|---|
-| Zero-order hold | rectangle of width 1/fₛ | staircase |
-| Linear | triangle of width 2/fₛ | straight lines |
+| Zero-order hold | rectangle of width $1/f_s$ | staircase |
+| Linear | triangle of width $2/f_s$ | straight lines |
 | Sinc | sinc | exact for bandlimited signals |
 
 ## Anti-aliasing filter
 
-Real signals and noise are never exactly bandlimited. Anything above fₛ/2 folds into the band of interest, and no processing after sampling can remove it. So a low-pass **anti-aliasing filter** goes before the sampler. Because it cannot cut off sharply, systems sample somewhat faster than 2B: audio up to 20 kHz uses 44.1 or 48 kHz.
+Real signals and noise are never exactly bandlimited. Anything above $f_s/2$ folds into the band of interest, and no processing after sampling can remove it. So a low-pass **anti-aliasing filter** goes before the sampler. Because it cannot cut off sharply, systems sample somewhat faster than $2B$: audio up to 20 kHz uses 44.1 or 48 kHz.
 
 ## Interactive demo
 

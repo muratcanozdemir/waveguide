@@ -23,9 +23,11 @@ uv sync --all-groups
 uv run pytest
 (cd implementations/stage12_mimo_cellular/elixir && mix test)   # Elixir 1.18+
 scripts/run_livebooks.sh
-mdbook build
+mdbook build                                                    # needs mdbook-katex (see below)
 scripts/build_demos.sh
 ```
+
+Equations are written as `$...$` and `$$...$$` and rendered by KaTeX. Install the preprocessor with `cargo install mdbook-katex --version 0.10.0 --locked`.
 
 Run a notebook locally:
 

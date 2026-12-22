@@ -5,7 +5,10 @@ authors = ["Murat Can Ozdemir"]
 language = "en"
 src = "doc"
 
+[preprocessor.katex]
+
 [output.html]
+additional-css = ["math.css"]
 site-url = "/waveguide/"
 git-repository-url = "https://github.com/muratcanozdemir/waveguide"
 edit-url-template = "https://github.com/muratcanozdemir/waveguide/edit/main/{path}"

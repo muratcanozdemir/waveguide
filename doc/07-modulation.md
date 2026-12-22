@@ -15,53 +15,53 @@
 
 ## Why modulate
 
-A message such as speech occupies low frequencies. An efficient antenna is a sizeable fraction of a wavelength, and many users must share the air. Moving each message up to its own **carrier** frequency f_c solves both.
+A message such as speech occupies low frequencies. An efficient antenna is a sizeable fraction of a wavelength, and many users must share the air. Moving each message up to its own **carrier** frequency $f_c$ solves both.
 
 ## The AM signal
 
-With a message m(t), normalised so that |m| ≤ 1, conventional AM is [1]
+With a message $m(t)$, normalised so that $\lvert m \rvert \le 1$, conventional AM is [1]
 
-s(t) = A_c [1 + μ·m(t)] cos 2πf_c t
+$$s(t) = A_c\, [1 + \mu\, m(t)] \cos 2\pi f_c t$$
 
-where μ is the **modulation index**. The bracket is the **envelope**. While μ ≤ 1 it never goes negative.
+where $\mu$ is the **modulation index**. The bracket is the **envelope**. While $\mu \le 1$ it never goes negative.
 
-For a tone m(t) = cos 2πf_m t, the product-to-sum identity gives
+For a tone $m(t) = \cos 2\pi f_m t$, the product-to-sum identity gives
 
-s(t) = A_c cos 2πf_c t + (A_c μ/2) cos 2π(f_c − f_m)t + (A_c μ/2) cos 2π(f_c + f_m)t
+$$s(t) = A_c \cos 2\pi f_c t + \frac{A_c \mu}{2} \cos 2\pi (f_c - f_m)t + \frac{A_c \mu}{2} \cos 2\pi (f_c + f_m)t$$
 
 a **carrier** and two **sidebands**. In general, by the frequency-shift property of Stage 3,
 
-S(f) = (A_c/2)·(δ(f − f_c) + δ(f + f_c)) + (A_c μ/2)·(M(f − f_c) + M(f + f_c))
+$$S(f) = \frac{A_c}{2} \big(\delta(f - f_c) + \delta(f + f_c)\big) + \frac{A_c \mu}{2} \big(M(f - f_c) + M(f + f_c)\big)$$
 
-The message spectrum is copied to ±f_c. A message of bandwidth B needs a transmission bandwidth of 2B.
+The message spectrum is copied to $\pm f_c$. A message of bandwidth $B$ needs a transmission bandwidth of $2B$.
 
-The carrier carries no information but most of the power. The sideband fraction is μ²P_m/(1 + μ²P_m), at most ⅓ for a tone at μ = 1. **Double sideband suppressed carrier** (DSB-SC), m(t)·cos 2πf_c t, drops the carrier and saves that power, at the price of a harder receiver.
+The carrier carries no information but most of the power. The sideband fraction is $\mu^2 P_m/(1 + \mu^2 P_m)$, at most $\tfrac13$ for a tone at $\mu = 1$. **Double sideband suppressed carrier** (DSB-SC), $m(t) \cos 2\pi f_c t$, drops the carrier and saves that power, at the price of a harder receiver.
 
 ## Transmitter
 
 A basic AM transmitter has these blocks:
 
-1. **Audio stage:** amplify the message and band-limit it to B.
-2. **Oscillator:** a stable carrier at f_c.
+1. **Audio stage:** amplify the message and band-limit it to $B$.
+2. **Oscillator:** a stable carrier at $f_c$.
 3. **Modulator:** add the bias (the "1") and multiply by the carrier.
-4. **Power amplifier and band-pass filter:** raise the level and keep only f_c ± B.
+4. **Power amplifier and band-pass filter:** raise the level and keep only $f_c \pm B$.
 5. **Antenna.**
 
 ## Demodulation
 
 **Synchronous (coherent) detection.** Multiply by a local carrier:
 
-s(t)·cos(2πf_c t + θ) = ½·envelope·(cos θ + cos(4πf_c t + θ))
+$$s(t) \cos(2\pi f_c t + \theta) = \tfrac12 \cdot \text{envelope} \cdot \big(\cos\theta + \cos(4\pi f_c t + \theta)\big)$$
 
-A low-pass filter removes the term at 2f_c. The output is scaled by cos θ, so the receiver must track the carrier phase: at θ = 90° it gets nothing. This works for any μ and for DSB-SC.
+A low-pass filter removes the term at $2f_c$. The output is scaled by $\cos\theta$, so the receiver must track the carrier phase: at $\theta = 90°$ it gets nothing. This works for any $\mu$ and for DSB-SC.
 
-**Envelope detection.** A diode charges a capacitor at each carrier peak and a resistor discharges it slowly. No local oscillator is needed. It requires μ ≤ 1, and a time constant RC with 1/f_c ≪ RC ≪ 1/B: short enough to follow the message, long enough to bridge carrier cycles. With μ > 1 the envelope folds over and the output is distorted.
+**Envelope detection.** A diode charges a capacitor at each carrier peak and a resistor discharges it slowly. No local oscillator is needed. It requires $\mu \le 1$, and a time constant $RC$ with $1/f_c \ll RC \ll 1/B$: short enough to follow the message, long enough to bridge carrier cycles. With $\mu > 1$ the envelope folds over and the output is distorted.
 
 ## Time and frequency views
 
 | Operation | Time | Frequency |
 |---|---|---|
-| Modulation | amplitude of the carrier follows the message | spectrum moves to ±f_c |
+| Modulation | amplitude of the carrier follows the message | spectrum moves to $\pm f_c$ |
 | Demodulation | recover the envelope | move back to 0, then low-pass |
 
 Modulation is linear but **time-varying**, so it can create new frequencies, which no LTI system can. Modern digital systems use the same idea with two carriers 90° apart, cos and sin (Stage 10) [2].

@@ -14,67 +14,67 @@
 
 ## Continuous and discrete time
 
-A **continuous-time** signal x(t) has a value at every real time t. A **discrete-time** signal x[n] is defined only for integer n: it is a sequence. Sampling gives one from the other, x[n] = x(n·Ts), where Ts is the sampling period (Stage 6) [1].
+A **continuous-time** signal $x(t)$ has a value at every real time $t$. A **discrete-time** signal $x[n]$ is defined only for integer $n$: it is a sequence. Sampling gives one from the other, $x[n] = x(nT_s)$, where $T_s$ is the sampling period (Stage 6) [1].
 
 The classification is about the time axis, not the values. A discrete-time signal can still take any real or complex value. A computer only holds samples, so the code below evaluates "continuous" signals on a fine grid.
 
 ## Periodic signals
 
-x(t) is **periodic** if x(t + T) = x(t) for all t, for some T > 0. The smallest such T is the **fundamental period** T₀. The **fundamental frequency** is f₀ = 1/T₀ in Hz, or ω₀ = 2πf₀ in rad/s. A signal with no such T is **aperiodic**. A constant repeats with every T, so it has no smallest period.
+$x(t)$ is **periodic** if $x(t + T) = x(t)$ for all $t$, for some $T > 0$. The smallest such $T$ is the **fundamental period** $T_0$. The **fundamental frequency** is $f_0 = 1/T_0$ in Hz, or $\omega_0 = 2\pi f_0$ in rad/s. A signal with no such $T$ is **aperiodic**. A constant repeats with every $T$, so it has no smallest period.
 
-A sum of periodic signals is periodic when the ratios of their periods are rational. T₀ is then the least common multiple of the periods. For cos(4πt) + cos(6πt), the periods are 1/2 s and 1/3 s, so T₀ = 1 s and f₀ = 1 Hz. cos(t) + cos(πt) is aperiodic.
+A sum of periodic signals is periodic when the ratios of their periods are rational. $T_0$ is then the least common multiple of the periods. For $\cos(4\pi t) + \cos(6\pi t)$, the periods are $1/2$ s and $1/3$ s, so $T_0 = 1$ s and $f_0 = 1$ Hz. $\cos(t) + \cos(\pi t)$ is aperiodic.
 
-In discrete time the period N must be an integer. cos(2πF·n), with F in cycles per sample, is periodic only if F is rational. If F = k/N in lowest terms, the fundamental period is N. So cos(2π·(3/10)·n) has period 10, while cos(n) is aperiodic.
+In discrete time the period $N$ must be an integer. $\cos(2\pi F n)$, with $F$ in cycles per sample, is periodic only if $F$ is rational. If $F = k/N$ in lowest terms, the fundamental period is $N$. So $\cos(2\pi \cdot \tfrac{3}{10} n)$ has period 10, while $\cos(n)$ is aperiodic.
 
 `fundamental_period` in the code below searches a sampled grid. It only finds periods that are a whole number of grid steps and at most half the window, so `None` does not prove that a signal is aperiodic.
 
 ## Complex numbers
 
-With j² = −1, a complex number can be written in two ways:
+With $j^2 = -1$, a complex number can be written in two ways:
 
-- rectangular: z = a + jb
-- polar: z = r·e^{jθ}, with r = |z| = √(a² + b²) and θ the angle of the point (a, b), `atan2(b, a)`
+- rectangular: $z = a + jb$
+- polar: $z = r e^{j\theta}$, with $r = \lvert z \rvert = \sqrt{a^2 + b^2}$ and $\theta$ the angle of the point $(a, b)$, `atan2(b, a)`
 
-**Euler's formula** links them: e^{jθ} = cos θ + j sin θ [1]. It follows that cos θ = (e^{jθ} + e^{−jθ})/2 and sin θ = (e^{jθ} − e^{−jθ})/(2j).
+**Euler's formula** links them [1]: $$e^{j\theta} = \cos\theta + j \sin\theta$$ It follows that $\cos\theta = (e^{j\theta} + e^{-j\theta})/2$ and $\sin\theta = (e^{j\theta} - e^{-j\theta})/(2j)$.
 
-Add in rectangular form. Multiply in polar form: magnitudes multiply and angles add. The conjugate z* = a − jb = r·e^{−jθ} gives z·z* = |z|².
+Add in rectangular form. Multiply in polar form: magnitudes multiply and angles add. The conjugate $z^* = a - jb = r e^{-j\theta}$ gives $z z^* = \lvert z \rvert^2$.
 
 ## Sinusoids, complex exponentials and phasors
 
-A real sinusoid is x(t) = A cos(2πf t + φ), with amplitude A, frequency f and phase φ. By Euler's formula it is the real part of a complex exponential:
+A real sinusoid is $x(t) = A \cos(2\pi f t + \varphi)$, with amplitude $A$, frequency $f$ and phase $\varphi$. By Euler's formula it is the real part of a complex exponential:
 
-x(t) = Re{A·e^{j(2πf t + φ)}} = Re{X·e^{j2πf t}}, where X = A·e^{jφ}
+$$x(t) = \mathrm{Re}\{A e^{j(2\pi f t + \varphi)}\} = \mathrm{Re}\{X e^{j2\pi f t}\}, \quad \text{where } X = A e^{j\varphi}$$
 
-X is the **phasor**. It keeps amplitude and phase and leaves the frequency implicit. So sinusoids of the **same frequency** add by adding their phasors:
+$X$ is the **phasor**. It keeps amplitude and phase and leaves the frequency implicit. So sinusoids of the **same frequency** add by adding their phasors:
 
-3 cos(ωt) + 4 cos(ωt + π/2) has X = 3 + 4j = 5·e^{j0.927}, so the sum is 5 cos(ωt + 0.927).
+$3\cos(\omega t) + 4\cos(\omega t + \pi/2)$ has $X = 3 + 4j = 5 e^{j0.927}$, so the sum is $5\cos(\omega t + 0.927)$.
 
-A sine is a delayed cosine: sin(ωt) = cos(ωt − π/2), so its phasor is −j.
+A sine is a delayed cosine: $\sin(\omega t) = \cos(\omega t - \pi/2)$, so its phasor is $-j$.
 
 ## Signal transformations
 
 | Operation | Formula | Effect |
 |---|---|---|
-| Shift | y(t) = x(t − t₀) | t₀ > 0 delays, t₀ < 0 advances |
-| Scaling | y(t) = x(a·t), a > 0 | a > 1 compresses, a < 1 stretches |
-| Reflection | y(t) = x(−t) | mirrors about t = 0 |
+| Shift | $y(t) = x(t - t_0)$ | $t_0 > 0$ delays, $t_0 < 0$ advances |
+| Scaling | $y(t) = x(at)$, $a > 0$ | $a > 1$ compresses, $a < 1$ stretches |
+| Reflection | $y(t) = x(-t)$ | mirrors about $t = 0$ |
 
-Order matters when they are combined. For y(t) = x(2t − 4) = x(2(t − 2)), either shift by 4 and then compress by 2, or compress by 2 and then shift by 2.
+Order matters when they are combined. For $y(t) = x(2t - 4) = x(2(t - 2))$, either shift by 4 and then compress by 2, or compress by 2 and then shift by 2.
 
 ## Unit step and unit impulse
 
-The **unit step** u is 1 for time ≥ 0 and 0 before it.
+The **unit step** $u$ is 1 for time $\ge 0$ and 0 before it.
 
-In discrete time the **unit impulse** δ[n] is 1 at n = 0 and 0 elsewhere. Each gives the other:
+In discrete time the **unit impulse** $\delta[n]$ is 1 at $n = 0$ and 0 elsewhere. Each gives the other:
 
-- δ[n] = u[n] − u[n − 1] (first difference)
-- u[n] = Σ δ[k], summed over all k ≤ n (running sum)
+- $\delta[n] = u[n] - u[n - 1]$ (first difference)
+- $u[n] = \sum_{k \le n} \delta[k]$ (running sum)
 
-In continuous time δ(t) is zero for t ≠ 0 and has unit area. It is not an ordinary function, so it is defined by what it does inside an integral:
+In continuous time $\delta(t)$ is zero for $t \ne 0$ and has unit area. It is not an ordinary function, so it is defined by what it does inside an integral:
 
-- u(t) = ∫ δ(τ) dτ, from −∞ to t
-- δ(t) = du(t)/dt
-- ∫ x(t)·δ(t − t₀) dt = x(t₀) (sifting property)
+- $u(t) = \int_{-\infty}^{t} \delta(\tau)\, d\tau$
+- $\delta(t) = du(t)/dt$
+- $\int x(t)\, \delta(t - t_0)\, dt = x(t_0)$ (sifting property)
 
 The sifting property is the basis of convolution in Stage 4 [2].
 

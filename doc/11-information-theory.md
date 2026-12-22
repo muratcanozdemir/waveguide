@@ -15,55 +15,55 @@
 
 ## Capacity of the AWGN channel
 
-The **capacity** C is the highest rate at which information can be sent with an error probability as small as we like, using long enough codes. Above C it cannot be done. For a band-limited Gaussian channel, Shannon showed [1, 2]
+The **capacity** $C$ is the highest rate at which information can be sent with an error probability as small as we like, using long enough codes. Above $C$ it cannot be done. For a band-limited Gaussian channel, Shannon showed [1, 2]
 
-C = B·log₂(1 + P/(N₀B)) bit/s
+$$C = B \log_2\left(1 + \frac{P}{N_0 B}\right) \ \text{bit/s}$$
 
-where P is the received signal power, N₀ the noise density and B the bandwidth. Example: B = 1 MHz and SNR = 15 (11.8 dB) give C = 1 MHz × log₂16 = 4 Mbit/s.
+where $P$ is the received signal power, $N_0$ the noise density and $B$ the bandwidth. Example: $B = 1$ MHz and SNR = 15 (11.8 dB) give $C = 1 \text{ MHz} \times \log_2 16 = 4$ Mbit/s.
 
 ## Spectral efficiency and the bandwidth–power trade-off
 
-The **spectral efficiency** η = R/B is the rate per hertz. Its limit is log₂(1 + SNR).
+The **spectral efficiency** $\eta = R/B$ is the rate per hertz. Its limit is $\log_2(1 + \text{SNR})$.
 
-- **Power grows:** C grows only logarithmically. At high SNR, each extra 3 dB buys about 1 bit/s/Hz.
-- **Bandwidth grows:** C grows but saturates at P/(N₀ ln 2), because the noise grows with B.
+- **Power grows:** $C$ grows only logarithmically. At high SNR, each extra 3 dB buys about 1 bit/s/Hz.
+- **Bandwidth grows:** $C$ grows but saturates at $P/(N_0 \ln 2)$, because the noise grows with $B$.
 
-| Regime | SNR | C depends | Scarce resource |
+| Regime | SNR | $C$ depends | Scarce resource |
 |---|---|---|---|
-| power-limited | ≪ 1 | almost linearly on P | power |
-| bandwidth-limited | ≫ 1 | almost linearly on B | bandwidth |
+| power-limited | $\ll 1$ | almost linearly on $P$ | power |
+| bandwidth-limited | $\gg 1$ | almost linearly on $B$ | bandwidth |
 
-Writing P = E_b·R and R = ηB gives the smallest usable energy per bit [3]:
+Writing $P = E_b R$ and $R = \eta B$ gives the smallest usable energy per bit [3]:
 
-E_b/N₀ ≥ (2^η − 1)/η
+$$\frac{E_b}{N_0} \ge \frac{2^\eta - 1}{\eta}$$
 
-As η → 0 this tends to ln 2, or **−1.59 dB**: the Shannon limit. No system can communicate reliably below it.
+As $\eta \to 0$ this tends to $\ln 2$, or **−1.59 dB**: the Shannon limit. No system can communicate reliably below it.
 
 ## Capacity under fading
 
-The SNR is now γ = γ̄·|h|², which varies. What "capacity" means depends on how fast it varies compared with a codeword [4, 5].
+The SNR is now $\gamma = \bar\gamma\, \lvert h \rvert^2$, which varies. What "capacity" means depends on how fast it varies compared with a codeword [4, 5].
 
 **Ergodic capacity (fast fading).** A codeword sees many fading states, so the rate is the average:
 
-C = E[B·log₂(1 + γ)]
+$$C = E[B \log_2(1 + \gamma)]$$
 
-By Jensen's inequality this is below the capacity of an AWGN channel with the same average SNR. For Rayleigh fading C/B = e^{1/γ̄}·E₁(1/γ̄)/ln 2.
+By Jensen's inequality this is below the capacity of an AWGN channel with the same average SNR. For Rayleigh fading $C/B = e^{1/\bar\gamma} E_1(1/\bar\gamma)/\ln 2$.
 
-**Outage capacity (slow fading).** A codeword sees one fading state. If the channel is too weak for the chosen rate, the codeword is lost. The **ε-outage capacity** is the rate that fails with probability ε:
+**Outage capacity (slow fading).** A codeword sees one fading state. If the channel is too weak for the chosen rate, the codeword is lost. The **$\varepsilon$-outage capacity** is the rate that fails with probability $\varepsilon$:
 
-C_ε = B·log₂(1 + γ̄·(−ln(1 − ε)))
+$$C_\varepsilon = B \log_2\big(1 + \bar\gamma\, (-\ln(1 - \varepsilon))\big)$$
 
-At γ̄ = 10 (10 dB), the ergodic capacity is about 2.9 bit/s/Hz, but the 10 % outage capacity is only about 1.0.
+At $\bar\gamma = 10$ (10 dB), the ergodic capacity is about 2.9 bit/s/Hz, but the 10 % outage capacity is only about 1.0.
 
-**Channel knowledge at the transmitter.** If the transmitter also knows γ, it can spend more power in good states. The optimum is **water-filling** in time [6]:
+**Channel knowledge at the transmitter.** If the transmitter also knows $\gamma$, it can spend more power in good states. The optimum is **water-filling** in time [6]:
 
-P(γ)/P̄ = 1/γ₀ − 1/γ for γ ≥ γ₀, and 0 otherwise
+$$\frac{P(\gamma)}{\bar P} = \begin{cases} 1/\gamma_0 - 1/\gamma & \gamma \ge \gamma_0 \\ 0 & \text{otherwise} \end{cases}$$
 
-where the cutoff γ₀ is set by the average power. It helps most at low SNR, where waiting for good states pays, and hardly at all at high SNR. The same formula allocates power over frequencies or over MIMO modes (Stage 12).
+where the cutoff $\gamma_0$ is set by the average power. It helps most at low SNR, where waiting for good states pays, and hardly at all at high SNR. The same formula allocates power over frequencies or over MIMO modes (Stage 12).
 
 ## Capacity against Stage 10
 
-Uncoded QPSK carries η = 2 and needs E_b/N₀ = 9.6 dB for BER 10⁻⁵. Capacity says 1.76 dB would do for η = 2. The **gap** of almost 8 dB is what channel coding is for. The short codes of Stage 10 close part of it; modern long codes with iterative decoding come within about a decibel [4].
+Uncoded QPSK carries $\eta = 2$ and needs $E_b/N_0 = 9.6$ dB for BER $10^{-5}$. Capacity says 1.76 dB would do for $\eta = 2$. The **gap** of almost 8 dB is what channel coding is for. The short codes of Stage 10 close part of it; modern long codes with iterative decoding come within about a decibel [4].
 
 In Rayleigh fading the gap is far larger still, about 40 dB for uncoded transmission at that BER, while the ergodic capacity is only a little below the AWGN one. Coding with interleaving and diversity recover much of the difference.
 

@@ -16,6 +16,7 @@ jobs:
       MDBOOK_VERSION: v0.5.4
       # Digest published on the GitHub release asset.
       MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
+      MDBOOK_KATEX_VERSION: 0.10.0
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +34,8 @@ jobs:
           tar -xzf mdbook.tar.gz -C "$RUNNER_TEMP/bin" mdbook
           rm mdbook.tar.gz
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install mdbook-katex
+        run: cargo install mdbook-katex --version "$MDBOOK_KATEX_VERSION" --locked
       - name: Install Python dependencies
         run: uv sync --frozen --all-groups
       - name: Test Python
