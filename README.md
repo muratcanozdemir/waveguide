@@ -8,7 +8,7 @@ tests, and an interactive Jupyter notebook.
 
 ## Capstones
 
-Whole systems built from the stages.
+Whole systems built from the stages. A page with a demo runs it in the browser at a click.
 
 | Capstone | What it is |
 |---|---|
@@ -24,6 +24,8 @@ Whole systems built from the stages.
 - `implementations/stageNN_*/`: code (`signals.py`) and Jupyter notebooks (`demo.ipynb`)
 - `implementations/stage12_mimo_cellular/`: also the 3G, 4G and 5G scheduler Livebooks, with their Elixir code and tests in `elixir/`
 - `capstone/`: the capstone packages, each with its tests beside it
+- `doc/demo/`: the script and worker behind the demos on the capstone pages; `capstone/*/demo.py` is what they run
+- `scripts/build_web.py`: adds the demos' Python sources and example results to the built book
 - `tests/`: pytest suite for the stages and the book
 - `scripts/build_demos.sh`: builds the notebooks into a JupyterLite site under `book/demos/`
 - `scripts/sync_demos.py`: copies tested code into the notebooks and Livebooks; run it after editing that code
@@ -39,6 +41,7 @@ uv run pytest
 (cd capstone/cellular/elixir && mix test)
 scripts/run_livebooks.sh
 mdbook build                                                    # needs mdbook-katex (see below)
+uv run python scripts/build_web.py                              # after mdbook build
 scripts/build_demos.sh
 ```
 

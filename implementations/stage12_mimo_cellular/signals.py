@@ -5,7 +5,8 @@ from __future__ import annotations
 from math import comb
 
 import numpy as np
-from scipy.special import gammainc
+
+# SciPy is imported where it is used: the browser demos then need not download it.
 
 
 def complex_gaussian(shape, rng):
@@ -46,6 +47,8 @@ def outage_sc(ratio, L: int):
 
 def outage_mrc(ratio, L: int):
     """The same for maximal ratio combining (a gamma distribution with L degrees)."""
+    from scipy.special import gammainc
+
     return gammainc(L, np.asarray(ratio, dtype=float))
 
 

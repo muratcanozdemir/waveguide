@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.special import erfc
+
+# SciPy is imported where it is used: the browser demos then need not download it.
 
 
 def gaussian_pdf(x, mean: float = 0.0, std: float = 1.0):
@@ -13,6 +14,8 @@ def gaussian_pdf(x, mean: float = 0.0, std: float = 1.0):
 
 def q_function(x):
     """Q(x) = P(Z > x) for a standard normal Z."""
+    from scipy.special import erfc
+
     return 0.5 * erfc(np.asarray(x, dtype=float) / np.sqrt(2))
 
 

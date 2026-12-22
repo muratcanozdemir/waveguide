@@ -8,6 +8,28 @@ OFDM splits a wide channel into many narrow subcarriers. Each is so narrow that 
 flat across it (Stage 9), so undoing multipath takes one complex division per subcarrier
 instead of a long equaliser [1, 2].
 
+## Try it
+
+Send a picture through the modem. Turn the noise up, add long echoes and take the prefix away,
+and see what arrives. The first run downloads Python, so it takes a while.
+
+<link rel="stylesheet" href="demo/demo.css">
+<div class="demo" data-demo="ofdm">
+<form>
+<label>Signal to noise, E<sub>b</sub>/N<sub>0</sub> <input type="range" name="ebn0_db" min="0" max="30" value="18"> <output></output> dB</label>
+<label>Modulation <select name="bits_per_symbol"><option value="2">QPSK</option><option value="4" selected>16-QAM</option><option value="6">64-QAM</option></select></label>
+<label><input type="checkbox" name="coded" checked> Error correction</label>
+<label>Echoes <select name="echoes"><option value="none">none</option><option value="short" selected>short</option><option value="long">long</option></select></label>
+<label>Cyclic prefix <select name="prefix"><option value="16" selected>16 samples</option><option value="8">8 samples</option><option value="0">none</option></select></label>
+<label>Carrier offset <input type="range" name="offset" min="0" max="0.9" step="0.1" value="0.3"> <output></output> subcarriers</label>
+<label>Channel number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
+<button type="submit">Run</button>
+</form>
+<p class="demo-status" role="status"></p>
+<div class="demo-output"></div>
+</div>
+<script src="demo/demo.js"></script>
+
 ## Architecture
 
 ```text

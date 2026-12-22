@@ -1,0 +1,14 @@
+.demo { border: 1px solid var(--table-border-color); border-radius: 6px; padding: 1em; }
+.demo form { display: flex; flex-wrap: wrap; gap: 0.6em 1.4em; align-items: center; }
+.demo label { display: inline-flex; gap: 0.4em; align-items: center; }
+.demo output { min-width: 2.5em; font-variant-numeric: tabular-nums; }
+.demo button { padding: 0.4em 1.6em; cursor: pointer; }
+.demo button:disabled { cursor: progress; }
+.demo-status { min-height: 1.5em; margin: 0.6em 0; }
+.demo-output { display: flex; flex-wrap: wrap; gap: 1.2em; align-items: flex-start; }
+.demo-output figure { margin: 0; text-align: center; }
+.demo-output canvas { display: block; width: 240px; max-width: 100%; image-rendering: pixelated; }
+.demo-output canvas.demo-plot { image-rendering: auto; background: #fff; border-radius: 4px; }
+.demo-output dl { display: grid; grid-template-columns: auto auto; gap: 0.2em 1em; margin: 0; }
+.demo-output dt { font-weight: bold; }
+.demo-output dd { margin: 0; }
