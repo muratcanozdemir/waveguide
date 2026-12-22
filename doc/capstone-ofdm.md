@@ -62,7 +62,9 @@ and the subcarriers leak into each other.
 The preamble loads only even subcarriers, so its two halves are identical. The channel changes
 both halves alike, and a carrier offset only turns the second against the first. Correlating
 the samples with those half a symbol later therefore finds the preamble, and the angle of the
-correlation gives the offset [3].
+correlation gives the offset [3]. That finds the frame only roughly, and a preamble behind a
+long prefix repeats itself more than twice. Fine timing therefore comes from correlating with
+the training symbol and its prefix, which match in one place only.
 
 ```python
 {{#include ../capstone/ofdm/modem.py:synchronise}}
@@ -107,7 +109,7 @@ With the whole receiver, a carrier offset of 0.3 of a subcarrier and an unknown 
 
 | $E_b/N_0$ | uncoded | coded |
 |---|---|---|
-| 10 dB | 3.4e-2 | 7.6e-3 |
+| 10 dB | 3.4e-2 | 7.1e-3 |
 | 20 dB | 3.8e-3 | none seen |
 | 30 dB | 4.9e-4 | none seen |
 

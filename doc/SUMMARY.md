@@ -23,3 +23,4 @@
 # Capstones
 
 - [OFDM modem](capstone-ofdm.md)
+- [Acoustic modem](capstone-acoustic.md)

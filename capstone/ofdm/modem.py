@@ -8,6 +8,7 @@ subcarrier carries unit energy, so noise of power n0 per sample gives Es/N0 = 1/
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 from stage10_digital_comms.signals import constellation, conv_encode, viterbi_decode
@@ -102,38 +103,61 @@ def transmit(bits, config: Config = Config()):
 # ANCHOR_END: transmit
 
 
+def preamble_metric(samples, config: Config = Config(), floor: float = 0.3):
+    """How alike each half symbol is to the next (0 to about 1), and their correlation.
+
+    Stretches with less than floor of the loudest energy score nothing, since there the ratio
+    of two small numbers can be anything.
+    """
+    r = np.asarray(samples, dtype=complex)
+    half = N // 2
+    pair = np.convolve(np.conj(r[:-half]) * r[half:], np.ones(half), "valid")
+    energy = np.convolve(np.abs(r) ** 2, np.ones(N), "valid") / 2
+    metric = np.where(energy > floor * energy.max(), np.abs(pair) / np.maximum(energy, 1e-30), 0.0)
+    # The preamble holds its level for the length of the prefix, which noise rarely does.
+    plateau = max(config.cp, 1)
+    return np.convolve(metric, np.ones(plateau) / plateau, "same"), pair
+
+
 # ANCHOR: synchronise
 def synchronise(samples, config: Config = Config()):
     """Where the frame begins, and the carrier offset in subcarrier spacings (within +-1).
 
     The preamble's two halves differ only by the phase the offset turns in half a symbol
-    (Schmidl and Cox). A correlation with the preamble then finds the first path.
+    (Schmidl and Cox), which finds the frame roughly. A correlation with the training symbol,
+    which does not repeat itself, then finds the first path.
     """
     r = np.asarray(samples, dtype=complex)
     half = N // 2
-    window = np.ones(half)
-    pair = np.convolve(np.conj(r[:-half]) * r[half:], window, "valid")
-    energy = np.convolve(np.abs(r) ** 2, np.ones(N), "valid") / 2
-    # Ignore quiet stretches, where the ratio of two small numbers can be anything.
-    metric = np.where(energy > 0.3 * energy.max(), np.abs(pair) / np.maximum(energy, 1e-30), 0.0)
-    # It holds that level for the length of the prefix, which noise rarely does.
-    plateau = max(config.cp, 1)
-    coarse = int(np.argmax(np.convolve(metric, np.ones(plateau) / plateau, "same")))
+    step = N + config.cp
+    metric, pair = preamble_metric(r, config)
+    coarse = int(np.argmax(metric))
     cfo = float(np.angle(pair[coarse]) / np.pi)
 
     flat = r * np.exp(-2j * np.pi * cfo / N * np.arange(len(r)))
-    known = np.fft.ifft(PREAMBLE, norm="ortho")
-    # The metric stays high across the prefix, so look well to both sides of its peak.
-    low = max(coarse - half, 0)
-    match = np.abs(np.correlate(flat[low : coarse + half + N], known, "valid"))
-    # A preamble of two equal halves also matches half a symbol early or late, at half height.
+    # With its prefix the training symbol matches in full at one place only.
+    known = _with_prefix(TRAINING[None], config.cp)
+    # It follows the preamble, one symbol after the frame's start.
+    low = max(coarse + step - config.cp - half, 0)
+    window = flat[low : coarse + step + half + len(known)]
+    if len(window) < len(known):  # too little left to hold a frame
+        return coarse, cfo
+    match = np.abs(np.correlate(window, known, "valid"))
     peak = int(np.argmax(match))
-    earliest = max(peak - config.cp, 0)
+    # An earlier, weaker path is still the one to start at, so that no echo comes before it.
+    earliest = max(peak - config.cp // 2, 0)
     first = earliest + int(np.argmax(match[earliest : peak + 1] >= 0.6 * match[peak]))
-    return max(low + first - config.cp, 0), cfo
+    return max(low + first - step, 0), cfo
 
 
 # ANCHOR_END: synchronise
+
+
+@lru_cache
+def _channel_fit(taps: int):
+    """The 64 x 52 matrix from the gains seen on loaded subcarriers to the fitted gains."""
+    basis = np.exp(-2j * np.pi * np.outer(np.arange(N), np.arange(taps)) / N)
+    return basis @ np.linalg.pinv(basis[USED])
 
 
 def _estimate_channel(received_training, taps: int):
@@ -142,10 +166,7 @@ def _estimate_channel(received_training, taps: int):
     Fitting a few delay taps to 52 subcarriers averages out much of the noise, and fills in
     the subcarriers that carry nothing.
     """
-    basis = np.exp(-2j * np.pi * np.outer(np.arange(N), np.arange(taps)) / N)
-    observed = received_training[USED] / TRAINING[USED]
-    impulse = np.linalg.lstsq(basis[USED], observed, rcond=None)[0]
-    return basis @ impulse
+    return _channel_fit(taps) @ (received_training[USED] / TRAINING[USED])
 
 
 def _soft_bits(symbols, gains, points):

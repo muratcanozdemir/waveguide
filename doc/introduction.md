@@ -33,6 +33,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | Capstone | Stages | What it shows |
 |---|---|---|
 | [OFDM modem](capstone-ofdm.md) | 3–6, 9, 10 | How Wi-Fi and LTE get bits through multipath |
+| [Acoustic modem](capstone-acoustic.md) | 5–7, 10 | How a file travels as sound |
 
 ## Implementation language
 
