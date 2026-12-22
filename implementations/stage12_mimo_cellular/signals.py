@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from math import comb, factorial
+from math import comb
 
 import numpy as np
+from scipy.special import gammainc
 
 
 def complex_gaussian(shape, rng):
@@ -45,8 +46,7 @@ def outage_sc(ratio, L: int):
 
 def outage_mrc(ratio, L: int):
     """The same for maximal ratio combining (a gamma distribution with L degrees)."""
-    x = np.asarray(ratio, dtype=float)
-    return 1 - np.exp(-x) * sum(x**k / factorial(k) for k in range(L))
+    return gammainc(L, np.asarray(ratio, dtype=float))
 
 
 def ber_bpsk_mrc(mean_snr, L: int):
