@@ -47,6 +47,40 @@
     player.src = `data:audio/wav;base64,${wav}`;
   }
 
+  const COLOURS = ["#3b82c4", "#d9480f"];
+
+  // Series of equal length, drawn against their index.
+  function lines({ title, series }) {
+    const [width, height, left, edge] = [480, 180, 36, 8];
+    const box = figure(title);
+    const canvas = element("canvas", box);
+    canvas.width = width;
+    canvas.height = height;
+    canvas.className = "demo-plot demo-wide";
+    const context = canvas.getContext("2d");
+    const all = series.flatMap((s) => s.data);
+    const low = Math.floor(Math.min(0, ...all));
+    const high = Math.ceil(Math.max(low + 1, ...all));
+    const x = (i, n) => left + (i * (width - left - edge)) / Math.max(n - 1, 1);
+    const y = (v) => height - edge - ((v - low) * (height - 2 * edge)) / (high - low);
+    context.font = "11px sans-serif";
+    for (const value of [low, (low + high) / 2, high]) {
+      context.fillStyle = "#555";
+      context.fillText(Number(value.toFixed(1)), 4, y(value) + 4);
+      context.fillStyle = "#ddd";
+      context.fillRect(left, y(value), width - left - edge, 1);
+    }
+    series.forEach(({ name, data }, k) => {
+      context.strokeStyle = COLOURS[k];
+      context.lineWidth = 1.5;
+      context.beginPath();
+      data.forEach((v, i) => context[i ? "lineTo" : "moveTo"](x(i, data.length), y(v)));
+      context.stroke();
+      const key = element("span", box, `— ${name} `);
+      key.style.color = COLOURS[k];
+    });
+  }
+
   function points({ title, data, ideal }) {
     const size = 240;
     const canvas = element("canvas", figure(title));
@@ -69,6 +103,7 @@
     (result.audio ?? []).forEach(sound);
     (result.images ?? []).forEach(image);
     if (result.points) points(result.points);
+    (result.lines ?? []).forEach(lines);
     const list = element("dl", output);
     for (const [term, value] of result.facts ?? []) {
       element("dt", list, term);

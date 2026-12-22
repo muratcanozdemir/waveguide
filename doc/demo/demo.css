@@ -14,3 +14,4 @@
 .demo-output dd { margin: 0; white-space: pre-wrap; }
 .demo input[type="text"] { width: 20em; max-width: 60vw; }
 .demo-output dd { max-width: 30em; overflow-wrap: anywhere; }
+.demo-output canvas.demo-wide { width: 480px; }
