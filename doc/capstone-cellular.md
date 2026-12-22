@@ -10,7 +10,8 @@ shadowing of Stage 9 and measures what they imply together [1].
 Click the map to move a user, and change how often the spectrum is reused. Colours are the
 shares of the spectrum, and brightness is how well a user there would hear its station. This
 map has no shadowing, and it covers reuse and interference only: the schedulers, handoff and
-calls are in the sections below. The first run downloads Python, so it takes a while.
+calls are in the sections below. Python is downloaded when you first
+touch the demo, so the first run takes a while.
 
 <link rel="stylesheet" href="demo/demo.css">
 <div class="demo" data-demo="cellular">

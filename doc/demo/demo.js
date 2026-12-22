@@ -152,7 +152,9 @@
   function startWorker() {
     worker = new Worker("demo/worker.js", { type: "module" });
     worker.onmessage = ({ data }) => {
-      if (data.status) status.textContent = data.status;
+      if (data.status !== undefined) status.textContent = data.status;
+      // Loaded ahead of a run: say so, unless a run is already waiting.
+      if (data.ready && !button.disabled) status.textContent = "Python is ready.";
       if (data.error) fail(data.error);
       if (data.result) {
         show(data.result);
@@ -165,6 +167,15 @@
       fail("Python could not be loaded. Check the connection and try again.");
     };
   }
+
+  // Python takes a while to download, so start as soon as the reader turns to the controls.
+  const warm = () => {
+    if (worker) return;
+    startWorker();
+    worker.postMessage({ warm: true });
+  };
+  root.addEventListener("pointerdown", warm);
+  root.addEventListener("focusin", warm);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

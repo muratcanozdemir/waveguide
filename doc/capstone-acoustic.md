@@ -7,7 +7,8 @@ what a real link needs: packets, checksums, and finding them in a long recording
 ## Try it
 
 Type a message, hear it as the modem sends it, and see whether it survives a simulated room.
-The first run downloads Python, so it takes a while.
+Python is downloaded when you first
+touch the demo, so the first run takes a while.
 
 <link rel="stylesheet" href="demo/demo.css">
 <div class="demo" data-demo="acoustic">

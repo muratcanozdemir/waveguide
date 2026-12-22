@@ -11,7 +11,7 @@ instead of a long equaliser [1, 2].
 ## Try it
 
 Send a picture through the modem. Turn the noise up, add long echoes and take the prefix away,
-and see what arrives. The first run downloads Python, so it takes a while.
+and see what arrives. Python is downloaded when you first touch the demo, so the first run takes a while.
 
 <link rel="stylesheet" href="demo/demo.css">
 <div class="demo" data-demo="ofdm">

@@ -11,8 +11,8 @@ Extra antennas can be spent on **reliability** (receive combining, Alamouti's co
 ## Try it
 
 Send one picture twice: over one antenna each end, and over more. Each few rows of the picture
-travel as a packet with its own fade, so bad luck shows as damaged stripes. The first run
-downloads Python, so it takes a while.
+travel as a packet with its own fade, so bad luck shows as damaged stripes. Python is downloaded when you
+first touch the demo, so the first run takes a while.
 
 <link rel="stylesheet" href="demo/demo.css">
 <div class="demo" data-demo="mimo">
