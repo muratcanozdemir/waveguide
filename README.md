@@ -58,3 +58,8 @@ The demos run in the browser on GitHub Pages through JupyterLite, so no local in
 Scheduling-heavy cellular material from 3G onwards is implemented in Elixir (Livebook). Open a `.livemd` file in [Livebook](https://livebook.dev) to run it.
 
 Every chapter ends with its references.
+
+## License
+
+The code is under the [MIT License](LICENSE). The book's text and figures in `doc/` are under
+[CC BY 4.0](LICENSE-book), except the code in them, which is under the MIT License too.
