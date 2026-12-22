@@ -24,3 +24,4 @@
 
 - [OFDM modem](capstone-ofdm.md)
 - [Acoustic modem](capstone-acoustic.md)
+- [Adaptive link](capstone-adaptive.md)

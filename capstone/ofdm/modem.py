@@ -169,8 +169,11 @@ def _estimate_channel(received_training, taps: int):
     return _channel_fit(taps) @ (received_training[USED] / TRAINING[USED])
 
 
-def _soft_bits(symbols, gains, points):
-    """For each bit, how much nearer the nearest point with a 1 is, weighted by |H|^2."""
+def soft_bits(symbols, gains, points):
+    """For each bit, how much nearer the nearest point with a 1 is, weighted by |H|^2.
+
+    Divided by the noise power this is the max-log likelihood ratio, positive for a 1.
+    """
     width = int(np.log2(len(points)))
     distance = np.abs(symbols[:, None] - points[None, :]) ** 2
     labels = np.arange(len(points))
@@ -216,7 +219,7 @@ def receive(samples, n_bits: int, config: Config = Config(), start: int | None =
     # One complex division per subcarrier undoes the whole multipath channel.
     used_gains = gains[DATA]
     equalised = data[:, DATA] / np.where(used_gains == 0, 1e-12, used_gains)
-    soft = _soft_bits(equalised.ravel(), np.tile(used_gains, len(data)), config.points)
+    soft = soft_bits(equalised.ravel(), np.tile(used_gains, len(data)), config.points)
     if config.coded:
         bits = viterbi_decode(_deinterleave(soft)[: 2 * (n_bits + 2)])
     else:

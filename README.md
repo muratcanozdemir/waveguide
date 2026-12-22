@@ -14,6 +14,7 @@ Whole systems built from the stages.
 |---|---|
 | [OFDM modem](https://muratcanozdemir.github.io/waveguide/capstone-ofdm.html) | bits to samples and back through multipath, carrier offset and noise |
 | [Acoustic modem](https://muratcanozdemir.github.io/waveguide/capstone-acoustic.html) | a file sent as sound, through a WAV file or between two computers |
+| [Adaptive link](https://muratcanozdemir.github.io/waveguide/capstone-adaptive.html) | modulation and code rate that follow the channel, with hybrid ARQ |
 
 ## Layout
 
