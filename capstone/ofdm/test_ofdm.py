@@ -36,6 +36,16 @@ def test_synchronisation_finds_the_frame_and_the_carrier(offset):
     assert cfo == pytest.approx(offset, abs=0.02)
 
 
+# A long prefix makes the preamble repeat three times, which must not move the start.
+@pytest.mark.parametrize("cp", [0, 16, 32, 64])
+def test_timing_is_exact_on_a_clean_frame_for_every_prefix(cp):
+    config = Config(cp=cp, advance=0)
+    bits = rng().integers(0, 2, 480)
+    x = np.r_[np.zeros(300), transmit(bits, config), np.zeros(300)]
+    assert synchronise(x, config)[0] == 300
+    assert np.array_equal(receive(x, len(bits), config).bits, bits)
+
+
 def test_timing_is_rarely_lost_through_multipath():
     generator, lost = rng(), 0
     for _ in range(300):

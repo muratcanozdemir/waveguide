@@ -13,6 +13,7 @@ Whole systems built from the stages.
 | Capstone | What it is |
 |---|---|
 | [OFDM modem](https://muratcanozdemir.github.io/waveguide/capstone-ofdm.html) | bits to samples and back through multipath, carrier offset and noise |
+| [Acoustic modem](https://muratcanozdemir.github.io/waveguide/capstone-acoustic.html) | a file sent as sound, through a WAV file or between two computers |
 
 ## Layout
 
