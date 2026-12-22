@@ -26,6 +26,14 @@ The chapters are in dependency order, which is not the order of the original sem
 | 11 | [Information theory](11-information-theory.md) | Shannon capacity, capacity under fading | Calculate channel capacity |
 | 12 | [Diversity, MIMO and cellular systems](12-mimo-and-cellular.md) | Diversity, MIMO, multiple access, cellular | Understand modern wireless architectures |
 
+## Capstones
+
+A capstone joins several stages into one working system, with its tests beside it.
+
+| Capstone | Stages | What it shows |
+|---|---|---|
+| [OFDM modem](capstone-ofdm.md) | 3–6, 9, 10 | How Wi-Fi and LTE get bits through multipath |
+
 ## Implementation language
 
 - **Python** for every stage: NumPy, SciPy, Matplotlib, and Jupyter notebooks. Each demo shows its code.
