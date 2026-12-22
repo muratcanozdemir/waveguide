@@ -1,6 +1,7 @@
-"""Every notebook from Stage 2 on runs, at the ends of every control, on the tested code."""
+"""Every notebook runs, at the ends of every control, on the tested code."""
 import itertools
 import json
+import re
 import warnings
 from pathlib import Path
 
@@ -9,8 +10,7 @@ import matplotlib.pyplot as plt
 import pytest
 
 IMPLEMENTATIONS = Path(__file__).parents[1] / "implementations"
-# Stage 1 predates the shared "module" cell and has its own test.
-NOTEBOOKS = sorted(p for p in IMPLEMENTATIONS.glob("stage*/demo.ipynb") if "stage01" not in p.parent.name)
+NOTEBOOKS = sorted(IMPLEMENTATIONS.glob("stage*/demo.ipynb"))
 
 
 def _choices(control):
@@ -55,3 +55,9 @@ def test_demo_runs(notebook, monkeypatch):
                 warnings.simplefilter("error", RuntimeWarning)
                 function(**dict(zip(names, case)))
             plt.close("all")
+
+
+@pytest.mark.parametrize("notebook", NOTEBOOKS, ids=lambda p: p.parent.name)
+def test_test_files_named_in_the_notebook_exist(notebook):
+    for name in re.findall(r"tests/[\w.]+\.py", notebook.read_text(encoding="utf-8")):
+        assert (IMPLEMENTATIONS.parent / name).exists(), name
