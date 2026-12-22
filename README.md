@@ -27,6 +27,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 - `doc/demo/`: the script and worker behind the demos on the capstone pages; `capstone/*/demo.py` is what they run
 - `scripts/build_web.py`: adds the demos' Python sources and example results to the built book
 - `tests/`: pytest suite for the stages and the book
+- `scripts/check_demos.py`: runs every capstone demo of the built book in Google Chrome
 - `scripts/build_demos.sh`: builds the notebooks into a JupyterLite site under `book/demos/`
 - `scripts/sync_demos.py`: copies tested code into the notebooks and Livebooks; run it after editing that code
 - `scripts/run_livebooks.sh`: checks that the Livebooks evaluate
@@ -42,6 +43,7 @@ uv run pytest
 scripts/run_livebooks.sh
 mdbook build                                                    # needs mdbook-katex (see below)
 uv run python scripts/build_web.py                              # after mdbook build
+uv run python scripts/check_demos.py                            # needs Google Chrome and the network
 scripts/build_demos.sh
 ```
 
