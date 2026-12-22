@@ -10,8 +10,8 @@ lost when it is weak.
 ## Try it
 
 Set the average signal strength and watch the sender follow the channel through its fades.
-Compare it with a fixed scheme, or give it a wrong channel report. The first run downloads
-Python, so it takes a while, and each run simulates 100 blocks.
+Compare it with a fixed scheme, or give it a wrong channel report. Python is downloaded when you first
+touch the demo, so the first run takes a while. Each run simulates 100 blocks.
 
 <link rel="stylesheet" href="demo/demo.css">
 <div class="demo" data-demo="adaptive">
