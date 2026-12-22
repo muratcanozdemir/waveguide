@@ -67,3 +67,9 @@ These connect almost everything in both courses. Chapter 1 reviews complex numbe
 - Each chapter opens with a checklist of what you should be able to do before moving on.
 - Work the exercise for each item before opening its solution. Tick an item only when you can do it without notes.
 - Change the sliders in the demo and predict what will happen before you look.
+
+## License
+
+The text and figures of this book are under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and its code is under the
+[MIT License](https://github.com/muratcanozdemir/waveguide/blob/main/LICENSE).
