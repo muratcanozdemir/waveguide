@@ -24,6 +24,12 @@ and see what arrives. Python is downloaded when you first touch the demo, so the
 <label>Carrier offset <input type="range" name="offset" min="0" max="0.9" step="0.1" value="0.3"> <output></output> subcarriers</label>
 <label>Channel number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
+<span class="demo-presets">Or try:
+<button type="button" data-preset='{"echoes": "long", "prefix": "0"}'>Long echoes, no prefix</button>
+<button type="button" data-preset='{"echoes": "long"}'>Long echoes, with prefix</button>
+<button type="button" data-preset='{"ebn0_db": 12, "coded": false}'>Noise, no error correction</button>
+<button type="button" data-preset='{"ebn0_db": 12}'>Noise, with error correction</button>
+</span>
 </form>
 <p class="demo-status" role="status"></p>
 <div class="demo-output"></div>

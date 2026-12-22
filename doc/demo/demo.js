@@ -5,7 +5,7 @@
 (() => {
   const root = document.querySelector(".demo");
   const form = root.querySelector("form");
-  const button = form.querySelector("button");
+  const button = form.querySelector("button[type=submit]");
   const status = root.querySelector(".demo-status");
   const output = root.querySelector(".demo-output");
   const name = root.dataset.demo;
@@ -142,6 +142,23 @@
     const update = () => (readout.textContent = slider.value);
     slider.addEventListener("input", update);
     update();
+  }
+
+  // A preset sets some controls, leaves the rest as the page opened, and runs.
+  for (const preset of form.querySelectorAll("[data-preset]")) {
+    preset.addEventListener("click", () => {
+      if (button.disabled) return;
+      form.reset();
+      for (const [name, value] of Object.entries(JSON.parse(preset.dataset.preset))) {
+        const control = form.elements[name];
+        if (control.type === "checkbox") control.checked = value;
+        else control.value = value;
+      }
+      for (const slider of form.querySelectorAll("input[type=range]")) {
+        slider.dispatchEvent(new Event("input"));
+      }
+      form.requestSubmit();
+    });
   }
 
   function fail(message) {

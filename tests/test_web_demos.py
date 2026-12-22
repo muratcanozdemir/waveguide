@@ -2,6 +2,7 @@
 
 import importlib
 import inspect
+import json
 import re
 import subprocess
 import sys
@@ -87,3 +88,23 @@ def test_demo_does_not_need_scipy(name):
         f"import {name}.demo; {name}.demo.run()"
     )
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
+
+
+def presets(name):
+    """The controls each preset button of a page sets, by the button's text."""
+    found = re.findall(r"data-preset='([^']*)'>([^<]*)<", PAGES[name].read_text(encoding="utf-8"))
+    return {label: json.loads(values) for values, label in found}
+
+
+@pytest.mark.parametrize("name", DEMOS)
+def test_presets_set_arguments_of_run(name):
+    parameters = inspect.signature(importlib.import_module(f"{name}.demo").run).parameters
+    for label, values in presets(name).items():
+        assert set(values) <= set(parameters), label
+
+
+def test_the_ofdm_presets_show_what_they_say():
+    run = importlib.import_module("ofdm.demo").run
+    wrong = {label: int(run(**values)["facts"][0][1].split()[0]) for label, values in presets("ofdm").items()}
+    assert wrong["Long echoes, with prefix"] == 0 < wrong["Long echoes, no prefix"]
+    assert wrong["Noise, with error correction"] < wrong["Noise, no error correction"] / 4
