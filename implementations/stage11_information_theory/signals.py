@@ -26,7 +26,11 @@ def min_ebn0(efficiency):
 def ergodic_capacity_rayleigh(mean_snr):
     """E[log2(1 + g)] for exponential g: exp(1/m) E1(1/m) / ln 2. Receiver knows the channel."""
     x = 1 / np.asarray(mean_snr, dtype=float)
-    return np.exp(x) * exp1(x) / np.log(2)
+    # exp(x) overflows below about -28.5 dB, so use the asymptotic series of exp(x) E1(x) there.
+    small = np.minimum(x, 500.0)
+    large = np.maximum(x, 500.0)
+    series = (1 - 1 / large + 2 / large**2 - 6 / large**3) / large
+    return np.where(x < 500, np.exp(small) * exp1(small), series)[()] / np.log(2)
 
 
 def outage_capacity_rayleigh(mean_snr, outage: float):
