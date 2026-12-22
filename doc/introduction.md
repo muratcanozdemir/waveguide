@@ -1,28 +1,30 @@
-# Signals → Wireless: Reconstruction Curriculum
+# From signals to wireless
 
-It covers the two courses:
+Waveguide is a short, hands-on book that starts at complex numbers and ends at MIMO and 5G scheduling. Each chapter explains one topic, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
+
+It follows two university courses:
 
 - **ENS 211 — Signals** (reference: *Signal Processing First*, McClellan, Schafer, Yoder)
 - **TE 412 / EE 413 — Wireless Communications** (reference: *Wireless Communications*, Goldsmith)
 
-This follows a dependency order, not the original semester schedules.
+The chapters are in dependency order, which is not the order of the original semester schedules. Some wireless topics are standard background rather than headings confirmed in the faculty syllabus; those chapters say so.
 
 ## Stages
 
-| Stage | File | Topics | Target skill |
+| Stage | Chapter | Topics | What you will be able to do |
 |---|---|---|---|
-| 1 | [01-signals-and-complex-numbers.md](01-signals-and-complex-numbers.md) | Signals, complex numbers, phasors | Represent signals mathematically |
-| 2 | [02-fourier-series.md](02-fourier-series.md) | Periodic signals, Fourier series, harmonics | Decompose periodic signals |
-| 3 | [03-fourier-transform.md](03-fourier-transform.md) | CTFT, spectra, Laplace and Z-transforms | Move between time and frequency domains |
-| 4 | [04-lti-systems.md](04-lti-systems.md) | LTI systems, impulse response, convolution | Understand impulse responses and convolution |
-| 5 | [05-filtering.md](05-filtering.md) | Frequency-selective filters, FIR filters | Modify signals in the frequency domain |
-| 6 | [06-sampling.md](06-sampling.md) | Sampling theorem, aliasing, reconstruction | Understand discretisation and aliasing |
-| 7 | [07-modulation.md](07-modulation.md) | AM, modulation and demodulation | Encode information onto carrier signals |
-| 8 | [08-probability-and-random-processes.md](08-probability-and-random-processes.md) | Distributions, random processes, noise | Model noise and uncertainty |
-| 9 | [09-wireless-propagation.md](09-wireless-propagation.md) | Path loss, shadowing, multipath, fading | Model fading and multipath |
-| 10 | [10-digital-communications.md](10-digital-communications.md) | Digital modulation, detection, BER, SER | Calculate BER and transmission performance |
-| 11 | [11-information-theory.md](11-information-theory.md) | Shannon capacity, capacity under fading | Calculate channel capacity |
-| 12 | [12-mimo-and-cellular.md](12-mimo-and-cellular.md) | Diversity, MIMO, multiple access, cellular | Understand modern wireless architectures |
+| 1 | [Signals and complex numbers](01-signals-and-complex-numbers.md) | Signals, complex numbers, phasors | Represent signals mathematically |
+| 2 | [Fourier series](02-fourier-series.md) | Periodic signals, Fourier series, harmonics | Decompose periodic signals |
+| 3 | [Fourier transform](03-fourier-transform.md) | CTFT, spectra, Laplace and Z-transforms | Move between time and frequency domains |
+| 4 | [LTI systems](04-lti-systems.md) | LTI systems, impulse response, convolution | Understand impulse responses and convolution |
+| 5 | [Filtering](05-filtering.md) | Frequency-selective filters, FIR filters | Modify signals in the frequency domain |
+| 6 | [Sampling](06-sampling.md) | Sampling theorem, aliasing, reconstruction | Understand discretisation and aliasing |
+| 7 | [Modulation](07-modulation.md) | AM, modulation and demodulation | Encode information onto carrier signals |
+| 8 | [Probability and random processes](08-probability-and-random-processes.md) | Distributions, random processes, noise | Model noise and uncertainty |
+| 9 | [Wireless propagation](09-wireless-propagation.md) | Path loss, shadowing, multipath, fading | Model fading and multipath |
+| 10 | [Digital communications](10-digital-communications.md) | Digital modulation, detection, BER, SER | Calculate BER and transmission performance |
+| 11 | [Information theory](11-information-theory.md) | Shannon capacity, capacity under fading | Calculate channel capacity |
+| 12 | [Diversity, MIMO and cellular systems](12-mimo-and-cellular.md) | Diversity, MIMO, multiple access, cellular | Understand modern wireless architectures |
 
 ## Implementation language
 
@@ -32,7 +34,7 @@ This follows a dependency order, not the original semester schedules.
 
 ## Mathematical foundations
 
-Recover these first. They connect almost everything in both courses:
+These connect almost everything in both courses. Chapter 1 reviews complex numbers; refresh the others as they come up.
 
 | Subject | Applications |
 |---|---|
@@ -47,8 +49,9 @@ Recover these first. They connect almost everything in both courses:
 | Random processes | Wireless channel modelling |
 | Information theory | Channel capacity and communication limits |
 
-## How to use this
+## How to use this book
 
-- Work the stages in order. Each file lists what you should be able to do before moving on.
-- Tick the checklist in each file only when you can do the task without notes.
-- Note: some wireless topics are standard background concepts, not headings confirmed in the faculty syllabus. The stage files mark these.
+- Read the chapters in order. Each one builds on earlier ones.
+- Each chapter opens with a checklist of what you should be able to do before moving on.
+- Work the exercise for each item before opening its solution. Tick an item only when you can do it without notes.
+- Change the sliders in the demo and predict what will happen before you look.
