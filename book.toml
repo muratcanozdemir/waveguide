@@ -8,6 +8,7 @@ src = "doc"
 [preprocessor.katex]
 
 [output.html]
+no-section-label = true  # SUMMARY.md numbers the chapters itself
 additional-css = ["math.css"]
 site-url = "/waveguide/"
 git-repository-url = "https://github.com/muratcanozdemir/waveguide"
