@@ -33,6 +33,15 @@ defmodule NrTest do
     assert mu0.embb_bps > 0
   end
 
+  test "packets that never arrive are reported, not dropped from the statistics" do
+    # 1 Mbit every 5 ms is far more than a -20 dB link can carry.
+    weak = [kind: :urllc, snr_db: -20, packet_bits: 1_000_000]
+    result = Nr.run([weak], duration_ms: 50)
+    assert result.urllc_packets == 0
+    assert result.urllc_undelivered == 10
+    assert result.urllc_oldest_wait_ms > 45
+  end
+
   test "without URLLC users there are no packets" do
     assert Nr.run([[kind: :embb, snr_db: 10]], duration_ms: 20).urllc_mean_ms == nil
   end
