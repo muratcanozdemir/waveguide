@@ -27,18 +27,31 @@
     return box;
   };
 
-  function image({ title, width, height, pixels }) {
+  // Pixels are grey (one byte each) or red, green and blue (three). click names the two
+  // controls that take the place clicked, as fractions from the top left corner.
+  function image({ title, width, height, pixels, click }) {
     const canvas = element("canvas", figure(title));
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext("2d");
     const data = context.createImageData(width, height);
-    const grey = atob(pixels);
-    for (let i = 0; i < grey.length; i++) {
-      const value = grey.charCodeAt(i);
-      data.data.set([value, value, value, 255], 4 * i);
+    const bytes = atob(pixels);
+    const channels = bytes.length / (width * height);
+    for (let i = 0; i < width * height; i++) {
+      const value = (c) => bytes.charCodeAt(channels * i + (channels === 3 ? c : 0));
+      data.data.set([value(0), value(1), value(2), 255], 4 * i);
     }
     context.putImageData(data, 0, 0);
+    if (click) {
+      canvas.className = "demo-wide demo-map";
+      canvas.addEventListener("click", (event) => {
+        if (button.disabled) return;
+        const box = canvas.getBoundingClientRect();
+        form.elements[click[0]].value = ((event.clientX - box.left) / box.width).toFixed(3);
+        form.elements[click[1]].value = ((event.clientY - box.top) / box.height).toFixed(3);
+        form.requestSubmit();
+      });
+    }
   }
 
   function sound({ title, wav }) {

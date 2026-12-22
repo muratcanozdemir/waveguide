@@ -5,6 +5,27 @@ cells that interfere, users who move from one to the next, calls that arrive whe
 no channel free, and a scheduler in every cell. It takes the cellular half of Stage 12 and the
 shadowing of Stage 9 and measures what they imply together [1].
 
+## Try it
+
+Click the map to move a user, and change how often the spectrum is reused. Colours are the
+shares of the spectrum, and brightness is how well a user there would hear its station. This
+map has no shadowing, and it covers reuse and interference only: the schedulers, handoff and
+calls are in the sections below. The first run downloads Python, so it takes a while.
+
+<link rel="stylesheet" href="demo/demo.css">
+<div class="demo" data-demo="cellular">
+<form>
+<label>Reuse <select name="reuse"><option value="1">1</option><option value="3" selected>3</option><option value="4">4</option><option value="7">7</option></select></label>
+<label>Path loss exponent <input type="range" name="exponent" min="2" max="5" step="0.5" value="4"> <output></output></label>
+<input type="hidden" name="x" value="0.55">
+<input type="hidden" name="y" value="0.45">
+<button type="submit">Run</button>
+</form>
+<p class="demo-status" role="status"></p>
+<div class="demo-output"></div>
+</div>
+<script src="demo/demo.js"></script>
+
 ## Architecture
 
 ```text
