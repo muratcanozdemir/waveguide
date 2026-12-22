@@ -96,3 +96,20 @@ def test_impulse_and_step_give_each_other():
     n = np.arange(-5, 6)
     assert np.allclose(unit_impulse_discrete(n), unit_step(n) - unit_step(n - 1))
     assert np.allclose(np.cumsum(unit_impulse_discrete(n)), unit_step(n))
+
+
+def test_a_constant_is_periodic_without_a_fundamental_period():
+    t = np.linspace(0, 10, 1001)
+    constant = lambda s: np.full_like(s, 3.0)
+    assert fundamental_period(constant, t) is None
+    assert is_periodic(constant, t)
+
+
+def test_a_slow_ramp_on_a_large_offset_is_not_periodic():
+    t = np.linspace(0, 10, 1001)
+    assert fundamental_period(lambda s: 1000 + 1e-3 * s, t) is None
+
+
+def test_fundamental_period_of_a_large_signal():
+    t = np.linspace(0, 10, 1001)
+    assert fundamental_period(lambda s: sinusoid(s, 2.0, amplitude=1e9), t) == pytest.approx(0.5)

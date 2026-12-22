@@ -52,22 +52,29 @@ def time_reflect(x, t):
 def is_periodic(x, t, tol: float = 1e-9) -> bool:
     """Numerically test periodicity by checking whether x(t) repeats on a grid.
 
-    Heuristic: checks x(t) == x(t + T) for the smallest T found by fundamental_period.
-    Returns False if no period is found on the grid.
+    A constant is periodic. Otherwise this is True when fundamental_period finds a period.
     """
-    return fundamental_period(x, t, tol=tol) is not None
+    return _is_constant(x(np.asarray(t, dtype=float)), tol) or fundamental_period(x, t, tol) is not None
+
+
+def _is_constant(y, tol: float) -> bool:
+    return bool(np.allclose(y, y[0], rtol=0, atol=tol))
 
 
 def fundamental_period(x, t, tol: float = 1e-9):
     """Smallest T > 0 (on the sampled axis) such that x(t) = x(t + T) for all t in the grid.
 
-    Returns None if no period is found within half the observation window.
+    Returns None for a constant, which has no smallest period, and when no period is found
+    within half the observation window. tol is relative to the swing of the signal (at least 1).
     """
     t = np.asarray(t, dtype=float)
     dt = t[1] - t[0]
     y = x(t)
+    if _is_constant(y, tol):
+        return None
+    atol = tol * max(1.0, np.max(np.abs(y - y[0])))
     max_lag = len(t) // 2
     for lag in range(1, max_lag + 1):
-        if np.allclose(y[:-lag], y[lag:], atol=tol):
+        if np.allclose(y[:-lag], y[lag:], rtol=0, atol=atol):
             return lag * dt
     return None
