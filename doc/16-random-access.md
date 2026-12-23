@@ -75,6 +75,17 @@ Two stations may both reach an access point but not each other. Each senses an i
 
 With **RTS/CTS**, the sender first sends a short *request to send*, and the receiver answers *clear to send*. Every station that hears either one stays silent for the announced duration, and hidden stations hear the CTS [7]. A collision now costs only a short RTS. The price is two extra frames on every success, so it pays for long frames and crowded cells, and costs for short ones.
 
+## Worked example
+
+Put two stations with the code's values through Bianchi's model: $W = 32$, $m = 5$, a slot of 50 µs, a success of 8982 µs, a collision of 8713 µs and a payload of 8184 µs.
+
+1. Solving the two equations gives $\tau \approx 0.057$, and with two stations $p = \tau$.
+2. A slot is idle with probability $(1 - \tau)^2 \approx 0.889$, a success with $2\tau(1 - \tau) \approx 0.108$, and a collision with $\tau^2 \approx 0.0033$.
+3. The mean slot lasts $0.889 \cdot 50 + 0.108 \cdot 8982 + 0.0033 \cdot 8713 \approx 1040$ µs.
+4. The throughput is $0.108 \cdot 8184 / 1040 \approx 0.85$.
+
+Nine slots in ten are idle, yet they cost little: an idle slot is 180 times shorter than a frame.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

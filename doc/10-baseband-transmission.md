@@ -55,6 +55,15 @@ Draw the received waveform in pieces two symbols long, one on top of another. Th
 
 A small $\beta$ narrows the eye; a channel with echoes can close it, and then an equaliser is needed, as in the [single-carrier receiver](capstone-receiver.md).
 
+## Worked example
+
+Send 2 Mbit/s with two bits to a symbol and root-raised-cosine pulses, $\beta = 0.35$.
+
+1. Symbol rate: $2/2 = 1$ Msymbol/s, so $T = 1$ µs.
+2. Bandwidth on a carrier: $(1 + \beta)/T = 1.35$ MHz. The narrowest possible, with sinc pulses, is 1 MHz.
+
+And the matched filter on a single bit, $\pm g(t)$ with $E/N_0 = 5$: at the sampling instant the SNR is $2E/N_0 = 10$. The decision is wrong when noise outweighs the signal, with probability $Q(\sqrt{10}) \approx 8 \cdot 10^{-4}$, whatever the shape of $g$.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

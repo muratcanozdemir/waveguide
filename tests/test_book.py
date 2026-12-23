@@ -18,6 +18,8 @@ def test_chapter_is_complete(stage):
     assert f"demos/lab/index.html?path={stage.name}/demo.ipynb" in text
     assert (stage / "demo.ipynb").exists()
 
+    assert "\n## Worked example\n" in text
+
     body, separator, references = text.partition("\n## References\n")
     assert separator, "no References section"
     listed = [int(n) for n in re.findall(r"^(\d+)\. ", references, re.M)]

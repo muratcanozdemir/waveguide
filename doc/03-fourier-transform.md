@@ -92,6 +92,16 @@ $$H(z) = \frac{1}{(1 - 0.5z^{-1})(1 - 0.25z^{-1})} = \frac{2}{1 - 0.5z^{-1}} - \
 
 so $h[n] = (2 \cdot 0.5^n - 0.25^n)\, u[n]$ for the causal ROC $\lvert z \rvert > 0.5$. `inverse_z` checks this by running the difference equation on an impulse.
 
+## Worked example
+
+A radio sends one burst: a 10 kHz carrier switched on for $\tau = 1$ ms. What does its spectrum look like?
+
+1. Write it as a product, $x(t) = p(t)\cos(2\pi f_0 t)$, with $p$ a rectangular pulse of width $\tau$ and $f_0 = 10$ kHz.
+2. The pulse alone has $P(f) = \tau\,\mathrm{sinc}(f\tau)$: height 0.001 at $f = 0$, first zero at $1/\tau = 1$ kHz.
+3. The cosine is two exponentials, so by the frequency-shift property $X(f) = \tfrac12 P(f - f_0) + \tfrac12 P(f + f_0)$.
+
+The result is two copies of the pulse's spectrum, half as high, at $\pm 10$ kHz. Each main lobe reaches from 9 to 11 kHz. A burst ten times shorter would spread ten times wider: **short in time means wide in frequency**.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

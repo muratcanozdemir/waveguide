@@ -37,6 +37,30 @@ Huffman needs the probabilities in advance. Lempel-Ziv methods learn them from t
 
 All of the above is **lossless**. Audio and video codecs also discard what the ear or eye will not miss, which saves far more.
 
+## Worked example
+
+Code a source with five symbols, A to E, of probabilities 0.35, 0.25, 0.20, 0.12 and 0.08. Huffman merges the two smallest until one is left:
+
+| Step | Merge | What is left |
+|---|---|---|
+| 1 | E (0.08) + D (0.12) = 0.20 | 0.35, 0.25, 0.20 (C), 0.20 (DE) |
+| 2 | C (0.20) + DE (0.20) = 0.40 | 0.40 (CDE), 0.35, 0.25 |
+| 3 | B (0.25) + A (0.35) = 0.60 | 0.60 (AB), 0.40 (CDE) |
+| 4 | CDE (0.40) + AB (0.60) = 1 | done |
+
+A symbol's length is the number of merges it went through: 2 bits for A, B and C, 3 for D and E. The mean is $2 + 0.12 + 0.08 = 2.2$ bits, against an entropy of 2.15 and 3 bits for a fixed length.
+
+Now LZW on `ABABAB`, with single bytes already in the dictionary:
+
+| Longest match | Index sent | Added |
+|---|---|---|
+| A | 65 | AB = 256 |
+| B | 66 | BA = 257 |
+| AB | 256 | ABA = 258 |
+| AB | 256 | |
+
+Six characters became four indices, and the matches grow as the text repeats.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

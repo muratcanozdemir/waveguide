@@ -126,6 +126,19 @@ With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
 
 These are teaching models: rates come from a capacity formula with a fixed gap, and control signalling, retransmissions, interference and reporting delay are left out.
 
+## Worked example
+
+**Combining.** Two antennas see SNRs of 10 and 3 (linear). Selection takes 10. Equal gain gives $(\sqrt{10} + \sqrt{3})^2/2 \approx 11.98$. MRC gives $10 + 3 = 13$.
+
+**Alamouti by hand.** Let $h_1 = 1$, $h_2 = j$, $s_1 = 1$ and $s_2 = -1$, without noise.
+
+1. In time 1 the receiver gets $r_1 = h_1 s_1 + h_2 s_2 = 1 - j$.
+2. In time 2 it gets $r_2 = -h_1 s_2^* + h_2 s_1^* = 1 + j$.
+3. It combines: $h_1^* r_1 + h_2 r_2^* = (1 - j) + j(1 - j) = 2$.
+4. And: $h_2^* r_1 - h_1 r_2^* = -j(1 - j) - (1 - j) = -2$.
+
+The results are $s_1$ and $s_2$, each times $\lvert h_1 \rvert^2 + \lvert h_2 \rvert^2 = 2$. Neither symbol leaks into the other.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

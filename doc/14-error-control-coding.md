@@ -72,6 +72,46 @@ Fading and interference make errors arrive together. An **interleaver** writes c
 
 Over fading with interleaving, a code of minimum distance $d$ has to suffer about $d$ bad fades to fail (soft decisions), so BER falls like $1/\bar\gamma^d$ instead of $1/\bar\gamma$: coding provides **diversity**, and its gain is much larger than on AWGN [11].
 
+## Worked example
+
+The arithmetic is easiest to see in the small field GF(16), with $x^4 + x + 1$. Start at 1 and keep multiplying by $\alpha = x$, which shifts the bits left. When a 1 falls off the fourth place, replace $x^4$ by $x + 1$, that is, XOR with `0011`:
+
+| $i$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| $\alpha^i$ | `0001` | `0010` | `0100` | `1000` | `0011` | `0110` | `1100` | `1011` |
+
+| $i$ | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|
+| $\alpha^i$ | `0101` | `1010` | `0111` | `1110` | `1111` | `1101` | `1001` | `0001` |
+
+All 15 nonzero elements appear once, and then the cycle repeats. So **add** by XOR, and **multiply** by adding exponents modulo 15: $\alpha^9 \cdot \alpha^{11} = \alpha^{20} = \alpha^5$.
+
+### Decoding two bit errors
+
+Take the (15,7) BCH code, $t = 2$. Since the code is linear, suppose the all-zero word was sent and bits $x^9$ and $x^2$ arrived wrong, so $r(x) = x^9 + x^2$. The decoder does not know this. It computes four syndromes, $S_j = r(\alpha^j) = \alpha^{9j} + \alpha^{2j}$, using the table:
+
+$$S_1 = \alpha^{11}, \quad S_2 = \alpha^{7}, \quad S_3 = \alpha^{4}, \quad S_4 = \alpha^{14}$$
+
+With errors at places $X_1$ and $X_2$ (here $\alpha^9$ and $\alpha^2$), the **error locator** $\Lambda(x) = (1 - X_1 x)(1 - X_2 x)$ has roots $1/X_1$ and $1/X_2$. Its coefficients satisfy $S_k = \Lambda_1 S_{k-1} + \Lambda_2 S_{k-2}$ (in this field minus is plus): each syndrome is predicted by those before it.
+
+**Berlekamp-Massey** finds the shortest such rule. It goes through the syndromes one at a time. The **discrepancy** $\delta$ is the difference between the next syndrome and what the current rule predicts. If it is zero, keep the rule. If not, correct it with a shifted copy of an earlier rule that failed, scaled to cancel $\delta$:
+
+| Step | Discrepancy $\delta$ | Rule $\Lambda(x)$ afterwards | Length |
+|---|---|---|---|
+| start | | $1$ | 0 |
+| 1 | $S_1 = \alpha^{11}$ | $1 + \alpha^{11}x$ | 1 |
+| 2 | $S_2 + \alpha^{11}S_1 = 0$ | unchanged | 1 |
+| 3 | $S_3 + \alpha^{11}S_2 = \alpha^{7}$ | $1 + \alpha^{11}x + \alpha^{11}x^2$ | 2 |
+| 4 | $S_4 + \alpha^{11}S_3 + \alpha^{11}S_2 = 0$ | unchanged | 2 |
+
+In step 3 the earlier rule is the one from before step 1, which was 1 with discrepancy $\alpha^{11}$. Two steps have passed, so the correction is $(\delta/\alpha^{11})\,x^2 \cdot 1 = \alpha^{11}x^2$.
+
+**Chien search** then tries all 15 elements in $\Lambda$. It is zero at $\alpha^6 = \alpha^{-9}$ and at $\alpha^{13} = \alpha^{-2}$, so the errors are at $x^9$ and $x^2$. Flipping those bits gives back the zero word.
+
+### Finding a value: Reed-Solomon
+
+With symbols, the decoder must also learn *what* was added. Take two check symbols and one error of value $e$ at place $X$. The syndromes are $S_1 = eX$ and $S_2 = eX^2$, so $X = S_2/S_1$ and $e = S_1/X$. If $S_1 = \alpha^{14}$ and $S_2 = \alpha^{8}$, then $X = \alpha^{8-14} = \alpha^{9}$ and $e = \alpha^{14-9} = \alpha^{5}$. Forney's formula does this for many errors at once.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

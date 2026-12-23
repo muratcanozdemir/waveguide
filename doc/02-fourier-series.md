@@ -29,7 +29,7 @@ The analysis formula works because the exponentials are **orthogonal** over a pe
 
 The series converges to $x(t)$ wherever $x$ is continuous and well behaved (the Dirichlet conditions), and to the midpoint of a jump where it is not [2].
 
-## Coefficients: a worked example
+## Coefficients of a square wave
 
 Take the square wave that is +1 on the first half of each period and −1 on the second.
 
@@ -69,6 +69,18 @@ Lines sit at $kf_0 = k/T_0$, so their spacing is $1/T_0$. A longer period packs 
 $$a_k = \frac{\tau}{T_0}\, \mathrm{sinc}\left(\frac{k\tau}{T_0}\right), \quad \mathrm{sinc}(u) = \frac{\sin \pi u}{\pi u}$$
 
 As $T_0$ grows, the lines crowd together under a fixed sinc-shaped envelope whose first zero is at $1/\tau$. In the limit $T_0 \to \infty$ the signal is a single pulse and the line spectrum becomes a continuous one: the Fourier transform of Stage 3.
+
+## Worked example
+
+Watch the square wave being built at $t = T_0/4$, the middle of its positive half, where the true value is 1. There $\sin\omega_0 t = 1$, $\sin 3\omega_0 t = -1$ and $\sin 5\omega_0 t = 1$:
+
+| Terms kept | Sum | Value |
+|---|---|---|
+| 1 | $4/\pi$ | 1.273 |
+| up to the 3rd harmonic | $\frac{4}{\pi}(1 - \frac13)$ | 0.849 |
+| up to the 5th harmonic | $\frac{4}{\pi}(1 - \frac13 + \frac15)$ | 1.103 |
+
+The sum swings about 1 and closes in. Parseval measures how much is still missing: the power in these three harmonics is $\frac{8}{\pi^2}(1 + \frac19 + \frac1{25}) \approx 0.933$ of a total of 1.
 
 ## Exercises
 

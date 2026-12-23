@@ -66,6 +66,17 @@ A low-pass filter removes the term at $2f_c$. The output is scaled by $\cos\thet
 
 Modulation is linear but **time-varying**, so it can create new frequencies, which no LTI system can. Modern digital systems use the same idea with two carriers 90° apart, cos and sin (Stage 11) [2].
 
+## Worked example
+
+A 1 MHz carrier of amplitude 10 V is modulated by a 5 kHz tone with $\mu = 0.5$.
+
+1. The envelope is $10\,(1 + 0.5\cos 2\pi \cdot 5000t)$, swinging between 5 V and 15 V. It stays positive, so an envelope detector works.
+2. The lines are the carrier at 1000 kHz, 10 V, and sidebands at 995 and 1005 kHz of $10 \cdot 0.5/2 = 2.5$ V each.
+3. The bandwidth is $2 \cdot 5 = 10$ kHz.
+4. Into 1 Ω, a sinusoid of amplitude $A$ carries $A^2/2$: the carrier 50 W, the two sidebands $2 \cdot 3.125 = 6.25$ W.
+
+Only $6.25/56.25 \approx 11$ % of the transmitted power carries the message.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

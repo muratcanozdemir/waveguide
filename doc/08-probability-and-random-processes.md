@@ -63,6 +63,15 @@ The **periodogram** $\lvert X(F) \rvert^2/N$ of one block is a noisy estimate of
 
 For thermal noise $N_0 = kT$, with Boltzmann's constant $k$, about −174 dBm/Hz at 290 K. A receiver of bandwidth $B$ and noise figure NF sees noise power $N = -174 + 10 \log_{10} B + \text{NF}$ dBm. The **signal-to-noise ratio** $\text{SNR} = P/N$ decides how well symbols can be told apart (Stage 11) and how many bits per second are possible (Stage 13).
 
+## Worked example
+
+A receiver has 1 MHz of bandwidth and a noise figure of 6 dB, and the signal arrives at −98 dBm.
+
+1. Noise power: $-174 + 10\log_{10} 10^6 + 6 = -174 + 60 + 6 = -108$ dBm.
+2. SNR: $-98 - (-108) = 10$ dB.
+
+What does noise do to a decision? Suppose a sample should be $+1$ V or $-1$ V, the noise has $\sigma = 0.5$ V, and the receiver takes the sign. When $+1$ is sent, an error needs noise below $-1$ V, which is two standard deviations: $P = Q(2) \approx 0.023$. Halve $\sigma$ and it is four standard deviations, $Q(4) \approx 3 \cdot 10^{-5}$. **A little more SNR removes a great many errors.**
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.
