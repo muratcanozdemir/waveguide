@@ -1,7 +1,7 @@
 # Capstone: MIMO-OFDM
 
 The [OFDM modem](capstone-ofdm.md) with several antennas. Each subcarrier sees a flat channel,
-so on each one the antennas form the small matrix $H$ of Stage 16, and everything that chapter
+so on each one the antennas form the small matrix $H$ of Stage 17, and everything that chapter
 says about $y = Hx + n$ applies directly [1]. This is the arrangement of Wi-Fi since 802.11n,
 and of LTE and NR.
 
@@ -41,7 +41,7 @@ first touch the demo, so the first run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `mimo` | antenna mapping, training, channel estimate, detectors | [Diversity and MIMO](16-mimo-and-cellular.md) |
+| `mimo` | antenna mapping, training, channel estimate, detectors | [Diversity and MIMO](17-mimo-and-cellular.md) |
 | `ofdm` | subcarriers, coding, soft bits, the channel fit | [the OFDM modem](capstone-ofdm.md) |
 | `channel` | the paths between each pair of antennas, and noise | [Wireless propagation](09-wireless-propagation.md) |
 
@@ -67,7 +67,7 @@ The antennas share the transmit power, so adding one does not add energy.
 
 The receiver needs the channel from every transmit antenna to every receive antenna. All
 antennas train at the same time, each with its symbols signed by its own **Walsh code**
-(Stage 16). Correlating with one code keeps that antenna's part and cancels the rest [2]:
+(Stage 17). Correlating with one code keeps that antenna's part and cancels the rest [2]:
 
 ```python
 {{#include ../capstone/mimo/modem.py:estimate}}

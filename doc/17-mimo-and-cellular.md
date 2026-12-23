@@ -1,4 +1,4 @@
-# Stage 16 — Diversity, MIMO and cellular systems
+# Stage 17 — Diversity, MIMO and cellular systems
 
 **Goal:** Understand modern wireless architectures.
 
@@ -186,42 +186,42 @@ Without hysteresis the server is A, B, B, A, B: three handoffs. With 3 dB, B mus
 
 ## Interactive demo
 
-Open the [Stage 16 demo](demos/lab/index.html?path=stage16_mimo_cellular/demo.ipynb) for diversity, MIMO, multiple access, frequency reuse and handoff.
+Open the [Stage 17 demo](demos/lab/index.html?path=stage17_mimo_cellular/demo.ipynb) for diversity, MIMO, multiple access, frequency reuse and handoff.
 
 The schedulers are Elixir Livebooks:
 
-- [3G HSDPA](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage16_mimo_cellular%2Fhsdpa.livemd)
-- [4G LTE](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage16_mimo_cellular%2Flte.livemd)
-- [5G NR](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage16_mimo_cellular%2Fnr.livemd)
+- [3G HSDPA](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage17_mimo_cellular%2Fhsdpa.livemd)
+- [4G LTE](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage17_mimo_cellular%2Flte.livemd)
+- [5G NR](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmuratcanozdemir%2Fwaveguide%2Fmain%2Fimplementations%2Fstage17_mimo_cellular%2Fnr.livemd)
 
 These links open the Livebook in your own Livebook installation.
 
 ## Implementation
 
-The Python functions are in `implementations/stage16_mimo_cellular/signals.py`, and the tests are in `tests/test_stage16_mimo_cellular.py`.
+The Python functions are in `implementations/stage17_mimo_cellular/signals.py`, and the tests are in `tests/test_stage17_mimo_cellular.py`.
 
 ```python
-{{#include ../implementations/stage16_mimo_cellular/signals.py}}
+{{#include ../implementations/stage17_mimo_cellular/signals.py}}
 ```
 
-The Elixir schedulers are in `implementations/stage16_mimo_cellular/elixir/`, tested with `mix test`.
+The Elixir schedulers are in `implementations/stage17_mimo_cellular/elixir/`, tested with `mix test`.
 
 ### 3G: HSDPA
 
 ```elixir
-{{#include ../implementations/stage16_mimo_cellular/elixir/lib/hsdpa.ex}}
+{{#include ../implementations/stage17_mimo_cellular/elixir/lib/hsdpa.ex}}
 ```
 
 ### 4G: LTE
 
 ```elixir
-{{#include ../implementations/stage16_mimo_cellular/elixir/lib/lte.ex}}
+{{#include ../implementations/stage17_mimo_cellular/elixir/lib/lte.ex}}
 ```
 
 ### 5G: NR
 
 ```elixir
-{{#include ../implementations/stage16_mimo_cellular/elixir/lib/nr.ex}}
+{{#include ../implementations/stage17_mimo_cellular/elixir/lib/nr.ex}}
 ```
 
 ## References

@@ -32,7 +32,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 
 - `doc/`: the book (mdBook source), one chapter per stage
 - `implementations/stageNN_*/`: code (`signals.py`) and Jupyter notebooks (`demo.ipynb`)
-- `implementations/stage16_mimo_cellular/`: also the 3G, 4G and 5G scheduler Livebooks, with their Elixir code and tests in `elixir/`
+- `implementations/stage17_mimo_cellular/`: also the 3G, 4G and 5G scheduler Livebooks, with their Elixir code and tests in `elixir/`
 - `capstone/`: the capstone packages, each with its tests beside it
 - `doc/demo/`: the script and worker behind the demos on the capstone pages; `capstone/*/demo.py` is what they run
 - `scripts/build_web.py`: adds the demos' Python sources and example results to the built book
@@ -48,7 +48,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 uv sync --all-groups
 uv run ruff check . && uv run ruff format --check .
 uv run pytest -n auto
-(cd implementations/stage16_mimo_cellular/elixir && mix test)   # Elixir 1.20+
+(cd implementations/stage17_mimo_cellular/elixir && mix test)   # Elixir 1.20+
 (cd capstone/cellular/elixir && mix test)
 scripts/run_livebooks.sh
 mdbook build                                                    # needs mdbook-katex (see below)

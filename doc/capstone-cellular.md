@@ -2,7 +2,7 @@
 
 The other capstones build one link. This one builds the network around many of them: hexagonal
 cells that interfere, users who move from one to the next, calls that arrive when there may be
-no channel free, and a scheduler in every cell. It takes the cellular half of Stage 16 and the
+no channel free, and a scheduler in every cell. It takes the cellular half of Stage 17 and the
 shadowing of Stage 9 and measures what they imply together [1].
 
 ## Try it
@@ -38,8 +38,8 @@ touch the demo, so the first run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `cellular` | layout, interference, handoff and calls, in Python | [Diversity, MIMO and cellular](16-mimo-and-cellular.md), [Wireless propagation](09-wireless-propagation.md) |
-| `cellular/elixir` | runs stage 16's LTE scheduler in every cell at once | [Diversity, MIMO and cellular](16-mimo-and-cellular.md) |
+| `cellular` | layout, interference, handoff and calls, in Python | [Diversity, MIMO and cellular](17-mimo-and-cellular.md), [Wireless propagation](09-wireless-propagation.md) |
+| `cellular/elixir` | runs stage 17's LTE scheduler in every cell at once | [Diversity, MIMO and cellular](17-mimo-and-cellular.md) |
 
 ## Run it
 
@@ -76,7 +76,7 @@ others of the same group interfere:
 {{#include ../capstone/cellular/radio.py:sinr}}
 ```
 
-| Reuse | Corner, no shadowing | First ring only (Stage 16) | Median user | Worst 5% |
+| Reuse | Corner, no shadowing | First ring only (Stage 17) | Median user | Worst 5% |
 |---|---|---|---|---|
 | 1 | −3.8 dB | −3.4 dB | 4.6 dB | −3.4 dB |
 | 3 | 8.6 dB | 9.2 dB | 15.6 dB | 2.3 dB |
@@ -84,7 +84,7 @@ others of the same group interfere:
 | 7 | 15.8 dB | 17.8 dB | 23.2 dB | 10.1 dB |
 
 The first two columns are at a cell's corner; counting the farther rings and noise takes up to
-2 dB off Stage 16's formula. The last two are users placed at random with 8 dB shadowing.
+2 dB off Stage 17's formula. The last two are users placed at random with 8 dB shadowing.
 
 ## A scheduler in every cell
 

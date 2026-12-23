@@ -31,7 +31,8 @@
 # Links and systems
 
 - [15. Error detection and retransmission](15-error-detection-and-retransmission.md)
-- [16. Diversity, MIMO and cellular](16-mimo-and-cellular.md)
+- [16. Random access](16-random-access.md)
+- [17. Diversity, MIMO and cellular](17-mimo-and-cellular.md)
 
 # Capstones
 

@@ -57,7 +57,7 @@ Over flat Rayleigh fading the instantaneous SNR is random, and errors are domina
 
 $$\text{BER} = \frac12 \left(1 - \sqrt{\frac{\bar\gamma}{1 + \bar\gamma}}\right) \approx \frac{1}{4\bar\gamma}$$
 
-The BER falls only as 1/SNR instead of exponentially. BER $10^{-3}$ needs about 7 dB over AWGN but 24 dB over Rayleigh fading. Stage 16 recovers much of this with diversity.
+The BER falls only as 1/SNR instead of exponentially. BER $10^{-3}$ needs about 7 dB over AWGN but 24 dB over Rayleigh fading. Stage 17 recovers much of this with diversity.
 
 ## Without a carrier phase
 

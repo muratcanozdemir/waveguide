@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from stage16_mimo_cellular.signals import downlink_sir_db, erlang_b
+from stage17_mimo_cellular.signals import downlink_sir_db, erlang_b
 
 from cellular import Layout
 from cellular.__main__ import main

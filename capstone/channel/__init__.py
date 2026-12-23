@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 from stage09_propagation.signals import fading_process
 from stage11_digital_modulation.signals import complex_noise
-from stage16_mimo_cellular.signals import complex_gaussian
+from stage17_mimo_cellular.signals import complex_gaussian
 
 
 def exponential_profile(taps: int, decay: float):

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from channel import rayleigh_taps
 from stage11_digital_modulation.signals import ber_bpsk_rayleigh
-from stage16_mimo_cellular.signals import ber_bpsk_mrc
+from stage17_mimo_cellular.signals import ber_bpsk_mrc
 
 from mimo import Config, receive, transmit
 from mimo.__main__ import main

@@ -73,7 +73,7 @@ At $\bar\gamma = 10$ (10 dB), the ergodic capacity is about 2.9 bit/s/Hz, but th
 
 $$\frac{P(\gamma)}{\bar P} = \begin{cases} 1/\gamma_0 - 1/\gamma & \gamma \ge \gamma_0 \\ 0 & \text{otherwise} \end{cases}$$
 
-where the cutoff $\gamma_0$ is set by the average power. It helps most at low SNR, where waiting for good states pays, and hardly at all at high SNR. The same formula allocates power over frequencies or over MIMO modes (Stage 16).
+where the cutoff $\gamma_0$ is set by the average power. It helps most at low SNR, where waiting for good states pays, and hardly at all at high SNR. The same formula allocates power over frequencies or over MIMO modes (Stage 17).
 
 ## Capacity against Stage 11
 

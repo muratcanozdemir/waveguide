@@ -11,7 +11,8 @@ src = "doc"
 # Chapters that moved when the book was regrouped.
 "/10-digital-communications.html" = "11-digital-modulation.html"
 "/11-information-theory.html" = "13-information-theory.html"
-"/12-mimo-and-cellular.html" = "16-mimo-and-cellular.html"
+"/12-mimo-and-cellular.html" = "17-mimo-and-cellular.html"
+"/16-mimo-and-cellular.html" = "17-mimo-and-cellular.html"
 
 [output.html]
 no-section-label = true  # SUMMARY.md numbers the chapters itself
