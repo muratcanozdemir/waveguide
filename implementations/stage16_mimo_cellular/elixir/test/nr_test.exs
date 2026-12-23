@@ -42,6 +42,11 @@ defmodule NrTest do
     assert result.urllc_oldest_wait_ms > 45
   end
 
+  test "impossible runs are refused" do
+    assert_raise ArgumentError, fn -> Nr.run([], duration_ms: 0) end
+    assert_raise ArgumentError, fn -> Nr.run([], window_ms: 0.1) end
+  end
+
   test "without URLLC users there are no packets" do
     assert Nr.run([[kind: :embb, snr_db: 10]], duration_ms: 20).urllc_mean_ms == nil
   end

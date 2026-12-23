@@ -23,7 +23,7 @@
   - **4G (LTE):** downlink resource-block scheduling over a subframe grid.
   - **5G (NR):** resource allocation with numerology and multi-user scheduling.
 
-  Each demo simulates users as concurrent processes, so the scheduler's per-user state and time slots are explicit.
+  Each demo simulates users as concurrent processes, which all prepare their reports at once, so the scheduler's per-user state and time slots are explicit.
 
 ## Diversity
 
@@ -116,11 +116,11 @@ With users at mean SNRs of 0, 5, 10 and 20 dB, the simulations below give:
 
 | Policy | HSDPA cell | HSDPA fairness | LTE cell | LTE fairness |
 |---|---|---|---|---|
-| Round robin | 6.2 Mbit/s | 0.65 | 15.2 Mbit/s | 0.59 |
+| Round robin | 6.1 Mbit/s | 0.65 | 15.2 Mbit/s | 0.59 |
 | Max rate | 13.4 Mbit/s | 0.30 | 36.6 Mbit/s | 0.28 |
 | Proportional fair | 8.8 Mbit/s | 0.71 | 23.3 Mbit/s | 0.65 |
 
-- **3G HSDPA** shares one high-speed channel in 2 ms intervals, scheduled in the base station (Node-B) [13].
+- **3G HSDPA** shares one high-speed channel in 2 ms intervals, scheduled in the base station (Node-B) [13]. The channel is up to 15 spreading codes, so users can be separated by code as well as by time: a terminal that can receive only 5 or 10 of them leaves the rest to others. The table above is for terminals that take all 15.
 - **4G LTE** schedules 180 kHz resource blocks every 1 ms subframe, so users can be matched to good frequencies as well as good times [14].
 - **5G NR** adds a choice of **numerology** $\mu$: subcarrier spacing $15 \cdot 2^\mu$ kHz and slot length $1/2^\mu$ ms [15, 16]. Shorter slots cut waiting time. In the demo, small URLLC packets wait on average 1.6 ms at $\mu = 0$ and 0.35 ms at $\mu = 2$, while broadband throughput falls a little, partly because 20 MHz then holds fewer subcarriers in total [17]. These means cover delivered packets only, so read them together with the number still queued, which grows when a user's channel is too weak for its traffic.
 

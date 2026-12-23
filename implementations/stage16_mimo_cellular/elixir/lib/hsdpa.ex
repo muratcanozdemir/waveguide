@@ -1,12 +1,16 @@
 defmodule Hsdpa do
   @moduledoc """
-  A 3G HSDPA Node-B packet scheduler. Every 2 ms TTI one user gets the whole shared channel.
+  A 3G HSDPA Node-B packet scheduler. Every 2 ms TTI the 15 spreading codes of the shared channel
+  go to one user, or to several when a terminal cannot receive them all (code multiplexing).
   Each user is a process holding its own channel state and average throughput.
   """
 
   @tti_s 0.002
   @chip_rate 3.84e6
   @peak_bps 14.4e6
+  @codes 15
+  # One control channel (HS-SCCH) announces each user served in a TTI.
+  @max_users 4
   # SNR gap of practical coding and modulation from Shannon capacity (linear).
   @gap 3.0
 
@@ -17,6 +21,16 @@ defmodule Hsdpa do
 
     @doc "Advance the channel one TTI and return {achievable rate, average throughput}."
     def report(user), do: GenServer.call(user, :report)
+
+    @doc "report/1 for every user at once: all are asked before any reply is awaited."
+    def report_all(users) do
+      users
+      |> Enum.map(&:gen_server.send_request(&1, :report))
+      |> Enum.map(fn request ->
+        {:reply, report} = :gen_server.receive_response(request, :infinity)
+        report
+      end)
+    end
 
     @doc "Tell the user how many bits it received in this TTI (0 if not scheduled)."
     def serve(user, bits), do: GenServer.call(user, {:serve, bits})
@@ -67,15 +81,45 @@ defmodule Hsdpa do
   @doc "Achievable rate in bit/s at a linear SNR, limited by the peak rate."
   def rate(snr), do: min(@peak_bps, @chip_rate * :math.log2(1 + snr / @gap))
 
-  @doc "Index of the user to serve. reports is a list of {rate, average}."
-  def pick(:round_robin, reports, tti), do: rem(tti, length(reports))
-  def pick(:max_rate, reports, _tti), do: best(reports, fn {rate, _average} -> rate end)
+  @doc "Index of the user served first. reports is a list of {rate, average}."
+  def pick(policy, reports, tti), do: hd(rank(policy, reports, tti, 1))
 
-  def pick(:proportional_fair, reports, _tti),
-    do: best(reports, fn {rate, average} -> rate / max(average, 1.0) end)
+  @doc """
+  Who is served in one TTI, as a list of {user index, codes}. Users are taken in the policy's
+  order, each given up to codes_per_user codes, until the codes or the control channels run out.
+  """
+  def grants(policy, reports, tti, codes_per_user) do
+    served = Enum.min([ceil(@codes / codes_per_user), @max_users, length(reports)])
 
-  defp best(reports, metric) do
-    reports |> Enum.map(metric) |> Enum.with_index() |> Enum.max_by(&elem(&1, 0)) |> elem(1)
+    {grants, _free} =
+      policy
+      |> rank(reports, tti, served)
+      |> Enum.take(served)
+      |> Enum.map_reduce(@codes, fn i, free ->
+        codes = min(codes_per_user, free)
+        {{i, codes}, free - codes}
+      end)
+
+    grants
+  end
+
+  # User indices, best first. Round robin moves on by the number served in each TTI.
+  defp rank(:round_robin, reports, tti, served) do
+    n = length(reports)
+    for k <- 0..(n - 1), do: rem(tti * served + k, n)
+  end
+
+  defp rank(:max_rate, reports, _tti, _served),
+    do: by(reports, fn {rate, _average} -> rate end)
+
+  defp rank(:proportional_fair, reports, _tti, _served),
+    do: by(reports, fn {rate, average} -> rate / max(average, 1.0) end)
+
+  defp by(reports, metric) do
+    reports
+    |> Enum.with_index()
+    |> Enum.sort_by(fn {report, _i} -> metric.(report) end, :desc)
+    |> Enum.map(&elem(&1, 1))
   end
 
   @doc "Jain's fairness index: 1 when all equal, 1/n when one user gets everything."
@@ -86,11 +130,20 @@ defmodule Hsdpa do
 
   @doc """
   Simulate one cell. snrs_db has the mean SNR of each user. Options: :ttis, :window (PF averaging
-  length in TTIs), :correlation (of the fading from one TTI to the next) and :seed.
+  length in TTIs), :correlation (of the fading from one TTI to the next), :codes_per_user (the most
+  codes a terminal can receive, 1 to 15) and :seed. A user's rate is in proportion to its codes.
+  :ttis_served counts the TTIs in which each user got any.
   """
   def run(policy, snrs_db, opts \\ []) do
     ttis = Keyword.get(opts, :ttis, 2000)
     seed = Keyword.get(opts, :seed, 1)
+    codes_per_user = Keyword.get(opts, :codes_per_user, @codes)
+
+    if snrs_db == [], do: raise(ArgumentError, "at least one user is needed")
+    if ttis < 1, do: raise(ArgumentError, ":ttis must be at least 1")
+
+    if codes_per_user not in 1..@codes,
+      do: raise(ArgumentError, ":codes_per_user must be from 1 to #{@codes}")
 
     users =
       for {snr_db, i} <- Enum.with_index(snrs_db) do
@@ -105,15 +158,17 @@ defmodule Hsdpa do
 
     served =
       Enum.reduce(0..(ttis - 1), List.duplicate(0, length(users)), fn tti, counts ->
-        reports = Enum.map(users, &User.report/1)
-        chosen = pick(policy, reports, tti)
-        {rate, _average} = Enum.at(reports, chosen)
+        reports = User.report_all(users)
+        grants = Map.new(grants(policy, reports, tti, codes_per_user))
 
-        for {user, i} <- Enum.with_index(users) do
-          User.serve(user, if(i == chosen, do: rate * @tti_s, else: 0.0))
+        for {{user, {rate, _average}}, i} <- users |> Enum.zip(reports) |> Enum.with_index() do
+          codes = Map.get(grants, i, 0)
+          User.serve(user, rate * (codes / @codes) * @tti_s)
         end
 
-        List.update_at(counts, chosen, &(&1 + 1))
+        Enum.reduce(Map.keys(grants), counts, fn i, counts ->
+          List.update_at(counts, i, &(&1 + 1))
+        end)
       end)
 
     throughput = Enum.map(users, &(User.total_bits(&1) / (ttis * @tti_s)))
