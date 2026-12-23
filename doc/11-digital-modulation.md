@@ -1,10 +1,10 @@
-# Stage 10 — Digital communications
+# Stage 11 — Digital modulation and detection
 
 **Goal:** Calculate BER and transmission performance.
 
-**Source topics (TE 412 / EE 413):** digital modulation, modulation over fading channels, signal detection, receiver performance, BER, SER, SNR, performance evaluation, channel coding, coding gain, coding under fading.
+**Topics:** digital modulation, constellations, signal detection, receiver performance, BER, SER, SNR, fading, differential and noncoherent detection, FSK and MSK.
 
-**Depends on:** Stages 7, 8 and 9.
+**Depends on:** Stages 7 to 10.
 
 ## Checklist
 
@@ -12,7 +12,7 @@
 - [ ] Convert between SNR, $E_b/N_0$ and BER for that modulation
 - [ ] Explain how fading changes BER compared with AWGN
 - [ ] Describe maximum-likelihood detection at a high level
-- [ ] Explain coding gain and why coding helps more under fading
+- [ ] Choose between coherent, differential and noncoherent detection
 
 ## Digital modulation
 
@@ -57,16 +57,31 @@ Over flat Rayleigh fading the instantaneous SNR is random, and errors are domina
 
 $$\text{BER} = \frac12 \left(1 - \sqrt{\frac{\bar\gamma}{1 + \bar\gamma}}\right) \approx \frac{1}{4\bar\gamma}$$
 
-The BER falls only as 1/SNR instead of exponentially. BER $10^{-3}$ needs about 7 dB over AWGN but 24 dB over Rayleigh fading. Stage 12 recovers much of this with diversity.
+The BER falls only as 1/SNR instead of exponentially. BER $10^{-3}$ needs about 7 dB over AWGN but 24 dB over Rayleigh fading. Stage 16 recovers much of this with diversity.
 
-## Channel coding
+## Without a carrier phase
 
-A code adds redundancy so that errors can be corrected. **Coding gain** is the reduction in the $E_b/N_0$ needed for a target BER, after paying for the extra bits.
+Coherent detection needs the carrier's phase. Two ways avoid estimating it [1]:
 
-- **Hamming (7,4)** [4]: 4 data bits become 7. The minimum distance is 3, so it corrects any one error per word. The **syndrome** $Hr$ names the wrong position.
-- **Convolutional code** with **Viterbi** decoding [5]: each output depends on the last few input bits. The Viterbi algorithm finds the most likely path through the trellis. Using **soft** values rather than hard bit decisions is worth about 2 dB.
+- **Differential PSK** puts each bit in the *change* of phase from one symbol to the next. The receiver compares neighbours.
+- **Frequency-shift keying (FSK)** sends one of two tones. A noncoherent receiver measures the energy at each and takes the larger.
 
-Under fading, errors come in bursts while the channel is deep. An **interleaver** spreads the bits of each codeword across different fades. A code of minimum distance $d$ then has to suffer about $d$ bad fades to fail (soft decisions), so BER falls like $1/\bar\gamma^d$ instead of $1/\bar\gamma$: coding provides **diversity**, and its gain is much larger than on AWGN [2].
+| Binary scheme | BER over AWGN |
+|---|---|
+| coherent PSK | $Q\big(\sqrt{2E_b/N_0}\big)$ |
+| differential PSK | $\tfrac12 e^{-E_b/N_0}$ |
+| coherent FSK | $Q\big(\sqrt{E_b/N_0}\big)$ |
+| noncoherent FSK | $\tfrac12 e^{-E_b/2N_0}$ |
+
+Differential PSK loses under 1 dB at low error rates. Orthogonal FSK is 3 dB behind PSK, but with more tones it becomes very energy-efficient at the cost of bandwidth, as the [chirp](capstone-chirp.md) and [weak-signal](capstone-weaksignal.md) capstones exploit.
+
+## Constant envelope: MSK
+
+An efficient power amplifier distorts a signal whose amplitude varies. FSK with **continuous phase** keeps the amplitude constant and the spectrum compact. **Minimum-shift keying (MSK)** uses the closest tone spacing that stays orthogonal, $1/2T$: the phase advances or retreats a quarter turn per bit, and coherent detection performs like BPSK [4]. GSM's **GMSK** first smooths the bit pulses with a Gaussian filter to narrow the spectrum further.
+
+## Coding
+
+Redundancy lowers the $E_b/N_0$ needed for a given error rate. Stage 14 covers the codes, and why they help most under fading.
 
 ## Exercises
 
@@ -108,25 +123,25 @@ With $h = 1$ the nearest point is $(1 - j)/\sqrt2$. With $h = j$, first divide: 
 
 </details>
 
-**5.** What does the rate of the Hamming (7,4) code cost in $E_b/N_0$ per channel bit, and why can the code still help much more under fading?
+**5.** At $E_b/N_0 = 10$ dB, compare differential PSK with noncoherent FSK.
 
 <details>
 <summary>Solution</summary>
 
-Each data bit's energy is spread over 7/4 channel bits, a cost of $10 \log_{10}(7/4) \approx 2.4$ dB, which error correction has to earn back. With interleaving over independent fades, a codeword fails only if several of its bits fade together, so BER falls with a higher power of $1/\bar\gamma$.
+$\tfrac12 e^{-10} \approx 2.3 \times 10^{-5}$ for differential PSK, and $\tfrac12 e^{-5} \approx 3.4 \times 10^{-3}$ for FSK. Neither needs the carrier phase.
 
 </details>
 
 ## Interactive demo
 
-Open the [Stage 10 demo](demos/lab/index.html?path=stage10_digital_comms/demo.ipynb) to see noisy constellations, BER curves with and without fading, and coding gain.
+Open the [Stage 11 demo](demos/lab/index.html?path=stage11_digital_modulation/demo.ipynb) to see noisy constellations, BER curves with and without fading, and constant-envelope waveforms.
 
 ## Implementation
 
-The functions below are in `implementations/stage10_digital_comms/signals.py`, and the tests are in `tests/test_stage10_digital_comms.py`.
+The functions below are in `implementations/stage11_digital_modulation/signals.py`, and the tests are in `tests/test_stage11_digital_modulation.py`.
 
 ```python
-{{#include ../implementations/stage10_digital_comms/signals.py}}
+{{#include ../implementations/stage11_digital_modulation/signals.py}}
 ```
 
 ## References
@@ -134,5 +149,4 @@ The functions below are in `implementations/stage10_digital_comms/signals.py`, a
 1. J. G. Proakis and M. Salehi, *Digital Communications*, 5th ed., McGraw-Hill, 2008.
 2. A. Goldsmith, *Wireless Communications*, Cambridge University Press, 2005. Chapters 5, 6 and 8. [doi:10.1017/CBO9780511841224](https://doi.org/10.1017/CBO9780511841224)
 3. D. Tse and P. Viswanath, *Fundamentals of Wireless Communication*, Cambridge University Press, 2005. Chapter 3. [doi:10.1017/CBO9780511807213](https://doi.org/10.1017/CBO9780511807213)
-4. R. W. Hamming, "Error detecting and error correcting codes", *Bell System Technical Journal*, vol. 29, pp. 147–160, 1950. [doi:10.1002/j.1538-7305.1950.tb00463.x](https://doi.org/10.1002/j.1538-7305.1950.tb00463.x)
-5. A. J. Viterbi, "Error bounds for convolutional codes and an asymptotically optimum decoding algorithm", *IEEE Transactions on Information Theory*, vol. 13, pp. 260–269, 1967. [doi:10.1109/TIT.1967.1054010](https://doi.org/10.1109/TIT.1967.1054010)
+4. S. Pasupathy, "Minimum shift keying: a spectrally efficient modulation", *IEEE Communications Magazine*, vol. 17, no. 4, pp. 14–22, 1979. [doi:10.1109/MCOM.1979.1089999](https://doi.org/10.1109/MCOM.1979.1089999)

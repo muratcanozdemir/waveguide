@@ -1,4 +1,4 @@
-"""Stage 11 — channel capacity: AWGN, fading (ergodic, outage, water-filling)."""
+"""Stage 13 — channel capacity: AWGN, fading (ergodic, outage, water-filling)."""
 
 from __future__ import annotations
 
@@ -72,3 +72,29 @@ def snr_gap_db(efficiency: float, ber: float) -> float:
 
     needed = float(erfcinv(2 * ber)) ** 2  # inverts BER = Q(sqrt(2 Eb/N0))
     return float(10 * np.log10(needed / min_ebn0(efficiency)))
+
+
+def binary_entropy(p):
+    """H(p) = -p log2 p - (1 - p) log2 (1 - p), in bits."""
+    p = np.asarray(p, dtype=float)
+    q = np.clip(p, 1e-300, 1)
+    r = np.clip(1 - p, 1e-300, 1)
+    return -(p * np.log2(q) + (1 - p) * np.log2(r))
+
+
+def mutual_information(input_probabilities, channel):
+    """I(X;Y) in bits. channel[x, y] is the probability of receiving y when x was sent."""
+    joint = np.asarray(input_probabilities, dtype=float)[:, None] * np.asarray(channel, dtype=float)
+    independent = joint.sum(axis=1, keepdims=True) * joint.sum(axis=0, keepdims=True)
+    used = joint > 0
+    return float(np.sum(joint[used] * np.log2(joint[used] / independent[used])))
+
+
+def bsc_capacity(crossover):
+    """Binary symmetric channel, which flips each bit with the crossover probability."""
+    return 1 - binary_entropy(crossover)
+
+
+def bec_capacity(erasure):
+    """Binary erasure channel, which loses each bit, and says so, with this probability."""
+    return 1 - np.asarray(erasure, dtype=float)

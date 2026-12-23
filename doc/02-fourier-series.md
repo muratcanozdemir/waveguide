@@ -2,7 +2,7 @@
 
 **Goal:** Decompose periodic signals.
 
-**Source topics (ENS 211):** frequency and angular frequency, amplitude and phase spectra, complex exponential representation, Fourier series, analysis and synthesis, harmonics, spectra of periodic signals.
+**Topics:** frequency and angular frequency, amplitude and phase spectra, complex exponential representation, Fourier series, analysis and synthesis, harmonics, spectra of periodic signals.
 
 **Depends on:** Stage 1.
 

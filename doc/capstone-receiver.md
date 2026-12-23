@@ -2,7 +2,7 @@
 
 What a software-defined radio (SDR) does with raw samples: find the symbols when the sender's
 clock, carrier and channel are all unknown. It joins the pulses and filters of Stages 5 and 6
-to the carriers of Stage 7 and the constellations of Stage 10. Everything here is simulated, so
+to the carriers of Stage 7 and the constellations of Stage 11. Everything here is simulated, so
 no radio is needed.
 
 The [OFDM modem](capstone-ofdm.md) avoids most of these problems with long symbols and a cyclic
@@ -53,7 +53,7 @@ it was doing. Python is downloaded when you first touch the demo, so the first r
 
 | Package | Role | Background |
 |---|---|---|
-| `receiver` | the transmitter, the impairments and the receiver | [Filtering](05-filtering.md), [Sampling](06-sampling.md), [Modulation](07-modulation.md), [Digital communications](10-digital-communications.md) |
+| `receiver` | the transmitter, the impairments and the receiver | [Filtering](05-filtering.md), [Sampling](06-sampling.md), [Analog modulation](07-modulation.md), [Digital modulation](11-digital-modulation.md) |
 | `channel` | adds the noise | [Probability and random processes](08-probability-and-random-processes.md) |
 
 ## Run it

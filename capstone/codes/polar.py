@@ -1,6 +1,6 @@
 """Polar codes: successive cancellation, and a list of the likeliest words with a CRC.
 
-Likelihoods are log ratios, positive for a 1, as in Stage 10.
+Likelihoods are log ratios, positive for a 1, as in Stage 14.
 """
 
 from __future__ import annotations

@@ -2,7 +2,7 @@
 
 **Goal:** Understand impulse responses and convolution.
 
-**Source topics (ENS 211):** system representation and properties, linearity, time invariance, causality, stability, impulse response, convolution (continuous and discrete), input-output relationships.
+**Topics:** system representation and properties, linearity, time invariance, causality, stability, impulse response, convolution (continuous and discrete), input-output relationships.
 
 **Depends on:** Stages 1–3.
 

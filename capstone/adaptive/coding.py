@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 import numpy as np
-from stage10_digital_comms.signals import conv_encode, viterbi_decode
+from stage14_error_control.signals import conv_encode, viterbi_decode
 
 # Which coded bits to keep, repeating; the two bits of each information bit are side by side.
 PATTERNS = {

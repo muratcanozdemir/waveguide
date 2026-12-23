@@ -2,7 +2,7 @@
 
 **Goal:** Model noise and uncertainty.
 
-**Source:** Not covered in the ENS 211 syllabus. This stage is needed for TE 412 and comes from the mathematical foundations in the introduction.
+**Topics:** probability distributions, random variables, random processes, power spectra, noise.
 
 **Depends on:** Stages 1 and 3.
 
@@ -61,7 +61,7 @@ The **periodogram** $\lvert X(F) \rvert^2/N$ of one block is a noisy estimate of
 - white: flat PSD $N_0/2$ over all frequencies of interest, so samples are uncorrelated
 - Gaussian: each sample is normally distributed
 
-For thermal noise $N_0 = kT$, with Boltzmann's constant $k$, about −174 dBm/Hz at 290 K. A receiver of bandwidth $B$ and noise figure NF sees noise power $N = -174 + 10 \log_{10} B + \text{NF}$ dBm. The **signal-to-noise ratio** $\text{SNR} = P/N$ decides how well symbols can be told apart (Stage 10) and how many bits per second are possible (Stage 11).
+For thermal noise $N_0 = kT$, with Boltzmann's constant $k$, about −174 dBm/Hz at 290 K. A receiver of bandwidth $B$ and noise figure NF sees noise power $N = -174 + 10 \log_{10} B + \text{NF}$ dBm. The **signal-to-noise ratio** $\text{SNR} = P/N$ decides how well symbols can be told apart (Stage 11) and how many bits per second are possible (Stage 13).
 
 ## Exercises
 

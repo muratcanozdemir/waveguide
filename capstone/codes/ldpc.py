@@ -4,7 +4,7 @@ The parity-check matrix is a grid of BLOCK x BLOCK squares, each empty or an ide
 shifted round by some amount. Its shape follows the codes of Wi-Fi and 5G; the shifts are
 chosen here, not copied from either standard.
 
-Likelihoods are log ratios, positive for a 1, as in Stage 10.
+Likelihoods are log ratios, positive for a 1, as in Stage 14.
 """
 
 from __future__ import annotations

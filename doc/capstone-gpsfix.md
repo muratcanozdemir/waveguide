@@ -44,7 +44,7 @@ takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `gpsfix` | the sky, the signal, the loops, the message and the solution | [Sampling](06-sampling.md), [Modulation](07-modulation.md), [Probability and random processes](08-probability-and-random-processes.md) |
+| `gpsfix` | the sky, the signal, the loops, the message and the solution | [Sampling](06-sampling.md), [Analog modulation](07-modulation.md), [Probability and random processes](08-probability-and-random-processes.md) |
 | `gps` | the codes and the search | [GPS acquisition](capstone-gps.md) |
 
 ## Run it

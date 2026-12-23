@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from gps.acquisition import CHIP_RATE, CHIPS, ca_code
-from stage10_digital_comms.signals import complex_noise
+from stage11_digital_modulation.signals import complex_noise
 
 from gpsfix.message import SUBFRAME_SECONDS, subframe
 from gpsfix.orbits import LIGHT, ecef, look, satellite, seen_from

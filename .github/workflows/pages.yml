@@ -45,7 +45,7 @@ jobs:
       - name: Test Python
         run: uv run --frozen pytest -q
       - name: Test Elixir
-        working-directory: implementations/stage12_mimo_cellular/elixir
+        working-directory: implementations/stage16_mimo_cellular/elixir
         run: |
           mix format --check-formatted
           mix compile --warnings-as-errors

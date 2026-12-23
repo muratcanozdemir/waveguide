@@ -1,11 +1,17 @@
 [book]
 title = "Waveguide"
-description = "Interactive implementations of the signals (ENS 211) and wireless communications (TE 412 / EE 413) curriculum"
+description = "Interactive implementations of the telecommunications stack, from signals to cellular systems"
 authors = ["Murat Can Ozdemir"]
 language = "en"
 src = "doc"
 
 [preprocessor.katex]
+
+[output.html.redirect]
+# Chapters that moved when the book was regrouped.
+"/10-digital-communications.html" = "11-digital-modulation.html"
+"/11-information-theory.html" = "13-information-theory.html"
+"/12-mimo-and-cellular.html" = "16-mimo-and-cellular.html"
 
 [output.html]
 no-section-label = true  # SUMMARY.md numbers the chapters itself

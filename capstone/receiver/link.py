@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from channel import awgn
-from stage10_digital_comms.signals import constellation, detect
+from stage11_digital_modulation.signals import constellation, detect
 
 SPS = 4  # samples per symbol
 BETA = 0.35  # roll-off of the pulse

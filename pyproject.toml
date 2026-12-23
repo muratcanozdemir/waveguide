@@ -1,7 +1,7 @@
 [project]
 name = "waveguide"
 version = "0.1.0"
-description = "Interactive implementations of the signals and wireless curriculum"
+description = "Interactive implementations of the telecommunications stack"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [

@@ -2,7 +2,7 @@
 
 A link that decodes messages weaker than the noise, by spreading each symbol over many samples
 of a frequency sweep. LoRa sensors work this way. It joins the spectra of Stage 3 to the noise of
-Stage 8, the coding of Stage 10 and the capacity of Stage 11. Everything here is simulated, so no
+Stage 8, the coding of Stage 14 and the capacity of Stage 13. Everything here is simulated, so no
 radio is needed.
 
 It follows the ideas of LoRa but is not compatible with it.
@@ -44,7 +44,7 @@ you first touch the demo, so the first run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `chirp` | modulation, coding, synchronisation and demodulation | [Fourier transform](03-fourier-transform.md), [Digital communications](10-digital-communications.md), [Information theory](11-information-theory.md) |
+| `chirp` | modulation, coding, synchronisation and demodulation | [Fourier transform](03-fourier-transform.md), [Digital modulation](11-digital-modulation.md), [Information theory](13-information-theory.md), [Error control coding](14-error-control-coding.md) |
 | `channel` | the carrier offset and the noise | [Probability and random processes](08-probability-and-random-processes.md) |
 
 ## Run it
@@ -81,7 +81,7 @@ bits in $M$ samples.
 ## Coding
 
 The bits are XORed with a fixed pseudorandom sequence, coded with the Hamming (7,4) code of
-Stage 10 [3], and interleaved so that $SF$ codewords share 7 chirps. A chirp that is decided
+Stage 14 [3], and interleaved so that $SF$ codewords share 7 chirps. A chirp that is decided
 wrongly then costs each codeword at most one bit, which the code corrects. Values are Gray
 mapped, so that a line found one bin to the side costs one bit.
 

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from channel import awgn, carrier_offset
-from stage10_digital_comms.signals import hamming_decode, hamming_encode
+from stage14_error_control.signals import hamming_decode, hamming_encode
 
 PREAMBLE = 8  # plain up-chirps
 SFD = 2  # down-chirps after them, which tell time apart from frequency

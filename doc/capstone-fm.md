@@ -52,7 +52,7 @@ while. Each run simulates one second.
 
 | Package | Role | Background |
 |---|---|---|
-| `fm` | the broadcast, the receiver and the Radio Data System | [Filtering](05-filtering.md), [Sampling](06-sampling.md), [Modulation](07-modulation.md) |
+| `fm` | the broadcast, the receiver and the Radio Data System | [Filtering](05-filtering.md), [Sampling](06-sampling.md), [Analog modulation](07-modulation.md) |
 | `channel` | adds the noise | [Probability and random processes](08-probability-and-random-processes.md) |
 
 ## Run it

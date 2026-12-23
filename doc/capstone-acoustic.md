@@ -38,7 +38,7 @@ touch the demo, so the first run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `acoustic` | packets, the audio carrier, packet detection, a simulated room, the command | [Modulation](07-modulation.md), [Sampling](06-sampling.md), [Filtering](05-filtering.md) |
+| `acoustic` | packets, the audio carrier, packet detection, a simulated room, the command | [Analog modulation](07-modulation.md), [Sampling](06-sampling.md), [Filtering](05-filtering.md) |
 | `ofdm` | each packet's modulation and coding | [the OFDM modem](capstone-ofdm.md) |
 
 ## Run it

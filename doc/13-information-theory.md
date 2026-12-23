@@ -1,17 +1,31 @@
-# Stage 11 — Information theory
+# Stage 13 — Information theory
 
 **Goal:** Calculate channel capacity.
 
-**Source topics (TE 412 / EE 413):** Shannon channel capacity, capacity of wireless channels, capacity under fading, spectral efficiency, bandwidth and power constraints, channel performance.
+**Topics:** channel models, mutual information, Shannon channel capacity, capacity of wireless channels, capacity under fading, spectral efficiency, bandwidth and power constraints, channel performance.
 
-**Depends on:** Stages 8, 9 and 10.
+**Depends on:** Stages 8, 9, 11 and 12.
 
 ## Checklist
 
 - [ ] Compute Shannon capacity of an AWGN channel from bandwidth and SNR
 - [ ] Explain spectral efficiency (bits/s/Hz) and the bandwidth–power trade-off
 - [ ] Describe how capacity changes under fading (ergodic vs. outage view)
-- [ ] Compare capacity with the BER performance from Stage 10
+- [ ] Compare capacity with the BER performance from Stage 11
+- [ ] Find the capacity of the binary symmetric and erasure channels
+
+## Channels and mutual information
+
+A channel is described by the probability of each output given each input. Two simple ones carry much of coding theory [3]:
+
+- **Binary symmetric channel (BSC):** each bit is flipped with probability $p$. A receiver that decides each bit, then decodes, sees this.
+- **Binary erasure channel (BEC):** each bit is lost, and known to be lost, with probability $\varepsilon$. Lost packets look like this.
+
+The **mutual information** $I(X;Y) = H(Y) - H(Y \mid X)$ is how much the output $Y$ tells about the input $X$, with $H$ the entropy of Stage 12. **Capacity** is its largest value over all ways of choosing the input [1, 3]:
+
+$$C_\text{BSC} = 1 - H(p), \qquad C_\text{BEC} = 1 - \varepsilon \quad \text{bits per use}$$
+
+where $H(p) = -p \log_2 p - (1 - p) \log_2 (1 - p)$. A bit known to be missing does less harm than one that is silently wrong. The same definition, applied to a channel with Gaussian noise, gives what follows.
 
 ## Capacity of the AWGN channel
 
@@ -59,11 +73,11 @@ At $\bar\gamma = 10$ (10 dB), the ergodic capacity is about 2.9 bit/s/Hz, but th
 
 $$\frac{P(\gamma)}{\bar P} = \begin{cases} 1/\gamma_0 - 1/\gamma & \gamma \ge \gamma_0 \\ 0 & \text{otherwise} \end{cases}$$
 
-where the cutoff $\gamma_0$ is set by the average power. It helps most at low SNR, where waiting for good states pays, and hardly at all at high SNR. The same formula allocates power over frequencies or over MIMO modes (Stage 12).
+where the cutoff $\gamma_0$ is set by the average power. It helps most at low SNR, where waiting for good states pays, and hardly at all at high SNR. The same formula allocates power over frequencies or over MIMO modes (Stage 16).
 
-## Capacity against Stage 10
+## Capacity against Stage 11
 
-Uncoded QPSK carries $\eta = 2$ and needs $E_b/N_0 = 9.6$ dB for BER $10^{-5}$. Capacity says 1.76 dB would do for $\eta = 2$. The **gap** of almost 8 dB is what channel coding is for. The short codes of Stage 10 close part of it; modern long codes with iterative decoding come within about a decibel [4].
+Uncoded QPSK carries $\eta = 2$ and needs $E_b/N_0 = 9.6$ dB for BER $10^{-5}$. Capacity says 1.76 dB would do for $\eta = 2$. The **gap** of almost 8 dB is what channel coding is for. The short codes of Stage 14 close part of it; modern long codes with iterative decoding come within about a decibel [4].
 
 In Rayleigh fading the gap is far larger still, about 40 dB for uncoded transmission at that BER, while the ergodic capacity is only a little below the AWGN one. Coding with interleaving and diversity recover much of the difference.
 
@@ -107,16 +121,25 @@ Capacity allows $\eta = 1$ at 0 dB, so the gap is about 9.6 dB, which is what co
 
 </details>
 
+**5.** Find the capacity of a BSC with $p = 0.11$, and of a BEC with $\varepsilon = 0.11$.
+
+<details>
+<summary>Solution</summary>
+
+$H(0.11) \approx 0.50$, so the BSC carries 0.50 bit per use. The BEC carries 0.89.
+
+</details>
+
 ## Interactive demo
 
-Open the [Stage 11 demo](demos/lab/index.html?path=stage11_information_theory/demo.ipynb) to trade bandwidth against power, compare fading capacities and see water-filling.
+Open the [Stage 13 demo](demos/lab/index.html?path=stage13_information_theory/demo.ipynb) to trade bandwidth against power, compare fading capacities and see water-filling.
 
 ## Implementation
 
-The functions below are in `implementations/stage11_information_theory/signals.py`, and the tests are in `tests/test_stage11_information_theory.py`.
+The functions below are in `implementations/stage13_information_theory/signals.py`, and the tests are in `tests/test_stage13_information_theory.py`.
 
 ```python
-{{#include ../implementations/stage11_information_theory/signals.py}}
+{{#include ../implementations/stage13_information_theory/signals.py}}
 ```
 
 ## References

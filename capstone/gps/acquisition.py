@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
-from stage10_digital_comms.signals import complex_noise
+from stage11_digital_modulation.signals import complex_noise
 
 CHIPS = 1023
 CHIP_RATE = 1.023e6  # chips per second, so a code lasts 1 ms

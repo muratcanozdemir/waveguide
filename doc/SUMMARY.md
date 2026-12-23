@@ -2,7 +2,7 @@
 
 [Introduction](introduction.md)
 
-# Signals (ENS 211)
+# Signals and systems
 
 - [1. Signals and complex numbers](01-signals-and-complex-numbers.md)
 - [2. Fourier series](02-fourier-series.md)
@@ -10,15 +10,28 @@
 - [4. LTI systems](04-lti-systems.md)
 - [5. Filtering](05-filtering.md)
 - [6. Sampling](06-sampling.md)
-- [7. Modulation](07-modulation.md)
 
-# Wireless (TE 412 / EE 413)
+# Carriers, noise and channels
 
+- [7. Analog modulation](07-modulation.md)
 - [8. Probability and random processes](08-probability-and-random-processes.md)
 - [9. Wireless propagation](09-wireless-propagation.md)
-- [10. Digital communications](10-digital-communications.md)
-- [11. Information theory](11-information-theory.md)
-- [12. Diversity, MIMO and cellular](12-mimo-and-cellular.md)
+
+# Digital transmission
+
+- [10. Baseband transmission](10-baseband-transmission.md)
+- [11. Digital modulation and detection](11-digital-modulation.md)
+
+# Information and coding
+
+- [12. Source coding](12-source-coding.md)
+- [13. Information theory](13-information-theory.md)
+- [14. Error control coding](14-error-control-coding.md)
+
+# Links and systems
+
+- [15. Error detection and retransmission](15-error-detection-and-retransmission.md)
+- [16. Diversity, MIMO and cellular](16-mimo-and-cellular.md)
 
 # Capstones
 

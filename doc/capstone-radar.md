@@ -4,7 +4,7 @@ The radar behind a car's bumper sends tones that sweep upward in frequency and l
 echoes while still sending. From that it says how far things are, how fast they are moving and
 in which direction. This is **frequency-modulated continuous-wave** (FMCW) radar. It is two
 Fourier transforms (Stage 3), a third across several antennas, and a detector that has to
-decide what is noise (Stage 10). The scene here is made up, so no radar is needed.
+decide what is noise (Stage 11). The scene here is made up, so no radar is needed.
 
 ## Try it
 
@@ -44,7 +44,7 @@ takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `radar` | the scene, the echoes and the processing | [Fourier transform](03-fourier-transform.md), [Sampling](06-sampling.md), [Digital communications](10-digital-communications.md) |
+| `radar` | the scene, the echoes and the processing | [Fourier transform](03-fourier-transform.md), [Sampling](06-sampling.md), [Digital modulation](11-digital-modulation.md) |
 
 ## Run it
 

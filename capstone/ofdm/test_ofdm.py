@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 from channel import awgn, carrier_offset, exponential_profile, rayleigh_taps
-from stage10_digital_comms.signals import ber_bpsk, ber_bpsk_rayleigh
+from stage11_digital_modulation.signals import ber_bpsk, ber_bpsk_rayleigh
 
 from ofdm import Config, receive, synchronise, transmit
 from ofdm.__main__ import main

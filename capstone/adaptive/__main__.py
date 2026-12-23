@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 import numpy as np
-from stage11_information_theory.signals import ergodic_capacity_rayleigh
+from stage13_information_theory.signals import ergodic_capacity_rayleigh
 
 from adaptive.link import TABLE, simulate
 

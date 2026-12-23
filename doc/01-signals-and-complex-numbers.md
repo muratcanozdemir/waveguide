@@ -2,7 +2,7 @@
 
 **Goal:** Represent signals mathematically.
 
-**Source topics (ENS 211):** continuous- and discrete-time signals, periodic/aperiodic signals, fundamental period and frequency, unit impulse, unit step, sinusoids, complex numbers and complex exponentials, phasors, signal transformations.
+**Topics:** continuous- and discrete-time signals, periodic/aperiodic signals, fundamental period and frequency, unit impulse, unit step, sinusoids, complex numbers and complex exponentials, phasors, signal transformations.
 
 ## Checklist
 

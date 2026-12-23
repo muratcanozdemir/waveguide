@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from stage09_propagation.signals import correlated_shadowing_db
-from stage12_mimo_cellular.signals import handoffs
+from stage16_mimo_cellular.signals import handoffs
 
 from cellular.geometry import Layout
 

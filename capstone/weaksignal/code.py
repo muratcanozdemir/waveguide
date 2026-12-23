@@ -1,6 +1,6 @@
 """A (174, 91) low-density parity-check code: its matrix, encoder and decoder.
 
-Likelihoods are log ratios, positive for a 1, as in Stage 10.
+Likelihoods are log ratios, positive for a 1, as in Stage 14.
 """
 
 from __future__ import annotations

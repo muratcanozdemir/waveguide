@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
-from stage10_digital_comms.signals import constellation, conv_encode, viterbi_decode
+from stage11_digital_modulation.signals import constellation
+from stage14_error_control.signals import conv_encode, viterbi_decode
 
 N = 64  # FFT size
 USED = np.array([k for k in range(-26, 27) if k != 0]) % N

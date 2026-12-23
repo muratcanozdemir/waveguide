@@ -6,7 +6,7 @@ import heapq
 from dataclasses import dataclass
 
 import numpy as np
-from stage12_mimo_cellular.signals import assign_channel
+from stage16_mimo_cellular.signals import assign_channel
 
 from cellular.geometry import Layout
 
