@@ -54,6 +54,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Weak-signal link](capstone-weaksignal.md) | 3, 7, 13, 14 | How a short message is read far below the noise |
 | [Real recordings](capstone-recordings.md) | 3, 6, 7, 8 | What signals off the air do that simulated ones do not |
 | [Packet network](capstone-network.md) | 15, 18–20 | How packets share a network and survive its faults |
+| [Voice call](capstone-voice.md) | 12, 15, 18 | How speech crosses a radio link and a network |
 
 ## Implementation language
 
