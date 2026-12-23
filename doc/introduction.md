@@ -39,6 +39,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Cellular network](capstone-cellular.md) | 9, 12 | How a network shares spectrum, and hands users over |
 | [Single-carrier receiver](capstone-receiver.md) | 5–7, 10 | How a software-defined radio finds symbols in raw samples |
 | [Chirp link](capstone-chirp.md) | 3, 8, 10, 11 | How LoRa decodes a signal weaker than the noise |
+| [GPS acquisition](capstone-gps.md) | 3, 6, 8 | How a receiver finds satellites it cannot hear |
 
 ## Implementation language
 

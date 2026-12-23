@@ -29,3 +29,4 @@
 - [Cellular network](capstone-cellular.md)
 - [Single-carrier receiver](capstone-receiver.md)
 - [Chirp link](capstone-chirp.md)
+- [GPS acquisition](capstone-gps.md)
