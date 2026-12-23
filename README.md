@@ -22,6 +22,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [GPS acquisition](https://muratcanozdemir.github.io/waveguide/capstone-gps.html) | the search that finds satellites far below the noise |
 | [FM receiver](https://muratcanozdemir.github.io/waveguide/capstone-fm.html) | stereo sound and the station's name from raw samples |
 | [Aircraft tracker](https://muratcanozdemir.github.io/waveguide/capstone-adsb.html) | ADS-B pulses to aircraft on a map |
+| [FMCW radar](https://muratcanozdemir.github.io/waveguide/capstone-radar.html) | the distance, speed and direction of targets from the echoes of swept tones |
 
 ## Layout
 

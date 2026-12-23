@@ -42,6 +42,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [GPS acquisition](capstone-gps.md) | 3, 6, 8 | How a receiver finds satellites it cannot hear |
 | [FM receiver](capstone-fm.md) | 5–8 | How sound and a station's name come out of raw samples |
 | [Aircraft tracker](capstone-adsb.md) | 7, 8, 10 | How a receiver maps aircraft from what they broadcast |
+| [FMCW radar](capstone-radar.md) | 3, 5, 10 | How a car measures the distance and speed of what is ahead |
 
 ## Implementation language
 
