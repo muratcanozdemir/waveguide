@@ -21,6 +21,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [Chirp link](https://muratcanozdemir.github.io/waveguide/capstone-chirp.html) | LoRa-style chirps that decode from below the noise |
 | [GPS acquisition](https://muratcanozdemir.github.io/waveguide/capstone-gps.html) | the search that finds satellites far below the noise |
 | [FM receiver](https://muratcanozdemir.github.io/waveguide/capstone-fm.html) | stereo sound and the station's name from raw samples |
+| [Aircraft tracker](https://muratcanozdemir.github.io/waveguide/capstone-adsb.html) | ADS-B pulses to aircraft on a map |
 
 ## Layout
 
