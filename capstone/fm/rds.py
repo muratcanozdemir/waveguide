@@ -1,0 +1,76 @@
+"""The Radio Data System: the bits that carry a station's name (IEC 62106).
+
+A group is four blocks of 16 data bits and 10 check bits. Each block's check bits are offset
+by a word of its own, so that a receiver finds where the blocks begin from the bits alone.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+POLYNOMIAL = 0x5B9  # x^10 + x^8 + x^7 + x^5 + x^4 + x^3 + 1
+OFFSETS = (0x0FC, 0x198, 0x168, 0x1B4)  # blocks A, B, C and D
+BLOCK = 26
+GROUP = 4 * BLOCK
+NAME = 8  # characters in a station's name, sent two to a group
+
+
+# ANCHOR: blocks
+def crc(word: int) -> int:
+    """The remainder of a 16-bit word, shifted up 10 places, divided by the polynomial."""
+    remainder = word << 10
+    for bit in range(25, 9, -1):
+        if remainder >> bit & 1:
+            remainder ^= POLYNOMIAL << (bit - 10)
+    return remainder
+
+
+def block(word: int, offset: int) -> list[int]:
+    bits = word << 10 | (crc(word) ^ offset)
+    return [bits >> i & 1 for i in range(BLOCK - 1, -1, -1)]
+
+
+def encode_name(name: str, pi: int = 0x54A8):
+    """The four groups of type 0A that spell out a station's name."""
+    text = name.encode("ascii", "replace")[:NAME].ljust(NAME)
+    bits: list[int] = []
+    for segment in range(NAME // 2):
+        words = (pi, segment, 0xE0E0, text[2 * segment] << 8 | text[2 * segment + 1])
+        for word, offset in zip(words, OFFSETS, strict=True):
+            bits += block(word, offset)
+    return np.array(bits)
+
+
+def read_groups(bits) -> list[tuple[int, int, int, int]]:
+    """Every run of 104 bits whose four blocks all check, as their four data words."""
+    bits = [int(b) for b in bits]
+    groups, at = [], 0
+    while at + GROUP <= len(bits):
+        words = []
+        for k, offset in enumerate(OFFSETS):
+            value = 0
+            for bit in bits[at + k * BLOCK : at + (k + 1) * BLOCK]:
+                value = value << 1 | bit
+            if crc(value >> 10) ^ offset != value & 0x3FF:
+                break
+            words.append(value >> 10)
+        if len(words) == 4:
+            groups.append(tuple(words))
+            at += GROUP
+        else:
+            at += 1
+    return groups
+
+
+# ANCHOR_END: blocks
+
+
+def read_name(groups) -> str:
+    """The name as far as the groups of type 0 give it, with a dot for each letter not heard."""
+    name = ["·"] * NAME
+    for _, second, _, fourth in groups:
+        if second >> 12 == 0:
+            segment = second & 3
+            name[2 * segment] = chr(fourth >> 8)
+            name[2 * segment + 1] = chr(fourth & 0xFF)
+    return "".join(name)
