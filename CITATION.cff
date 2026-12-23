@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Waveguide, please cite it as below."
+title: "Waveguide: interactive implementations of the telecommunications stack"
+type: software
+authors:
+  - family-names: Ozdemir
+    given-names: Murat Can
+version: 0.1.0
+date-released: 2026-12-23
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/muratcanozdemir/waveguide"
+url: "https://muratcanozdemir.github.io/waveguide/"
+keywords:
+  - telecommunications
+  - digital communications
+  - signal processing
+  - wireless
+  - education
