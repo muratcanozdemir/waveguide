@@ -113,7 +113,7 @@ antennas, finds that step:
 ```
 
 Eight antennas resolve about 14°. Finding directions more sharply than a Fourier transform is possible,
-at a price in computing and in assumptions about the scene.
+at a price in computing and in assumptions about the scene: see [direction finding](capstone-doa.md).
 
 ## What it does
 

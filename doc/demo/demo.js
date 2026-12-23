@@ -61,7 +61,7 @@
     player.src = `data:audio/wav;base64,${wav}`;
   }
 
-  const COLOURS = ["#3b82c4", "#d9480f"];
+  const COLOURS = ["#3b82c4", "#d9480f", "#2b8a3e"];
 
   // Series of equal length, drawn against their index.
   function lines({ title, series }) {
