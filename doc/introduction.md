@@ -1,6 +1,6 @@
 # From signals to wireless
 
-Waveguide is a short, hands-on book about the telecommunications stack. It starts at complex numbers and works up through channels, modulation and coding to reliable links, MIMO and 5G scheduling. Each chapter explains one topic, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
+Waveguide is a short, hands-on book about the telecommunications stack. It starts at complex numbers and works up through channels, modulation and coding to reliable links, shared media, MIMO and 5G scheduling. Each chapter explains one topic, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
 
 The chapters are in dependency order: each uses only what came before it.
 
