@@ -6,10 +6,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from fm.rds import read_groups, read_name
+from fm.rds import read_groups, read_name, read_text
 from fm.station import (
     AUDIO_DOWN,
     DEVIATION,
+    EMPHASIS,
     IQ_RATE,
     MPX_RATE,
     PILOT,
@@ -52,11 +53,11 @@ def pilot_phase(baseband):
 
 
 # ANCHOR: stereo
-def decode_audio(baseband, phase, stereo: bool):
+def decode_audio(baseband, phase, stereo: bool, seconds: float = EMPHASIS):
     """Left and right, with the treble boost undone."""
 
     def audio(x):
-        flat = filtered(x, MPX_RATE, lambda f: 1 / emphasis(f))
+        flat = filtered(x, MPX_RATE, lambda f: 1 / emphasis(f, seconds))
         return lowpass(flat, MPX_RATE, 15_000, 3_000)[::AUDIO_DOWN] / 0.9
 
     total = audio(baseband)
@@ -72,8 +73,15 @@ def decode_audio(baseband, phase, stereo: bool):
 
 # ANCHOR: rds
 def rds_bits(baseband, phase):
-    """The data bits on the third multiple of the pilot."""
-    wave = lowpass(2 * baseband * np.cos(3 * phase), MPX_RATE, 2000, 800)
+    """The data bits near the third multiple of the pilot.
+
+    A real station need not hold its data carrier to three times the pilot's phase: it may be
+    a quarter turn off, or drift by a few hertz. The square of the signal has lost the data's
+    sign and turns at twice the carrier's remaining phase, which it gives away.
+    """
+    mixed = lowpass(2 * baseband * np.exp(-3j * phase), MPX_RATE, 2000, 800)
+    turn = np.unwrap(np.angle(lowpass(mixed**2, MPX_RATE, 12, 12))) / 2
+    wave = (mixed * np.exp(-1j * turn)).real
     shape = np.repeat([1.0, -1.0], RDS_BIT // 2)
     matched = np.correlate(wave, shape, "valid")
     # Bits start where sampling every RDS_BIT gives the largest values.
@@ -95,12 +103,15 @@ class Reception:
     name: str
     groups: int  # RDS groups that checked
     baseband: np.ndarray
+    text: str = ""  # RadioText, as far as it was heard
 
 
-def receive(iq):
+def receive(iq, seconds: float = EMPHASIS):
+    """seconds is the treble boost to undo: 50 us in Europe, 75 us in the Americas."""
     baseband = demodulate(iq)
     phase, level = pilot_phase(baseband)
     stereo = level > PILOT_FLOOR
-    left, right = decode_audio(baseband, phase, stereo)
+    left, right = decode_audio(baseband, phase, stereo, seconds)
     groups = read_groups(rds_bits(baseband, phase)) if stereo else []
-    return Reception(left, right, stereo, level, read_name(groups), len(groups), baseband)
+    name, text = read_name(groups), read_text(groups)
+    return Reception(left, right, stereo, level, name, len(groups), baseband, text)

@@ -1,0 +1,64 @@
+"""Turn each file into the samples its receiver expects, and run the receiver."""
+
+from __future__ import annotations
+
+import numpy as np
+from adsb.radio import receive as receive_adsb
+from adsb.tracker import track
+from fm.receiver import receive as receive_fm
+from fm.station import IQ_RATE
+from gps.acquisition import SAMPLE_RATE, acquire, contrast, excise
+from scipy.signal import resample_poly
+
+AMERICAN_EMPHASIS = 75e-6  # seconds
+GPS_SPREAD = 15_000  # Hz: the radio's own error adds to the Doppler shift
+GPS_SKIP = 4000  # samples at the start, while the radio was still settling
+CONTRAST = 2.5  # a satellite's peak stands this far above every other
+
+
+# ANCHOR: load
+def load_fm(path):
+    """complex64 at 250,000 samples a second, brought to the receiver's 912,000."""
+    return resample_poly(np.fromfile(path, np.complex64), IQ_RATE // 2000, 250_000 // 2000)
+
+
+def load_adsb(path):
+    """Unsigned bytes, I then Q, at 2 million samples a second, brought to 4 million."""
+    raw = np.fromfile(path, np.uint8).astype(float) - 127.4
+    return resample_poly(raw[::2] + 1j * raw[1::2], 2, 1)
+
+
+def load_gps(path, start: float = 0.0):
+    """16-bit integers, I then Q, at 4 million samples a second, brought to 2.046 million.
+
+    A tenth of a second from start seconds into the file.
+    """
+    first = GPS_SKIP + int(start * 4_000_000)
+    raw = np.fromfile(path, np.int16, count=2 * 400_000, offset=4 * first).astype(float)
+    samples = excise(raw[::2] + 1j * raw[1::2])
+    samples = resample_poly(samples, int(SAMPLE_RATE) // 2000, 4_000_000 // 2000)
+    return samples / np.sqrt(np.mean(np.abs(samples) ** 2))
+
+
+# ANCHOR_END: load
+
+
+def fm(path):
+    return receive_fm(load_fm(path), AMERICAN_EMPHASIS)
+
+
+def adsb(path):
+    """The messages found, and what each aircraft said."""
+    found = receive_adsb(load_adsb(path))
+    return found, track(bits for _, bits, _ in found)
+
+
+# ANCHOR: gps
+def gps(path, start: float = 0.0, coherent: int = 4, looks: int = 10):
+    """The satellites whose peak stands out, with their contrast."""
+    searches = acquire(load_gps(path, start), coherent, looks, spread=GPS_SPREAD)
+    scored = [(search, contrast(search)) for search in searches]
+    return [(search, value) for search, value in scored if value > CONTRAST]
+
+
+# ANCHOR_END: gps

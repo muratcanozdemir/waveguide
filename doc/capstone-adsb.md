@@ -141,7 +141,7 @@ recovers more in noise, and that noise alone gives nothing.
 
 - Surface positions, airspeed and the other message types.
 - Pulling two overlapped messages apart.
-- Samples from a real radio.
+- Samples straight from a radio. A [recording](capstone-recordings.md) of a real aircraft is decoded.
 
 ## References
 

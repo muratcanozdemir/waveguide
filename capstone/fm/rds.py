@@ -74,3 +74,19 @@ def read_name(groups) -> str:
             name[2 * segment] = chr(fourth >> 8)
             name[2 * segment + 1] = chr(fourth & 0xFF)
     return "".join(name)
+
+
+def read_text(groups) -> str:
+    """RadioText, the longer message of groups of type 2A: up to 64 characters, four a group.
+
+    A carriage return ends it, and a dot stands for each character not heard.
+    """
+    text = ["·"] * 64
+    last = 0
+    for _, second, third, fourth in groups:
+        if second >> 11 == 0b00100:  # type 2, version A
+            segment = second & 15
+            four = (third >> 8, third & 0xFF, fourth >> 8, fourth & 0xFF)
+            text[4 * segment : 4 * segment + 4] = map(chr, four)
+            last = max(last, 4 * segment + 4)
+    return "".join(text[:last]).split("\r")[0].rstrip()

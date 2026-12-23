@@ -1,0 +1,34 @@
+"""Fetch the recordings and report what the receivers make of them: python -m recordings."""
+
+from __future__ import annotations
+
+import argparse
+
+from recordings import run
+from recordings.files import ADSB, FM, GPS, fetch
+
+
+def main(argv=None):
+    argparse.ArgumentParser(prog="recordings", description=__doc__).parse_args(argv)
+
+    got = run.fm(fetch(FM))
+    print(f"FM: stereo {got.stereo}, {got.groups} RDS groups, name {got.name!r}")
+    print(f"    RadioText {got.text!r}")
+
+    found, aircraft = run.adsb(fetch(ADSB))
+    repaired = sum(flag for _, _, flag in found)
+    print(f"ADS-B: {len(found)} messages, {repaired} with one bit repaired")
+    for address, known in aircraft.items():
+        print(
+            f"    {address:06X} {known.get('callsign', '?')}: {known.get('altitude', '?')} ft, "
+            f"{known.get('speed', float('nan')):.0f} kt towards {known.get('track', float('nan')):.0f}, "
+            f"at {known.get('latitude', float('nan')):.3f}, {known.get('longitude', float('nan')):.3f}"
+        )
+
+    print("GPS:")
+    for search, value in run.gps(fetch(GPS)):
+        print(f"    PRN {search.prn:2d}  Doppler {search.doppler:7.0f} Hz  contrast {value:5.1f}")
+
+
+if __name__ == "__main__":
+    main()

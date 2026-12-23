@@ -49,6 +49,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [GPS position fix](capstone-gpsfix.md) | 6–8, 15 | How distances to satellites become a place on the map |
 | [Direction finding](capstone-doa.md) | 8, 17 | How a row of antennas tells where a signal comes from |
 | [Weak-signal link](capstone-weaksignal.md) | 3, 7, 13, 14 | How a short message is read far below the noise |
+| [Real recordings](capstone-recordings.md) | 3, 6, 7, 8 | What signals off the air do that simulated ones do not |
 
 ## Implementation language
 

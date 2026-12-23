@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from fm.rds import OFFSETS, block, crc, encode_name, read_groups, read_name
+from fm.rds import OFFSETS, block, crc, encode_name, read_groups, read_name, read_text
 from fm.receiver import receive
-from fm.station import AUDIO_RATE, MPX_RATE, modulate, multiplex, on_air
+from fm.station import AUDIO_RATE, MPX_RATE, PILOT, lowpass, modulate, multiplex, on_air
 
 N = MPX_RATE // 2
 
@@ -57,3 +57,25 @@ def test_without_a_pilot_both_ears_get_the_sum():
     assert np.array_equal(got.left, got.right)
     assert amplitude(got.left, 1000) == pytest.approx(0.25, abs=0.02)
     assert amplitude(got.left, 2400) == pytest.approx(0.25, abs=0.02)
+
+
+def test_radiotext_is_read_up_to_its_end():
+    words = [0x4869, 0x2074, 0x6865, 0x720D]  # "Hi ther" and a carriage return
+    groups = [(0, 0x2000, words[0], words[1]), (0, 0x2001, words[2], words[3])]
+    assert read_text(groups) == "Hi ther"
+    assert read_text(groups[1:]) == "····her"
+    assert read_text([]) == ""
+
+
+@pytest.mark.parametrize("turn, drift", [(np.pi / 2, 0.0), (0.3, 3.0), (-1.0, -4.0)])
+def test_the_name_is_read_from_a_data_carrier_not_locked_to_the_pilot(turn, drift):
+    t = np.arange(MPX_RATE) / MPX_RATE
+    silence = np.zeros_like(t)
+    plain = multiplex(silence, silence, None)
+    data = multiplex(silence, silence, "WAVEFM") - plain
+    # The data alone, moved off by a phase and a few hertz.
+    analytic = data * np.exp(-3j * 2 * np.pi * PILOT * t)
+    low = lowpass(analytic, MPX_RATE, 3000, 1000)
+    moved = 2 * np.real(low * np.exp(1j * (3 * 2 * np.pi * PILOT * t + turn + 2 * np.pi * drift * t)))
+    got = receive(on_air(modulate(plain + moved), np.random.default_rng(0)))
+    assert got.name.strip() == "WAVEFM"

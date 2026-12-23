@@ -111,7 +111,7 @@ noise added on the way is cut with it.
 
 ## The station's name
 
-The data rides on three times the pilot, at 1187.5 bits a second. Each bit is differentially
+The data rides near three times the pilot, at 1187.5 bits a second. Each bit is differentially
 coded and sent as a half up and a half down [3]:
 
 ```python
@@ -135,7 +135,7 @@ Sound over noise, in dB, against the station's power over the noise in its 200 k
 |---|---|---|---|
 | 8 dB | 32 | 17 | 0.00 |
 | 10 dB | 35 | 19 | 0.00 |
-| 12 dB | 37 | 21 | 0.30 |
+| 12 dB | 37 | 21 | 0.40 |
 | 15 dB | 40 | 24 | 0.90 |
 | 20 dB | 45 | 29 | 1.00 |
 | 30 dB | 51 | 34 | 1.00 |
@@ -156,7 +156,8 @@ group.
 - The receiver processes the whole second at once, with ideal filters applied by FFT.
 - The radio's sample clock is right.
 - All three carriers are cosines of multiples of one phase. A real station fixes them as sines.
-- RDS sends only groups of type 0A, and only the name in them is read.
+- The simulated station sends only RDS groups of type 0A. The receiver reads the name from
+  those, and RadioText from groups of type 2A.
 - There is no multipath.
 
 ## Not implemented
@@ -164,7 +165,7 @@ group.
 - Correcting wrong RDS bits, which the check bits could do.
 - Blending from stereo to mono as the signal weakens.
 - A stream that goes on: scanning, gain control and clock recovery.
-- Samples from a real radio.
+- Samples straight from a radio. A [recording](capstone-recordings.md) of a real station is decoded.
 
 ## References
 
