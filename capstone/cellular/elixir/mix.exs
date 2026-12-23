@@ -6,7 +6,7 @@ defmodule Network.MixProject do
     [
       app: :network,
       version: "0.1.0",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       deps: [{:waveguide_scheduling, path: "../../../implementations/stage16_mimo_cellular/elixir"}]
     ]
   end
