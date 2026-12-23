@@ -25,6 +25,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [FMCW radar](https://muratcanozdemir.github.io/waveguide/capstone-radar.html) | the distance, speed and direction of targets from the echoes of swept tones |
 | [Codes of 5G and Wi-Fi](https://muratcanozdemir.github.io/waveguide/capstone-codes.html) | LDPC and polar codes, decoded close to Shannon's limit |
 | [GPS position fix](https://muratcanozdemir.github.io/waveguide/capstone-gpsfix.html) | tracking the satellites, reading the time and solving for the position |
+| [Direction finding](https://muratcanozdemir.github.io/waveguide/capstone-doa.html) | where transmitters are, by beamforming, Capon and MUSIC |
 
 ## Layout
 
