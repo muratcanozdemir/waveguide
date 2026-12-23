@@ -17,6 +17,9 @@ from stage14_error_control import signals as s14
 from stage15_link_reliability import signals as s15
 from stage16_random_access import signals as s16
 from stage17_mimo_cellular import signals as s17
+from stage18_queueing import signals as s18
+from stage19_routing import signals as s19
+from stage20_congestion import signals as s20
 
 
 def approx(value, rel=5e-3):
@@ -124,3 +127,23 @@ def test_diversity():
     # The code halves each antenna's power; the chapter's sum leaves that factor out.
     assert np.sqrt(2) * (h @ sent) == pytest.approx([1 - 1j, 1 + 1j])
     assert s17.alamouti_decode(h @ sent, h) == pytest.approx(s)
+
+
+def test_stage18():
+    q = s18.mm1(800, 1000)
+    assert [q["load"], q["number"], q["time"], q["waiting"]] == approx([0.8, 4, 0.005, 0.004])
+    busier = s18.mm1(950, 1000)
+    assert [busier["number"], busier["time"]] == approx([19, 0.02])
+    assert s18.mg1_waiting(800, 0.001, 0) == approx(0.002)
+
+
+def test_stage19():
+    graph = s19.network([("A", "B", 4), ("A", "C", 1), ("C", "B", 2), ("B", "D", 1), ("C", "D", 5)])
+    distance, previous = s19.dijkstra(graph, "A")
+    assert distance == {"A": 0, "B": 3, "C": 1, "D": 4}
+    assert s19.path(previous, "A", "D") == ["A", "C", "B", "D"]
+
+
+def test_stage20():
+    windows = s20.reno(14, losses=[9], threshold=16)
+    assert windows == [1, 2, 4, 8, 16, 17, 18, 19, 20, 21, 10.5, 11.5, 12.5, 13.5]

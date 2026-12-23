@@ -19,6 +19,9 @@ from stage14_error_control import signals as s14
 from stage15_link_reliability import signals as s15
 from stage16_random_access import signals as s16
 from stage17_mimo_cellular import signals as s17
+from stage18_queueing import signals as s18
+from stage19_routing import signals as s19
+from stage20_congestion import signals as s20
 
 
 def approx(value, rel=5e-3):
@@ -176,3 +179,25 @@ def test_stage15():
     assert s15.arq_efficiency("stop-and-wait", 0, 27) == approx(1 / 55)
     got = [s15.arq_efficiency(s, 0.1, 27, window=55) for s in ("go-back-n", "selective-repeat")]
     assert got == approx([0.14, 0.9], rel=2e-2)
+
+
+def test_stage18():
+    assert 30 / 6000 == approx(0.005)
+    assert s18.mm1(900, 1000)["time"] == approx(0.01)
+    assert s18.mg1_waiting(1000, 0.64e-3, 0.56e-3**2) == approx(1.0e-3)
+    assert s18.mm1k_loss(1.0, 4) == approx(0.2)
+
+
+def test_stage19():
+    graph = s19.network([("A", "B", 2), ("A", "C", 5), ("B", "C", 1), ("B", "D", 6), ("C", "D", 2)])
+    distance, previous = s19.dijkstra(graph, "A")
+    assert (distance["D"], s19.path(previous, "A", "D")) == (5, ["A", "B", "C", "D"])
+    line = s19.network([("A", "B", 1), ("B", "C", 1), ("C", "D", 1)])
+    assert ["D" in t["A"] for t in s19.distance_vector(line)].index(True) + 1 == 3
+
+
+def test_stage20():
+    assert 1e8 * 0.08 / 12000 == approx(667)
+    assert s20.reno(9, losses=[6], threshold=8) == [1, 2, 4, 8, 9, 10, 11, 5.5, 6.5]
+    assert list(s20.share([10, 30], 40, 2)[-1]) == [5.5, 15.5]
+    assert [s20.mathis_throughput(12000, 0.1, p) for p in (1e-2, 1e-4)] == approx([1.47e6, 14.7e6])

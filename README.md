@@ -1,8 +1,8 @@
 # Waveguide
 
 Interactive, Python-first implementations of the telecommunications stack: signals and
-systems, channels, digital transmission, information and coding, reliable links and cellular
-systems. Each stage has a working implementation, tests, and an interactive Jupyter notebook.
+systems, channels, digital transmission, information and coding, reliable links, cellular
+systems and packet networks. Each stage has a working implementation, tests, and an interactive Jupyter notebook.
 
 **Read the book:** <https://muratcanozdemir.github.io/waveguide/>
 
@@ -28,6 +28,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [Direction finding](https://muratcanozdemir.github.io/waveguide/capstone-doa.html) | where transmitters are, by beamforming, Capon and MUSIC |
 | [Weak-signal link](https://muratcanozdemir.github.io/waveguide/capstone-weaksignal.html) | short messages found and decoded far below the noise, in the manner of FT8 |
 | [Real recordings](https://muratcanozdemir.github.io/waveguide/capstone-recordings.html) | the FM, aircraft and GPS receivers on signals recorded off the air |
+| [Packet network](https://muratcanozdemir.github.io/waveguide/capstone-network.html) | queues, routing and congestion control across several lossy hops |
 
 ## Layout
 
