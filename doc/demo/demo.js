@@ -29,7 +29,7 @@
 
   // Pixels are grey (one byte each) or red, green and blue (three). click names the two
   // controls that take the place clicked, as fractions from the top left corner.
-  function image({ title, width, height, pixels, click }) {
+  function image({ title, width, height, pixels, click, wide }) {
     const canvas = element("canvas", figure(title));
     canvas.width = width;
     canvas.height = height;
@@ -42,6 +42,7 @@
       data.data.set([value(0), value(1), value(2), 255], 4 * i);
     }
     context.putImageData(data, 0, 0);
+    if (wide) canvas.className = "demo-wide";
     if (click) {
       canvas.className = "demo-wide demo-map";
       canvas.addEventListener("click", (event) => {
