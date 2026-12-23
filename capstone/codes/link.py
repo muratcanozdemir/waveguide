@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from stage10_digital_comms.signals import conv_encode, viterbi_decode
+from stage14_error_control.signals import conv_encode, viterbi_decode
 
 from codes import ldpc, polar
 

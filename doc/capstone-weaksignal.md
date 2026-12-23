@@ -47,7 +47,7 @@ run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `weaksignal` | the message, the code, the tones and the receiver | [Fourier transform](03-fourier-transform.md), [Modulation](07-modulation.md), [Information theory](11-information-theory.md) |
+| `weaksignal` | the message, the code, the tones and the receiver | [Fourier transform](03-fourier-transform.md), [Analog modulation](07-modulation.md), [Information theory](13-information-theory.md) |
 
 ## Run it
 

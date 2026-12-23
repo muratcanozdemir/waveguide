@@ -6,7 +6,7 @@ import argparse
 
 import numpy as np
 from channel import exponential_profile
-from stage10_digital_comms.signals import ber_bpsk, ber_bpsk_rayleigh
+from stage11_digital_modulation.signals import ber_bpsk, ber_bpsk_rayleigh
 
 from ofdm.experiments import MULTIPATH, bit_error_rate
 from ofdm.modem import Config

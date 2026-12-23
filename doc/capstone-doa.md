@@ -47,7 +47,7 @@ signal. Python is downloaded when you first touch the demo, so the first run tak
 
 | Package | Role | Background |
 |---|---|---|
-| `doa` | the arrays, the three methods and the crossing of bearings | [Probability and random processes](08-probability-and-random-processes.md), [Diversity, MIMO and cellular](12-mimo-and-cellular.md) |
+| `doa` | the arrays, the three methods and the crossing of bearings | [Probability and random processes](08-probability-and-random-processes.md), [Diversity, MIMO and cellular](16-mimo-and-cellular.md) |
 
 ## Run it
 

@@ -2,7 +2,7 @@
 
 Airliners broadcast who and where they are about once or twice a second, unasked and
 unencrypted, on 1090 MHz. This is **ADS-B**, and decoding it is a favourite first use of a
-software-defined radio. It joins the on-off modulation of Stage 7 to the detection of Stage 10
+software-defined radio. It joins the on-off modulation of Stage 7 to the detection of Stage 11
 and the error checking that goes with it. The aircraft here are made up, so no radio is needed.
 
 ## Try it
@@ -38,7 +38,7 @@ positions. Python is downloaded when you first touch the demo, so the first run 
 
 | Package | Role | Background |
 |---|---|---|
-| `adsb` | the messages, the pulses, the receiver and the tracker | [Modulation](07-modulation.md), [Digital communications](10-digital-communications.md) |
+| `adsb` | the messages, the pulses, the receiver and the tracker | [Analog modulation](07-modulation.md), [Digital modulation](11-digital-modulation.md) |
 | `channel` | adds the noise | [Probability and random processes](08-probability-and-random-processes.md) |
 
 ## Run it

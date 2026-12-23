@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from stage11_information_theory.signals import ergodic_capacity_rayleigh
+from stage13_information_theory.signals import ergodic_capacity_rayleigh
 
 from adaptive import TABLE, coding, simulate
 from adaptive.__main__ import main

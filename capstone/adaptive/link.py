@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from ofdm.modem import Config, soft_bits
 from stage09_propagation.signals import fading_process
-from stage10_digital_comms.signals import complex_noise
+from stage11_digital_modulation.signals import complex_noise
 
 from adaptive import coding
 

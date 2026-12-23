@@ -1,6 +1,6 @@
 # Capstone: the codes of 5G and Wi-Fi
 
-Shannon showed (Stage 11) that below a certain noise level a long enough code can make errors
+Shannon showed (Stage 13) that below a certain noise level a long enough code can make errors
 as rare as you like, and said nothing about how to decode one. The convolutional code of the
 [OFDM modem](capstone-ofdm.md) falls well short. Two families come close and can be decoded
 fast: **LDPC** codes, which carry the data of Wi-Fi and 5G, and **polar** codes, which carry
@@ -40,7 +40,7 @@ first run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `codes` | the LDPC and polar codes and the comparison | [Digital communications](10-digital-communications.md), [Information theory](11-information-theory.md) |
+| `codes` | the LDPC and polar codes and the comparison | [Error control coding](14-error-control-coding.md), [Information theory](13-information-theory.md) |
 
 ## Run it
 

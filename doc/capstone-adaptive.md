@@ -1,8 +1,8 @@
 # Capstone: an adaptive link
 
 A link that changes how fast it sends as the channel changes, and repairs failures by sending
-more. LTE and NR work this way. It joins the constellations and coding of Stage 10 to the
-capacity of Stage 11.
+more. LTE and NR work this way. It joins the constellations of Stage 11 and the coding of Stage 14 to the
+capacity of Stage 13.
 
 One fixed scheme is always wrong on a fading channel: too slow when the signal is strong, and
 lost when it is weak.
@@ -46,7 +46,7 @@ touch the demo, so the first run takes a while. Each run simulates 100 blocks.
 
 | Package | Role | Background |
 |---|---|---|
-| `adaptive` | the schemes, rate matching, HARQ, the choice of scheme, the simulation | [Information theory](11-information-theory.md), [Digital communications](10-digital-communications.md) |
+| `adaptive` | the schemes, rate matching, HARQ, the choice of scheme, the simulation | [Information theory](13-information-theory.md), [Digital modulation](11-digital-modulation.md) |
 | `ofdm` | turns received symbols into soft bits | [the OFDM modem](capstone-ofdm.md) |
 
 ## Run it
@@ -77,7 +77,7 @@ points in the constellation or less coding carry more, and need a cleaner signal
 
 ## One code, many rates
 
-Only the rate 1/2 code of Stage 10 is used. Higher rates come from leaving coded bits out
+Only the rate 1/2 code of Stage 14 is used. Higher rates come from leaving coded bits out
 (**puncturing**). The bits sit in a ring, those to send first at the front [1]:
 
 ```python
@@ -122,7 +122,7 @@ In Rayleigh fading, in information bits per symbol, retransmissions included:
 | 20 dB | 5.88 | 3.61 | 0.97 | 1.87 | 2.93 | 0.06 | none |
 | 25 dB | 7.50 | 4.39 | 0.98 | 1.95 | 3.62 | 0.03 | 0.001 |
 
-Shannon is the ergodic capacity of Stage 11. The link reaches about half of it: its code is
+Shannon is the ergodic capacity of Stage 13. The link reaches about half of it: its code is
 short and weak, and each transmission sees a single fade instead of averaging over many. At the ends of the table the failure target cannot be met, for lack of a slower or a
 faster scheme.
 

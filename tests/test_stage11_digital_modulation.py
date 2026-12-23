@@ -1,19 +1,20 @@
 import numpy as np
 import pytest
-from stage10_digital_comms.signals import (
-    HAMMING_G,
-    HAMMING_H,
+from stage11_digital_modulation.signals import (
     ber_bpsk,
     ber_bpsk_rayleigh,
+    ber_dbpsk,
+    ber_fsk,
+    complex_noise,
     constellation,
-    conv_encode,
     detect,
-    hamming_decode,
-    hamming_encode,
+    dpsk_demodulate,
+    dpsk_modulate,
+    fsk_waveform,
     ser_psk,
     ser_qam,
+    simulate_fsk,
     simulate_ser_ber,
-    viterbi_decode,
 )
 
 
@@ -56,34 +57,16 @@ def test_rayleigh_fading_ber():
     assert ber_bpsk_rayleigh(1000) == pytest.approx(1 / 4000, rel=0.01)
 
 
-def test_hamming_corrects_every_single_error():
-    assert not (HAMMING_G @ HAMMING_H.T % 2).any()
-    for value in range(16):
-        data = np.array([(value >> i) & 1 for i in range(4)])
-        word = hamming_encode(data)
-        for position in range(7):
-            bad = word.copy()
-            bad[position] ^= 1
-            assert np.array_equal(hamming_decode(bad), data)
+def test_noncoherent_and_differential_error_rates_match_theory():
+    rng = np.random.default_rng(6)
+    assert simulate_fsk(8, 400_000, rng) == pytest.approx(ber_fsk(10**0.8), rel=0.05)
+    bits = rng.integers(0, 2, 400_000)
+    sent = dpsk_modulate(bits)
+    turned = sent * np.exp(1.234j) + complex_noise(len(sent), 10**-0.7, rng)  # unknown phase
+    assert np.mean(dpsk_demodulate(turned) != bits) == pytest.approx(ber_dbpsk(10**0.7), rel=0.07)
 
 
-def test_hamming_minimum_distance_is_three():
-    words = [hamming_encode([(v >> i) & 1 for i in range(4)]) for v in range(1, 16)]
-    assert min(w.sum() for w in words) == 3
-
-
-def test_viterbi_corrects_scattered_errors():
-    data = np.random.default_rng(2).integers(0, 2, 60)
-    soft = 2.0 * conv_encode(data) - 1
-    soft[[3, 30, 31, 90]] *= -1
-    assert np.array_equal(viterbi_decode(soft), data)
-
-
-def test_coding_gain_with_soft_decisions():
-    rng = np.random.default_rng(3)
-    data = rng.integers(0, 2, 20_000)
-    coded = 2.0 * conv_encode(data) - 1
-    ebn0 = 10 ** (4 / 10)
-    sigma = np.sqrt(1 / (2 * 0.5 * ebn0))  # rate 1/2: each coded bit gets half of Eb
-    decoded = viterbi_decode(coded + sigma * rng.standard_normal(len(coded)))
-    assert np.mean(decoded != data) < ber_bpsk(ebn0) / 5
+def test_fsk_waveform_has_constant_envelope_and_continuous_phase():
+    x = fsk_waveform([1, 0, 0, 1], samples_per_bit=64)
+    assert np.allclose(np.abs(x), 1)
+    assert np.abs(np.diff(np.unwrap(np.angle(x)))).max() < 0.3

@@ -1,7 +1,7 @@
 defmodule Network do
   @moduledoc """
   A scheduler in every cell of a network, each cell a task of its own. The users and their SINR
-  come from the Python simulation (`python -m cellular users`); the scheduling is stage 12's LTE.
+  come from the Python simulation (`python -m cellular users`); the scheduling is stage 16's LTE.
   """
 
   @doc "Cells from text: one line per cell, the SINR in dB of each of its users."

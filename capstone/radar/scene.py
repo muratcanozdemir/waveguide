@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from stage10_digital_comms.signals import complex_noise
+from stage11_digital_modulation.signals import complex_noise
 
 LIGHT = 299_792_458.0
 CARRIER = 77e9  # Hz, the band of car radars

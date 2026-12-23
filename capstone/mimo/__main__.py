@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 
 import numpy as np
-from stage10_digital_comms.signals import ber_bpsk_rayleigh
-from stage12_mimo_cellular.signals import ber_bpsk_mrc, ergodic_mimo_capacity
+from stage11_digital_modulation.signals import ber_bpsk_rayleigh
+from stage16_mimo_cellular.signals import ber_bpsk_mrc, ergodic_mimo_capacity
 
 from mimo.experiments import error_rates
 from mimo.modem import Config

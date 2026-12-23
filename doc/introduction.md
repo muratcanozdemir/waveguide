@@ -1,30 +1,31 @@
 # From signals to wireless
 
-Waveguide is a short, hands-on book that starts at complex numbers and ends at MIMO and 5G scheduling. Each chapter explains one topic, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
+Waveguide is a short, hands-on book about the telecommunications stack. It starts at complex numbers and works up through channels, modulation and coding to reliable links, MIMO and 5G scheduling. Each chapter explains one topic, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
 
-It follows two university courses:
+The chapters are in dependency order: each uses only what came before it.
 
-- **ENS 211 — Signals** (reference: *Signal Processing First*, McClellan, Schafer, Yoder)
-- **TE 412 / EE 413 — Wireless Communications** (reference: *Wireless Communications*, Goldsmith)
+## The stack
 
-The chapters are in dependency order, which is not the order of the original semester schedules. Some wireless topics are standard background rather than headings confirmed in the faculty syllabus; those chapters say so.
+| Layer | Stage | Chapter | Topics | What you will be able to do |
+|---|---|---|---|---|
+| Signals and systems | 1 | [Signals and complex numbers](01-signals-and-complex-numbers.md) | Signals, complex numbers, phasors | Represent signals mathematically |
+| | 2 | [Fourier series](02-fourier-series.md) | Periodic signals, harmonics | Decompose periodic signals |
+| | 3 | [Fourier transform](03-fourier-transform.md) | CTFT, spectra, Laplace and Z-transforms | Move between time and frequency domains |
+| | 4 | [LTI systems](04-lti-systems.md) | Impulse response, convolution | Understand impulse responses and convolution |
+| | 5 | [Filtering](05-filtering.md) | Frequency-selective and FIR filters | Modify signals in the frequency domain |
+| | 6 | [Sampling](06-sampling.md) | Sampling theorem, aliasing, reconstruction | Understand discretisation and aliasing |
+| Carriers, noise and channels | 7 | [Analog modulation](07-modulation.md) | AM, modulation and demodulation | Encode information onto carrier signals |
+| | 8 | [Probability and random processes](08-probability-and-random-processes.md) | Distributions, random processes, noise | Model noise and uncertainty |
+| | 9 | [Wireless propagation](09-wireless-propagation.md) | Path loss, shadowing, multipath, fading | Model fading and multipath |
+| Digital transmission | 10 | [Baseband transmission](10-baseband-transmission.md) | Line codes, pulse shaping, matched filter, eye diagram | Put bits on a band-limited line |
+| | 11 | [Digital modulation and detection](11-digital-modulation.md) | PSK, QAM, FSK, MSK, detection, BER | Calculate BER and transmission performance |
+| Information and coding | 12 | [Source coding](12-source-coding.md) | PCM, entropy, Huffman, Lempel-Ziv | Represent information compactly |
+| | 13 | [Information theory](13-information-theory.md) | Channel models, mutual information, capacity | Calculate channel capacity |
+| | 14 | [Error control coding](14-error-control-coding.md) | Hamming, BCH, Reed-Solomon, convolutional codes | Correct errors |
+| Links and systems | 15 | [Error detection and retransmission](15-error-detection-and-retransmission.md) | CRC, ARQ | Make a link reliable |
+| | 16 | [Diversity, MIMO and cellular systems](16-mimo-and-cellular.md) | Diversity, MIMO, multiple access, cellular | Understand modern wireless architectures |
 
-## Stages
-
-| Stage | Chapter | Topics | What you will be able to do |
-|---|---|---|---|
-| 1 | [Signals and complex numbers](01-signals-and-complex-numbers.md) | Signals, complex numbers, phasors | Represent signals mathematically |
-| 2 | [Fourier series](02-fourier-series.md) | Periodic signals, Fourier series, harmonics | Decompose periodic signals |
-| 3 | [Fourier transform](03-fourier-transform.md) | CTFT, spectra, Laplace and Z-transforms | Move between time and frequency domains |
-| 4 | [LTI systems](04-lti-systems.md) | LTI systems, impulse response, convolution | Understand impulse responses and convolution |
-| 5 | [Filtering](05-filtering.md) | Frequency-selective filters, FIR filters | Modify signals in the frequency domain |
-| 6 | [Sampling](06-sampling.md) | Sampling theorem, aliasing, reconstruction | Understand discretisation and aliasing |
-| 7 | [Modulation](07-modulation.md) | AM, modulation and demodulation | Encode information onto carrier signals |
-| 8 | [Probability and random processes](08-probability-and-random-processes.md) | Distributions, random processes, noise | Model noise and uncertainty |
-| 9 | [Wireless propagation](09-wireless-propagation.md) | Path loss, shadowing, multipath, fading | Model fading and multipath |
-| 10 | [Digital communications](10-digital-communications.md) | Digital modulation, detection, BER, SER | Calculate BER and transmission performance |
-| 11 | [Information theory](11-information-theory.md) | Shannon capacity, capacity under fading | Calculate channel capacity |
-| 12 | [Diversity, MIMO and cellular systems](12-mimo-and-cellular.md) | Diversity, MIMO, multiple access, cellular | Understand modern wireless architectures |
+The stack here is mostly the physical and link layers. Routing, transport and application protocols, and optical and wired access networks, are not covered.
 
 ## Capstones
 
@@ -32,31 +33,31 @@ A capstone joins several stages into one working system, with its tests beside i
 
 | Capstone | Stages | What it shows |
 |---|---|---|
-| [OFDM modem](capstone-ofdm.md) | 3–6, 9, 10 | How Wi-Fi and LTE get bits through multipath |
-| [Acoustic modem](capstone-acoustic.md) | 5–7, 10 | How a file travels as sound |
-| [Adaptive link](capstone-adaptive.md) | 10, 11 | How LTE and NR chase a fading channel |
-| [MIMO-OFDM](capstone-mimo.md) | 9, 10, 12 | What more antennas buy |
-| [Cellular network](capstone-cellular.md) | 9, 12 | How a network shares spectrum, and hands users over |
-| [Single-carrier receiver](capstone-receiver.md) | 5–7, 10 | How a software-defined radio finds symbols in raw samples |
-| [Chirp link](capstone-chirp.md) | 3, 8, 10, 11 | How LoRa decodes a signal weaker than the noise |
+| [OFDM modem](capstone-ofdm.md) | 3–6, 9, 11, 14 | How Wi-Fi and LTE get bits through multipath |
+| [Acoustic modem](capstone-acoustic.md) | 5–7, 11, 14, 15 | How a file travels as sound |
+| [Adaptive link](capstone-adaptive.md) | 11, 13–15 | How LTE and NR chase a fading channel |
+| [MIMO-OFDM](capstone-mimo.md) | 9, 11, 14, 16 | What more antennas buy |
+| [Cellular network](capstone-cellular.md) | 9, 16 | How a network shares spectrum, and hands users over |
+| [Single-carrier receiver](capstone-receiver.md) | 5–7, 10, 11 | How a software-defined radio finds symbols in raw samples |
+| [Chirp link](capstone-chirp.md) | 3, 8, 11, 13, 14 | How LoRa decodes a signal weaker than the noise |
 | [GPS acquisition](capstone-gps.md) | 3, 6, 8 | How a receiver finds satellites it cannot hear |
-| [FM receiver](capstone-fm.md) | 5–8 | How sound and a station's name come out of raw samples |
-| [Aircraft tracker](capstone-adsb.md) | 7, 8, 10 | How a receiver maps aircraft from what they broadcast |
-| [FMCW radar](capstone-radar.md) | 3, 5, 10 | How a car measures the distance and speed of what is ahead |
-| [Codes of 5G and Wi-Fi](capstone-codes.md) | 10, 11 | How LDPC and polar codes come close to Shannon's limit |
-| [GPS position fix](capstone-gpsfix.md) | 6–8 | How distances to satellites become a place on the map |
-| [Direction finding](capstone-doa.md) | 8, 12 | How a row of antennas tells where a signal comes from |
-| [Weak-signal link](capstone-weaksignal.md) | 3, 7, 11 | How a short message is read far below the noise |
+| [FM receiver](capstone-fm.md) | 5–8, 10 | How sound and a station's name come out of raw samples |
+| [Aircraft tracker](capstone-adsb.md) | 7, 8, 11, 15 | How a receiver maps aircraft from what they broadcast |
+| [FMCW radar](capstone-radar.md) | 3, 5, 11 | How a car measures the distance and speed of what is ahead |
+| [Codes of 5G and Wi-Fi](capstone-codes.md) | 11, 13, 14 | How LDPC and polar codes come close to Shannon's limit |
+| [GPS position fix](capstone-gpsfix.md) | 6–8, 15 | How distances to satellites become a place on the map |
+| [Direction finding](capstone-doa.md) | 8, 16 | How a row of antennas tells where a signal comes from |
+| [Weak-signal link](capstone-weaksignal.md) | 3, 7, 13, 14 | How a short message is read far below the noise |
 
 ## Implementation language
 
 - **Python** for every stage: NumPy, SciPy, Matplotlib, and Jupyter notebooks. Each demo shows its code.
-- **Elixir** (Livebook demos) for scheduling-heavy cellular material from **3G onwards**: packet scheduling, resource allocation, and multiple-access scheduling. Stage 12 has the Elixir parts, split by generation: 3G (HSDPA), 4G (LTE), 5G (NR).
-- Stages 1–11 are Python only. They cover physical-layer and generation-independent material, with no scheduler.
+- **Elixir** (Livebook demos) for scheduling-heavy cellular material from **3G onwards**: packet scheduling, resource allocation, and multiple-access scheduling. Stage 16 has the Elixir parts, split by generation: 3G (HSDPA), 4G (LTE), 5G (NR).
+- Stages 1–15 are Python only. They cover generation-independent material, with no scheduler.
 
 ## Mathematical foundations
 
-These connect almost everything in both courses. Chapter 1 reviews complex numbers; refresh the others as they come up.
+These connect almost everything in the book. Chapter 1 reviews complex numbers; refresh the others as they come up.
 
 | Subject | Applications |
 |---|---|

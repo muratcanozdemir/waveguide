@@ -7,7 +7,7 @@ from every antenna at once, and the noise in it has unit power on each.
 from __future__ import annotations
 
 import numpy as np
-from stage10_digital_comms.signals import complex_noise
+from stage11_digital_modulation.signals import complex_noise
 
 
 # ANCHOR: steering

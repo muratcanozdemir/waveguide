@@ -2,7 +2,7 @@
 
 **Goal:** Modify signals in the frequency domain.
 
-**Source topics (ENS 211):** FIR filters, frequency response of LTI systems, FIR filters and continuous-time systems, magnitude and phase response, frequency-selective filters (low-, high-, band-pass), time- and frequency-domain filtering.
+**Topics:** FIR filters, frequency response of LTI systems, FIR filters and continuous-time systems, magnitude and phase response, frequency-selective filters (low-, high-, band-pass), time- and frequency-domain filtering.
 
 **Depends on:** Stage 4.
 
@@ -14,7 +14,7 @@
 - [ ] Filter a signal in time (convolution) and in frequency (spectrum multiplication), and compare
 - [ ] Explain how filtering can be done by spectrum manipulation
 
-**Practical:** signal visualisation and filtering. The course uses MATLAB; here it is NumPy and Matplotlib.
+**Practical:** signal visualisation and filtering, with NumPy and Matplotlib.
 
 ## Frequency response
 

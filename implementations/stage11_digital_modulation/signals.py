@@ -1,4 +1,4 @@
-"""Stage 10 — digital modulation, detection, error rates and channel coding.
+"""Stage 11 — digital modulation, detection and error rates.
 
 Constellations have unit average symbol energy, and point i carries the bits of i.
 """
@@ -93,62 +93,43 @@ def simulate_ser_ber(points, ebn0_db: float, n_symbols: int, rng, rayleigh: bool
     return float(np.mean(sent != got)), wrong_bits / (bits * n_symbols)
 
 
-# Hamming (7,4) code, systematic form G = [I | P], H = [P^T | I].
-_P = np.array([[1, 1, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1]])
-HAMMING_G = np.hstack([np.eye(4, dtype=int), _P])
-HAMMING_H = np.hstack([_P.T, np.eye(3, dtype=int)])
+def ber_dbpsk(ebn0):
+    """Differentially detected BPSK over AWGN, no carrier phase needed: exp(-Eb/N0) / 2."""
+    return 0.5 * np.exp(-np.asarray(ebn0, dtype=float))
 
 
-def hamming_encode(bits):
-    """Bits (length a multiple of 4) to 7-bit codewords."""
-    return (np.asarray(bits).reshape(-1, 4) @ HAMMING_G % 2).ravel()
+def ber_fsk(ebn0, coherent: bool = False):
+    """Binary orthogonal FSK: Q(sqrt(Eb/N0)) coherent, exp(-Eb/(2 N0)) / 2 noncoherent."""
+    ebn0 = np.asarray(ebn0, dtype=float)
+    return q_function(np.sqrt(ebn0)) if coherent else 0.5 * np.exp(-ebn0 / 2)
 
 
-def hamming_decode(coded):
-    """Correct up to one error per codeword from the syndrome, and return the data bits."""
-    words = np.array(coded).reshape(-1, 7)
-    syndromes = words @ HAMMING_H.T % 2
-    for i, syndrome in enumerate(syndromes):
-        if syndrome.any():
-            words[i, np.argmax((HAMMING_H.T == syndrome).all(axis=1))] ^= 1
-    return words[:, :4].ravel()
+def dpsk_modulate(bits):
+    """A 1 turns the phase half a circle, a 0 leaves it. The first symbol is the reference."""
+    return np.concatenate([[1.0], np.cumprod(1 - 2 * np.asarray(bits))]).astype(complex)
 
 
-# Rate 1/2, constraint length 3 convolutional code, generators 7 and 5 (octal).
-_GENERATORS = (0b111, 0b101)
+def dpsk_demodulate(received):
+    """Compare each symbol with the one before."""
+    r = np.asarray(received)
+    return (np.real(r[1:] * np.conj(r[:-1])) < 0).astype(int)
 
 
-def _branch(state: int, bit: int):
-    register = (bit << 2) | state
-    return register >> 1, [bin(register & g).count("1") % 2 for g in _GENERATORS]
+def simulate_fsk(ebn0_db: float, n_bits: int, rng):
+    """Noncoherent binary FSK: two correlators, and the one with more energy wins."""
+    bits = rng.integers(0, 2, n_bits)
+    n0 = 10 ** (-ebn0_db / 10)
+    branches = complex_noise(2 * n_bits, n0, rng).reshape(n_bits, 2)
+    branches[np.arange(n_bits), bits] += np.exp(2j * np.pi * rng.random(n_bits))  # unknown phase
+    return float(np.mean(np.argmax(np.abs(branches), axis=1) != bits))
 
 
-def conv_encode(bits):
-    """Encode and append two zero bits that return the encoder to state 0."""
-    state, out = 0, []
-    for bit in [*bits, 0, 0]:
-        state, pair = _branch(state, int(bit))
-        out += pair
-    return np.array(out)
+def fsk_waveform(bits, samples_per_bit: int = 32, index: float = 0.5, carrier: float = 2.0):
+    """Continuous-phase FSK at complex baseband plus a slow carrier, for plotting.
 
-
-def viterbi_decode(received):
-    """Maximum-likelihood decoding. Soft values are positive for a 1 and negative for a 0."""
-    soft = np.asarray(received, dtype=float).reshape(-1, 2)
-    metric = np.array([0.0, -np.inf, -np.inf, -np.inf])
-    history = []
-    for pair in soft:
-        new, back = np.full(4, -np.inf), [None] * 4
-        for state in range(4):
-            for bit in (0, 1):
-                nxt, out = _branch(state, bit)
-                m = metric[state] + sum(r if o else -r for r, o in zip(pair, out, strict=True))
-                if m > new[nxt]:
-                    new[nxt], back[nxt] = m, (state, bit)
-        metric = new
-        history.append(back)
-    state, bits = 0, []
-    for back in reversed(history):
-        state, bit = back[state]
-        bits.append(bit)
-    return np.array(bits[::-1][:-2])
+    The two tones are index bit rates apart. index = 0.5 is minimum-shift keying (MSK).
+    """
+    steps = np.repeat(2 * np.asarray(bits) - 1, samples_per_bit)
+    phase = np.cumsum(np.pi * index * steps / samples_per_bit)
+    t = np.arange(len(steps)) / samples_per_bit
+    return np.exp(1j * (2 * np.pi * carrier * t + phase))

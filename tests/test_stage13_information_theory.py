@@ -1,10 +1,14 @@
 import numpy as np
 import pytest
-from stage11_information_theory.signals import (
+from stage13_information_theory.signals import (
+    bec_capacity,
+    binary_entropy,
+    bsc_capacity,
     capacity_awgn,
     capacity_water_filling,
     ergodic_capacity_rayleigh,
     min_ebn0,
+    mutual_information,
     outage_capacity_rayleigh,
     snr_gap_db,
     spectral_efficiency,
@@ -60,3 +64,13 @@ def test_ergodic_capacity_at_very_low_snr():
     capacity = ergodic_capacity_rayleigh(snr)
     assert capacity == pytest.approx(snr / np.log(2), rel=3e-3)  # linear at low SNR
     assert capacity[0] / capacity[1] == pytest.approx(500.001 / 499.999, rel=1e-8)  # no step
+
+
+def test_capacity_of_the_binary_channels():
+    for p in (0.0, 0.1, 0.5):
+        channel = [[1 - p, p], [p, 1 - p]]
+        assert mutual_information([0.5, 0.5], channel) == pytest.approx(bsc_capacity(p), abs=1e-12)
+        assert mutual_information([0.3, 0.7], channel) <= bsc_capacity(p) + 1e-12
+    erasing = [[0.8, 0.2, 0], [0, 0.2, 0.8]]
+    assert mutual_information([0.5, 0.5], erasing) == pytest.approx(bec_capacity(0.2))
+    assert binary_entropy(0.5) == 1

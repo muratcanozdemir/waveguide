@@ -51,7 +51,7 @@ data, 4 carry known pilots, and the rest are left empty.
 
 | Package | Role | Background |
 |---|---|---|
-| `ofdm` | transmitter, receiver and the error-rate experiments | [Digital communications](10-digital-communications.md), [Fourier transform](03-fourier-transform.md) |
+| `ofdm` | transmitter, receiver and the error-rate experiments | [Digital modulation](11-digital-modulation.md), [Fourier transform](03-fourier-transform.md) |
 | `channel` | multipath, fading, carrier offset and noise | [Wireless propagation](09-wireless-propagation.md) |
 
 ## Run it
@@ -124,7 +124,7 @@ moving channel is a tapped delay line whose taps fade independently:
 ## What it does
 
 The command above prints these tables. With the channel given to the receiver, QPSK follows the
-theory of Stage 10: over noise alone as $Q(\sqrt{2E_b/N_0})$, and through eight fading paths as
+theory of Stage 11: over noise alone as $Q(\sqrt{2E_b/N_0})$, and through eight fading paths as
 flat Rayleigh fading on each subcarrier.
 
 | $E_b/N_0$ | AWGN | theory | Rayleigh multipath | theory |
