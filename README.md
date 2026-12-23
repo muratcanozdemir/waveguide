@@ -40,7 +40,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 - `scripts/check_demos.py`: runs every capstone demo of the built book in Google Chrome
 - `scripts/build_demos.sh`: builds the notebooks into a JupyterLite site under `book/demos/`
 - `scripts/sync_demos.py`: copies tested code into the notebooks and Livebooks; run it after editing that code
-- `scripts/run_livebooks.sh`: checks that the Livebooks evaluate
+- `scripts/run_livebooks.sh`: checks that the Livebooks evaluate and that their forms work
 
 ## Build
 

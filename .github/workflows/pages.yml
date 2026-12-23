@@ -62,6 +62,9 @@ jobs:
           mix format --check-formatted
           mix compile --warnings-as-errors
           mix test
+      - name: Run the capstone's scheduler script
+        working-directory: capstone/cellular/elixir
+        run: printf '0.0 10.0 20.0\n\n5.0 15.0\n' | mix run schedule.exs 3
       - name: Run Livebooks
         run: |
           mix local.hex --force

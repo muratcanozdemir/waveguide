@@ -3,8 +3,17 @@ defmodule NetworkTest do
 
   @cells [[0.0, 10.0, 20.0], [5.0, 15.0]]
 
-  test "cells are read one line each, and empty ones left out" do
-    assert Network.parse("1.5 -3.00\n\n20.00\n") == [[1.5, -3.0], [20.0]]
+  test "cells are read one line each, the empty ones included" do
+    assert Network.parse("1.5 -3.00\n\n20.00\n") == [[1.5, -3.0], [], [20.0]]
+    assert Network.parse("1.0\n\n") == [[1.0], []]
+    assert Network.parse("") == []
+  end
+
+  test "a cell with no users lowers the mean cell rate" do
+    one = Network.schedule(:round_robin, [[10.0]], 1, subframes: 100)
+    two = Network.schedule(:round_robin, [[10.0], []], 1, subframes: 100)
+    assert_in_delta two.cell_bps, one.cell_bps / 2, 1.0
+    assert Network.schedule(:round_robin, [[]], 1).edge_user_bps == 0.0
   end
 
   test "percentiles by nearest rank" do

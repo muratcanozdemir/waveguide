@@ -9,6 +9,11 @@ defmodule LteTest do
     assert result.grid |> Lte.draw() |> String.split("\n") |> length() == 50
   end
 
+  test "impossible runs are refused" do
+    assert_raise ArgumentError, fn -> Lte.run(:max_rate, Enum.drop([1], 1)) end
+    assert_raise ArgumentError, fn -> Lte.run(:max_rate, [1], subframes: 0) end
+  end
+
   test "max rate gives each block to the best channel" do
     reports = [
       {List.duplicate(10.0, 25) ++ List.duplicate(1.0, 25), 1.0},

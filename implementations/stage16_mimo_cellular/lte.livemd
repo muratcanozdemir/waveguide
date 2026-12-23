@@ -35,6 +35,16 @@ defmodule Lte do
     @doc "Advance the channel one subframe. Returns {bits possible per block, average}."
     def report(user), do: GenServer.call(user, :report)
 
+    @doc "report/1 for every user at once: all are asked before any reply is awaited."
+    def report_all(users) do
+      users
+      |> Enum.map(&:gen_server.send_request(&1, :report))
+      |> Enum.map(fn request ->
+        {:reply, report} = :gen_server.receive_response(request, :infinity)
+        report
+      end)
+    end
+
     def serve(user, bits), do: GenServer.call(user, {:serve, bits})
     def total_bits(user), do: GenServer.call(user, :total)
 
@@ -129,6 +139,9 @@ defmodule Lte do
     subframes = Keyword.get(opts, :subframes, 1000)
     seed = Keyword.get(opts, :seed, 1)
 
+    if snrs_db == [], do: raise(ArgumentError, "at least one user is needed")
+    if subframes < 1, do: raise(ArgumentError, ":subframes must be at least 1")
+
     users =
       for {snr_db, i} <- Enum.with_index(snrs_db) do
         {:ok, user} =
@@ -147,7 +160,7 @@ defmodule Lte do
 
     grid =
       Enum.reduce(0..(subframes - 1), [], fn tti, grid ->
-        reports = Enum.map(users, &User.report/1)
+        reports = User.report_all(users)
         owners = allocate(policy, reports, tti)
 
         for {{user, {blocks, _average}}, i} <- users |> Enum.zip(reports) |> Enum.with_index() do

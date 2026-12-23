@@ -35,6 +35,16 @@ defmodule Nr do
     @doc "Start a slot at time now (ms): move the channel and queue any packets that arrived."
     def report(user, now), do: GenServer.call(user, {:report, now})
 
+    @doc "report/2 for every user at once: all are asked before any reply is awaited."
+    def report_all(users, now) do
+      users
+      |> Enum.map(&:gen_server.send_request(&1, {:report, now}))
+      |> Enum.map(fn request ->
+        {:reply, report} = :gen_server.receive_response(request, :infinity)
+        report
+      end)
+    end
+
     @doc "Deliver up to bits in the slot that ends at time finish (ms)."
     def serve(user, bits, finish), do: GenServer.call(user, {:serve, bits, finish})
 
@@ -64,7 +74,8 @@ defmodule Nr do
          rng: rng,
          average: 1.0,
          total: 0.0,
-         slot_ms: Keyword.fetch!(opts, :slot_ms)
+         slot_ms: Keyword.fetch!(opts, :slot_ms),
+         window_ms: Keyword.fetch!(opts, :window_ms)
        }}
     end
 
@@ -85,7 +96,8 @@ defmodule Nr do
     def handle_call({:serve, bits, finish}, _from, state) do
       {queue, latencies, used} = drain(state.queue, bits, finish, state.latencies, 0.0)
       delivered = if state.kind == :embb, do: bits, else: used
-      average = state.average + (delivered / (state.slot_ms / 1000) - state.average) / 100
+      rate = delivered / (state.slot_ms / 1000)
+      average = state.average + (rate - state.average) * state.slot_ms / state.window_ms
 
       {:reply, :ok,
        %{
@@ -161,7 +173,8 @@ defmodule Nr do
 
   @doc """
   Simulate. users is a list of keyword lists with :kind (:embb or :urllc) and :snr_db, and for
-  URLLC optionally :packet_bits and :period_ms. Options: :numerology (0, 1, 2), :duration_ms, :seed.
+  URLLC optionally :packet_bits and :period_ms. Options: :numerology (0, 1, 2), :duration_ms,
+  :window_ms (the proportional-fair averaging time, the same for every numerology) and :seed.
   The URLLC latencies cover delivered packets only. Packets still queued at the end are counted in
   :urllc_undelivered, and :urllc_oldest_wait_ms is how long the oldest of them has waited.
   """
@@ -171,6 +184,10 @@ defmodule Nr do
     duration = Keyword.get(opts, :duration_ms, 500)
     seed = Keyword.get(opts, :seed, 1)
     slots = round(duration / slot_ms)
+    window_ms = Keyword.get(opts, :window_ms, 100)
+
+    if slots < 1, do: raise(ArgumentError, ":duration_ms must cover at least one slot")
+    if window_ms < slot_ms, do: raise(ArgumentError, ":window_ms must be at least one slot")
 
     pids =
       for {spec, i} <- Enum.with_index(users) do
@@ -181,6 +198,7 @@ defmodule Nr do
                 seed: seed * 1000 + i,
                 bits: &block_bits/1,
                 slot_ms: slot_ms,
+                window_ms: window_ms,
                 # The same fading speed in real time, whatever the slot length.
                 correlation: :math.pow(0.95, slot_ms)
               ]
@@ -191,7 +209,7 @@ defmodule Nr do
 
     for slot <- 0..(slots - 1) do
       now = slot * slot_ms
-      reports = Enum.map(pids, &User.report(&1, now))
+      reports = User.report_all(pids, now)
       grants = allocate(reports, blocks)
 
       for {{pid, {_kind, per_block, _, _}}, i} <- pids |> Enum.zip(reports) |> Enum.with_index() do
