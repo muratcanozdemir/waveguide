@@ -43,6 +43,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [FM receiver](capstone-fm.md) | 5–8 | How sound and a station's name come out of raw samples |
 | [Aircraft tracker](capstone-adsb.md) | 7, 8, 10 | How a receiver maps aircraft from what they broadcast |
 | [FMCW radar](capstone-radar.md) | 3, 5, 10 | How a car measures the distance and speed of what is ahead |
+| [Codes of 5G and Wi-Fi](capstone-codes.md) | 10, 11 | How LDPC and polar codes come close to Shannon's limit |
 
 ## Implementation language
 
