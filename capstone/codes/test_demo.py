@@ -12,7 +12,7 @@ def test_the_default_picture_arrives_only_through_the_modern_codes():
     result = run()
     json.dumps(result)
     got = wrong(result)
-    assert got["LDPC"] == got["polar"] == 0
+    assert got["LDPC"] == got["turbo"] == got["polar"] == 0
     assert got["uncoded"] > got["convolutional"] > 0
     for picture in result["images"]:
         assert len(base64.b64decode(picture["pixels"])) == picture["width"] * picture["height"]
