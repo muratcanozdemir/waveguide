@@ -3,6 +3,6 @@ defmodule Waveguide.MixProject do
 
   # No dependencies: the schedulers are plain Elixir. The Livebooks add Kino for their controls.
   def project do
-    [app: :waveguide_scheduling, version: "0.1.0", elixir: "~> 1.18", deps: []]
+    [app: :waveguide_scheduling, version: "0.1.0", elixir: "~> 1.20", deps: []]
   end
 end
