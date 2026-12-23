@@ -37,6 +37,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Adaptive link](capstone-adaptive.md) | 10, 11 | How LTE and NR chase a fading channel |
 | [MIMO-OFDM](capstone-mimo.md) | 9, 10, 12 | What more antennas buy |
 | [Cellular network](capstone-cellular.md) | 9, 12 | How a network shares spectrum, and hands users over |
+| [Single-carrier receiver](capstone-receiver.md) | 5–7, 10 | How a software-defined radio finds symbols in raw samples |
 
 ## Implementation language
 

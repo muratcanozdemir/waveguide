@@ -27,3 +27,4 @@
 - [Adaptive link](capstone-adaptive.md)
 - [MIMO-OFDM](capstone-mimo.md)
 - [Cellular network](capstone-cellular.md)
+- [Single-carrier receiver](capstone-receiver.md)

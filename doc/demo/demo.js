@@ -115,7 +115,7 @@
     output.replaceChildren();
     (result.audio ?? []).forEach(sound);
     (result.images ?? []).forEach(image);
-    if (result.points) points(result.points);
+    [result.points ?? []].flat().forEach(points); // one constellation or several
     (result.lines ?? []).forEach(lines);
     const list = element("dl", output);
     for (const [term, value] of result.facts ?? []) {
