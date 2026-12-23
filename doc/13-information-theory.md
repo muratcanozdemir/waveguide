@@ -81,6 +81,16 @@ Uncoded QPSK carries $\eta = 2$ and needs $E_b/N_0 = 9.6$ dB for BER $10^{-5}$. 
 
 In Rayleigh fading the gap is far larger still, about 40 dB for uncoded transmission at that BER, while the ergodic capacity is only a little below the AWGN one. Coding with interleaving and diversity recover much of the difference.
 
+## Worked example
+
+**A telephone line** passes about 3.1 kHz with a 30 dB SNR. In linear units the SNR is 1000, so $C = 3100 \log_2 1001 \approx 30.9$ kbit/s. Voice-band modems stopped at about this rate for that reason.
+
+**Water-filling** over three channels with power gains 10, 1 and 0.1 (noise power 1) and 3 units of power. Each channel gets $\mu - 1/g$, if that is positive, where $\mu$ is the "water level".
+
+1. Try all three: $\mu = (3 + 0.1 + 1 + 10)/3 = 4.7$. That is below the third floor, $1/0.1 = 10$, so the third gets nothing.
+2. Try two: $\mu = (3 + 0.1 + 1)/2 = 2.05$, giving powers 1.95 and 1.05.
+3. The rate is $\log_2(1 + 10 \cdot 1.95) + \log_2(1 + 1.05) \approx 5.39$ bits.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

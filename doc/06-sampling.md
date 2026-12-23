@@ -64,6 +64,20 @@ Each sinc is 1 at its own sample and 0 at all others. The ideal filter is not ca
 
 Real signals and noise are never exactly bandlimited. Anything above $f_s/2$ folds into the band of interest, and no processing after sampling can remove it. So a low-pass **anti-aliasing filter** goes before the sampler. Because it cannot cut off sharply, systems sample somewhat faster than $2B$: audio up to 20 kHz uses 44.1 or 48 kHz.
 
+## Worked example
+
+A recorder samples at 8 kHz with no anti-aliasing filter. Tones at 1, 5 and 9.5 kHz arrive together. What is heard on playback?
+
+For each tone, find the nearest multiple of 8 kHz and take the distance to it:
+
+| Tone | Nearest multiple | Heard at |
+|---|---|---|
+| 1 kHz | 0 | 1 kHz |
+| 5 kHz | 8 kHz | 3 kHz |
+| 9.5 kHz | 8 kHz | 1.5 kHz |
+
+Two of the three are now at frequencies that were never sent, and nothing in the samples says so. A low-pass at 4 kHz *before* the sampler would have left only the first.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

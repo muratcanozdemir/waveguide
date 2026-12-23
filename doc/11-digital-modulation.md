@@ -83,6 +83,16 @@ An efficient power amplifier distorts a signal whose amplitude varies. FSK with 
 
 Redundancy lowers the $E_b/N_0$ needed for a given error rate. Stage 14 covers the codes, and why they help most under fading.
 
+## Worked example
+
+Find the bit error rate of Gray-labelled 16-QAM at $E_b/N_0 = 10$ dB.
+
+1. In linear units $E_b/N_0 = 10$.
+2. A symbol carries 4 bits, so $E_s/N_0 = 40$.
+3. $p = 2(1 - \frac14)\,Q\big(\sqrt{3 \cdot 40/15}\big) = 1.5\, Q(2.83) \approx 0.0035$. This is the error rate along one of the two axes.
+4. A symbol is right only if both axes are: $\text{SER} = 1 - (1 - p)^2 \approx 0.0070$.
+5. With Gray labels nearly every symbol error costs one bit of four: $\text{BER} \approx 0.0018$.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

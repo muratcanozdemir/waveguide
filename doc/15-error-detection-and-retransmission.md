@@ -41,6 +41,17 @@ A window smaller than $1 + 2a$ leaves the link idle while the sender waits, what
 
 **Hybrid ARQ** keeps the damaged frame and combines it with the repeat, so each attempt adds energy or new check bits. Mobile networks do this; the [adaptive link](capstone-adaptive.md) builds it.
 
+## Worked example
+
+A 5 Mbit/s link has a one-way delay of 20 ms, carries 1500-byte frames and has a bit error rate of $10^{-6}$.
+
+1. A frame takes $12{,}000/5 \cdot 10^6 = 2.4$ ms, so $a = 20/2.4 \approx 8.33$.
+2. The round trip is $1 + 2a \approx 17.7$ frame times. The window must be at least 18 frames.
+3. The frame error rate is $p = 1 - (1 - 10^{-6})^{12000} \approx 0.012$.
+4. Efficiencies: stop-and-wait $(1 - p)/17.7 \approx 0.056$, go-back-N $(1 - p)/(1 + 2ap) \approx 0.82$, selective repeat $1 - p \approx 0.99$.
+
+Stop-and-wait gets 280 kbit/s out of a 5 Mbit/s link, and errors are hardly the reason: the waiting is.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

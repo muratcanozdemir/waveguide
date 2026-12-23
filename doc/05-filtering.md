@@ -63,6 +63,23 @@ Manipulating the spectrum directly, for example setting unwanted bins to zero, i
 
 A digital filter can process an analog signal: sample at rate $f_s$, filter, and reconstruct. For inputs below $f_s/2$ the whole chain behaves as a continuous-time LTI system with response $H(f/f_s)$ [1]. Stage 6 shows why the limit is $f_s/2$.
 
+## Worked example
+
+What does a three-sample moving average, $h = \{\tfrac13, \tfrac13, \tfrac13\}$, do to a signal sampled at 8 kHz?
+
+1. $H(F) = \tfrac13(1 + e^{-j2\pi F} + e^{-j4\pi F})$.
+2. Take out the middle term's phase: $H(F) = e^{-j2\pi F}\,\frac{1 + 2\cos 2\pi F}{3}$. The exponential is a delay of one sample at every frequency.
+3. Evaluate the size:
+
+| $F$ | Hz at 8 kHz | $\lvert H \rvert$ |
+|---|---|---|
+| 0 | 0 | 1 |
+| 1/4 | 2000 | 1/3 |
+| 1/3 | 2667 | 0 |
+| 1/2 | 4000 | 1/3 |
+
+It is a low-pass, though a poor one: a tone at 2667 Hz vanishes, since three samples then cover exactly one cycle, but 4000 Hz still gets through at a third.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

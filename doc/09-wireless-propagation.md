@@ -90,6 +90,17 @@ With a line-of-sight path, the envelope is **Rician** with factor $K$ = (line-of
 
 Clarke's model adds scattered waves arriving uniformly from all angles [6]. The gain's autocorrelation is then $J_0(2\pi f_D \tau)$, which `fading_process` reproduces.
 
+## Worked example
+
+Budget a 2.4 GHz link over 100 m indoors: 20 dBm sent, unity-gain antennas, exponent $n = 3$, shadowing $\sigma = 8$ dB, receiver needs −90 dBm.
+
+1. Free space to $d_0 = 1$ m: $20\log_{10}(4\pi \cdot 1/0.125) \approx 40$ dB.
+2. Log-distance beyond it: $10 \cdot 3 \cdot \log_{10} 100 = 60$ dB, for 100 dB in all.
+3. Mean received power: $20 - 100 = -80$ dBm, a fade margin of 10 dB.
+4. Outage from shadowing: $Q(10/8) \approx 0.11$. About one place in nine at this distance is not served.
+
+Now the multipath. Two paths of equal power, 200 ns apart, have $\sigma_\tau = 100$ ns and so $B_c \approx 2$ MHz. A 20 MHz Wi-Fi signal is frequency-selective on this channel, which is why Wi-Fi uses [OFDM](capstone-ofdm.md).
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

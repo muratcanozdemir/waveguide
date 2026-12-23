@@ -78,6 +78,20 @@ In continuous time $\delta(t)$ is zero for $t \ne 0$ and has unit area. It is no
 
 The sifting property is the basis of convolution in Stage 4 [2].
 
+## Worked example
+
+Is $x(t) = 3\cos(6\pi t) + 2\sin(8\pi t)$ periodic?
+
+1. Read each frequency: $2\pi f = 6\pi$ gives 3 Hz, and $8\pi$ gives 4 Hz.
+2. The periods are $1/3$ s and $1/4$ s. Their ratio, $4/3$, is rational, so the sum is periodic.
+3. The first time both repeat together is after 1 s: three turns of one, four of the other. So $T_0 = 1$ s.
+
+Now add two sinusoids of the same frequency, $2\cos\omega t + 2\cos(\omega t + 2\pi/3)$. Trigonometric identities would do it, but phasors are only addition:
+
+1. The phasors are $X_1 = 2$ and $X_2 = 2e^{j2\pi/3} = -1 + j\sqrt{3}$.
+2. Their sum is $1 + j\sqrt{3} = 2e^{j\pi/3}$.
+3. So the signal is $2\cos(\omega t + \pi/3)$: as large as either part, and halfway between them in phase.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.

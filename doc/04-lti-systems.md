@@ -68,6 +68,19 @@ The stability condition is sufficient because $\lvert y[n] \rvert \le \max \lver
 
 In the frequency domain convolution becomes a product, $Y = HX$, which is where Stage 5 starts.
 
+## Worked example
+
+Convolve $x = \{2, 0, -1\}$ with $h = \{1, 1, 1\}$. Each input sample starts its own copy of $h$, scaled by the sample and delayed to where the sample is. Write the copies under each other and add the columns:
+
+| $n$ | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| $2\,h[n]$ | 2 | 2 | 2 | | |
+| $0\,h[n-1]$ | | 0 | 0 | 0 | |
+| $-1\,h[n-2]$ | | | −1 | −1 | −1 |
+| $y[n]$ | 2 | 2 | 1 | −1 | −1 |
+
+The length is $3 + 3 - 1 = 5$. This is linearity and time invariance, one row each.
+
 ## Exercises
 
 One for each item on the checklist. Try it before opening the solution.
