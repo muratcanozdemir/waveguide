@@ -8,6 +8,7 @@ whatever it covered can be read too.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -72,13 +73,18 @@ def search(audio):
 # ANCHOR_END: search
 
 
+@lru_cache(maxsize=64)
+def _waves(frequency: float):
+    """The 8 tones above this frequency, as columns. The search asks for the same ones often."""
+    t = np.arange(SYMBOL) / RATE
+    return np.exp(-2j * np.pi * np.outer(t, frequency + SPACING * np.arange(8)))
+
+
 def measure(audio, first: int, frequency: float, symbols=range(SYMBOLS)):
     """The complex strength of each of the 8 tones in each symbol, symbols x tones."""
     padded = np.pad(audio, (SYMBOL, SYMBOL))
     frames = np.stack([padded[SYMBOL + first + SYMBOL * s :][:SYMBOL] for s in symbols])
-    t = np.arange(SYMBOL) / RATE
-    waves = np.exp(-2j * np.pi * np.outer(t, frequency + SPACING * np.arange(8)))
-    return frames @ waves
+    return frames @ _waves(float(frequency))
 
 
 def refine(audio, first: int, frequency: float):

@@ -162,14 +162,12 @@ def receive(samples, n_bits: int, config: Config, channel=None, noise: float | N
     H = _train(spectra, config) if channel is None else np.asarray(channel, dtype=complex)
 
     data = spectra[:, config.tx :]
-    n_symbols = data.shape[1]
-    soft = np.empty((n_symbols, len(DATA), config.streams, config.bits_per_symbol))
+    estimates = np.empty((data.shape[1], len(DATA), config.streams), complex)
+    weights = np.empty(estimates.shape)
     for k, subcarrier in enumerate(DATA):
-        estimate, weight = _separate(data[:, :, subcarrier], H[subcarrier], n0, config)
-        for s in range(config.streams):
-            root = np.full(n_symbols, np.sqrt(weight[s]))
-            soft[:, k, s] = soft_bits(estimate[:, s], root, config.points).reshape(n_symbols, -1)
-    soft = soft.ravel()
+        estimates[:, k], weights[:, k] = _separate(data[:, :, subcarrier], H[subcarrier], n0, config)
+    # One call for every point of the frame, in the order the bits were sent.
+    soft = soft_bits(estimates.ravel(), np.sqrt(weights.ravel()), config.points)
     if config.coded:
         bits = viterbi_decode(deinterleave(soft)[: 2 * (n_bits + 2)])
     else:

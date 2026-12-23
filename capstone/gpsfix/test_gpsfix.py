@@ -1,3 +1,5 @@
+from unittest.mock import create_autospec
+
 import numpy as np
 import pytest
 
@@ -69,6 +71,10 @@ def test_three_satellites_give_no_fix():
     assert measure(1, count=3)[0] == 0
 
 
-def test_the_command_prints_its_tables(capsys):
-    main(["--trials", "1"])
+def test_the_command_prints_its_tables(capsys, monkeypatch):
+    # The measurements are tested above; here only what is asked of them and printed.
+    fake = create_autospec(measure, return_value=(1.0, 2.0, 3.0))
+    monkeypatch.setattr("gpsfix.__main__.measure", fake)
+    main(["--trials", "7"])
     assert "ionosphere" in capsys.readouterr().out
+    assert fake.call_count == 12 and {call.args for call in fake.call_args_list} == {(7,)}
