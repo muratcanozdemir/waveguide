@@ -137,8 +137,8 @@ others.
 
 ## Not implemented
 
-- Tracking: the loops that would follow each satellite's code and carrier afterwards.
-- Reading the navigation message, and working out a position.
+- Tracking the satellites, reading their message and working out a position: that is the
+  [position fix](capstone-gpsfix.md).
 - Samples from a real antenna.
 
 ## References
