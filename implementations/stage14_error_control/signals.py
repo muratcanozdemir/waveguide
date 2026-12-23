@@ -240,7 +240,7 @@ _GENERATORS = (0b111, 0b101)
 
 def _branch(state: int, bit: int):
     register = (bit << 2) | state
-    return register >> 1, [bin(register & g).count("1") % 2 for g in _GENERATORS]
+    return register >> 1, tuple(bin(register & g).count("1") % 2 for g in _GENERATORS)
 
 
 def conv_encode(bits):
@@ -252,19 +252,25 @@ def conv_encode(bits):
     return np.array(out)
 
 
+# Every step of the trellis: (state, bit, next state, output pair), worked out once.
+_TRELLIS = [(state, bit, *_branch(state, bit)) for state in range(4) for bit in (0, 1)]
+
+
 def viterbi_decode(received):
     """Maximum-likelihood decoding. Soft values are positive for a 1 and negative for a 0."""
-    soft = np.asarray(received, dtype=float).reshape(-1, 2)
-    metric = np.array([0.0, -np.inf, -np.inf, -np.inf])
+    # Plain floats: with only four states, NumPy's overhead per step would dominate.
+    soft = np.asarray(received, dtype=float).reshape(-1, 2).tolist()
+    unreached = float("-inf")
+    metric = [0.0, unreached, unreached, unreached]
     history = []
-    for pair in soft:
-        new, back = np.full(4, -np.inf), [None] * 4
-        for state in range(4):
-            for bit in (0, 1):
-                nxt, out = _branch(state, bit)
-                m = metric[state] + sum(r if o else -r for r, o in zip(pair, out, strict=True))
-                if m > new[nxt]:
-                    new[nxt], back[nxt] = m, (state, bit)
+    for a, b in soft:
+        # How well this received pair agrees with each pair the encoder can send.
+        gain = {(0, 0): -a - b, (0, 1): -a + b, (1, 0): a - b, (1, 1): a + b}
+        new, back = [unreached] * 4, [None] * 4
+        for state, bit, nxt, out in _TRELLIS:
+            m = metric[state] + gain[out]
+            if m > new[nxt]:
+                new[nxt], back[nxt] = m, (state, bit)
         metric = new
         history.append(back)
     state, bits = 0, []

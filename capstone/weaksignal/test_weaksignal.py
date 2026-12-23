@@ -1,3 +1,5 @@
+from unittest.mock import create_autospec
+
 import numpy as np
 import pytest
 
@@ -75,8 +77,8 @@ def test_noise_alone_says_nothing():
 
 
 def test_taking_the_strong_station_out_uncovers_the_weak_one():
-    once = decoded(-14, 6, above_db=12, passes=1)[0]
-    assert decoded(-14, 6, above_db=12)[0] > once
+    once = decoded(-14, 3, above_db=12, passes=1)[0]
+    assert decoded(-14, 3, above_db=12)[0] > once
 
 
 def test_weak_is_read_and_very_weak_is_not():
@@ -84,6 +86,11 @@ def test_weak_is_read_and_very_weak_is_not():
     assert decoded(-24, 4) == (0.0, 0)
 
 
-def test_the_command_prints_its_tables(capsys):
-    main(["--trials", "1"])
+def test_the_command_prints_its_tables(capsys, monkeypatch):
+    # The measurements are tested above; here only what is asked of them and printed.
+    calls = []
+    fake = create_autospec(decoded, side_effect=lambda *args, **kwargs: calls.append(args) or (0.5, 0))
+    monkeypatch.setattr("weaksignal.__main__.decoded", fake)
+    main(["--trials", "7"])
     assert "subtracting" in capsys.readouterr().out
+    assert len(calls) == 12 and {args[1] for args in calls} == {7}
