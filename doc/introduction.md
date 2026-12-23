@@ -46,6 +46,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Codes of 5G and Wi-Fi](capstone-codes.md) | 10, 11 | How LDPC and polar codes come close to Shannon's limit |
 | [GPS position fix](capstone-gpsfix.md) | 6–8 | How distances to satellites become a place on the map |
 | [Direction finding](capstone-doa.md) | 8, 12 | How a row of antennas tells where a signal comes from |
+| [Weak-signal link](capstone-weaksignal.md) | 3, 7, 11 | How a short message is read far below the noise |
 
 ## Implementation language
 
