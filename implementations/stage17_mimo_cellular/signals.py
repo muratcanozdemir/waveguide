@@ -1,4 +1,4 @@
-"""Stage 16 — diversity combining, MIMO, multiple access and cellular geometry."""
+"""Stage 17 — diversity combining, MIMO, multiple access and cellular geometry."""
 
 from __future__ import annotations
 

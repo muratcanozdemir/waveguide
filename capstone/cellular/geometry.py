@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import numpy as np
-from stage16_mimo_cellular.signals import reuse_distance
+from stage17_mimo_cellular.signals import reuse_distance
 
 A1 = np.sqrt(3)  # from a cell to one neighbour, and A2 to another, 60 degrees round
 A2 = np.sqrt(3) * np.exp(1j * np.pi / 3)

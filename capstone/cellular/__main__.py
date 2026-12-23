@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 import numpy as np
-from stage16_mimo_cellular.signals import downlink_sir_db, erlang_b
+from stage17_mimo_cellular.signals import downlink_sir_db, erlang_b
 
 from cellular.calls import simulate_calls
 from cellular.geometry import Layout

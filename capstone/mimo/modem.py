@@ -23,7 +23,7 @@ from ofdm.modem import (
 )
 from ofdm.modem import Config as Ofdm
 from stage14_error_control.signals import conv_encode, viterbi_decode
-from stage16_mimo_cellular.signals import alamouti_decode, alamouti_encode, walsh_codes, zero_forcing
+from stage17_mimo_cellular.signals import alamouti_decode, alamouti_encode, walsh_codes, zero_forcing
 
 EMPTY = np.setdiff1d(np.arange(N), USED)  # subcarriers that carry nothing but noise
 MODES = ("zf", "mmse", "alamouti")

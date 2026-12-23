@@ -17,7 +17,8 @@ from stage12_source_coding import signals as s12
 from stage13_information_theory import signals as s13
 from stage14_error_control import signals as s14
 from stage15_link_reliability import signals as s15
-from stage16_mimo_cellular import signals as s16
+from stage16_random_access import signals as s16
+from stage17_mimo_cellular import signals as s17
 
 
 def approx(value, rel=5e-3):
@@ -120,17 +121,26 @@ def test_stage13():
 
 
 def test_stage16():
-    assert [s16.combine_snr([4, 9], m) for m in ("sc", "egc", "mrc")] == [9, 12.5, 13]
-    assert [s16.array_gain(m, 2) for m in ("sc", "mrc")] == [1.5, 2]
-    assert [s16.outage_sc(0.1, L) for L in (1, 2, 4)] == approx([0.095, 0.0091, 8.2e-5], rel=1e-2)
-    assert s16.sum_rate("orthogonal", 10, 1) == approx(3.46)
-    assert s16.sum_rate("cdma", 10, 1) == approx(1.37)
-    assert s16.cluster_size(2, 1) == 7
-    assert s16.reuse_distance(1, 7) == approx(4.58)
-    assert [db(s16.reuse_distance(1, n) ** 4 / 6) for n in (7, 3)] == approx([18.7, 11.3])
+    assert [s16.aloha_throughput(2, slotted=True), np.exp(-2)] == approx([0.271, 0.135], rel=1e-2)
+    assert 512 / 1e8 == approx(5.12e-6)
+    wifi = [s16.dcf_throughput(n) for n in (2, 50)]
+    assert wifi == approx([0.85, 0.61], rel=5e-3)
+    loads = np.logspace(-2, 3, 2000)
+    assert [s16.csma_throughput(loads, a).max() for a in (0.01, 1)] == approx([0.815, 0.144], rel=1e-2)
+
+
+def test_stage17():
+    assert [s17.combine_snr([4, 9], m) for m in ("sc", "egc", "mrc")] == [9, 12.5, 13]
+    assert [s17.array_gain(m, 2) for m in ("sc", "mrc")] == [1.5, 2]
+    assert [s17.outage_sc(0.1, L) for L in (1, 2, 4)] == approx([0.095, 0.0091, 8.2e-5], rel=1e-2)
+    assert s17.sum_rate("orthogonal", 10, 1) == approx(3.46)
+    assert s17.sum_rate("cdma", 10, 1) == approx(1.37)
+    assert s17.cluster_size(2, 1) == 7
+    assert s17.reuse_distance(1, 7) == approx(4.58)
+    assert [db(s17.reuse_distance(1, n) ** 4 / 6) for n in (7, 3)] == approx([18.7, 11.3])
     rx = [[-70, -74, -76, -75, -80], [-75, -72, -73, -76, -72]]
-    assert np.count_nonzero(np.diff(s16.handoffs(rx, 0))) == 3
-    assert np.count_nonzero(np.diff(s16.handoffs(rx, 3))) == 1
+    assert np.count_nonzero(np.diff(s17.handoffs(rx, 0))) == 3
+    assert np.count_nonzero(np.diff(s17.handoffs(rx, 3))) == 1
 
 
 def test_stage10():

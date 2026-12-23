@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from stage16_mimo_cellular.signals import (
+from stage17_mimo_cellular.signals import (
     alamouti_decode,
     alamouti_encode,
     array_gain,
