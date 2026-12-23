@@ -30,6 +30,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [Real recordings](https://muratcanozdemir.github.io/waveguide/capstone-recordings.html) | the FM, aircraft and GPS receivers on signals recorded off the air |
 | [Packet network](https://muratcanozdemir.github.io/waveguide/capstone-network.html) | queues, routing and congestion control across several lossy hops |
 | [Voice call](https://muratcanozdemir.github.io/waveguide/capstone-voice.html) | speech coded, sent in packets and played out on time |
+| [CDMA and the rake](https://muratcanozdemir.github.io/waveguide/capstone-cdma.html) | many users in one band, a rake receiver and fast power control |
 
 ## Layout
 
