@@ -2,9 +2,9 @@
 
 Shannon showed (Stage 13) that below a certain noise level a long enough code can make errors
 as rare as you like, and said nothing about how to decode one. The convolutional code of the
-[OFDM modem](capstone-ofdm.md) falls well short. Two families come close and can be decoded
-fast: **LDPC** codes, which carry the data of Wi-Fi and 5G, and **polar** codes, which carry
-5G's control messages.
+[OFDM modem](capstone-ofdm.md) falls well short. Three families come close and can be decoded
+fast: **turbo** codes, which carry the data of 3G and 4G, **LDPC** codes, which carry that of
+Wi-Fi and 5G, and **polar** codes, which carry 5G's control messages.
 
 ## Try it
 
@@ -18,13 +18,14 @@ first run takes a while.
 <label>Eb/N0 <input type="range" name="ebn0_db" min="0" max="6" step="0.25" value="2"> <output></output> dB</label>
 <label>Polar list <select name="size"><option value="8" selected>8 paths</option><option value="2">2 paths</option><option value="1">1 path</option></select></label>
 <label>LDPC iterations, at most <select name="iterations"><option value="30" selected>30</option><option value="10">10</option><option value="3">3</option></select></label>
+<label>Turbo rounds, at most <select name="rounds"><option value="8" selected>8</option><option value="2">2</option><option value="1">1</option></select></label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
 <span class="demo-presets">Try:
 <button type="button" data-preset='{"ebn0_db": 1.25}'>On the edge</button>
 <button type="button" data-preset='{"ebn0_db": 0}'>Past it</button>
 <button type="button" data-preset='{"ebn0_db": 1.5, "size": 1}'>One path only</button>
-<button type="button" data-preset='{"iterations": 3}'>Stopped early</button>
+<button type="button" data-preset='{"iterations": 3, "rounds": 1}'>Stopped early</button>
 </span>
 </form>
 <p class="demo-status" role="status"></p>
@@ -40,7 +41,7 @@ first run takes a while.
 
 | Package | Role | Background |
 |---|---|---|
-| `codes` | the LDPC and polar codes and the comparison | [Error control coding](14-error-control-coding.md), [Information theory](13-information-theory.md) |
+| `codes` | the turbo, LDPC and polar codes and the comparison | [Error control coding](14-error-control-coding.md), [Information theory](13-information-theory.md) |
 
 ## Run it
 
@@ -86,6 +87,37 @@ in its min-sum form [2]:
 {{#include ../capstone/codes/ldpc.py:decode}}
 ```
 
+## Turbo: two codes that correct each other
+
+A **turbo** code is two small convolutional codes over the same bits, the second taking them in
+a scrambled order [7]. Each encoder feeds its own output back, so that a single 1 keeps
+changing the parity long after:
+
+```python
+{{#include ../capstone/codes/turbo.py:trellis}}
+```
+
+The word sent is the bits themselves, then the parity of the two encoders taken in turn, which
+makes the rate one half. The order of the second is LTE's for 512 bits [8]:
+
+```python
+{{#include ../capstone/codes/turbo.py:encode}}
+```
+
+Each code on its own is weak, and its decoder can work out exactly how likely each bit is from
+the whole block: the **BCJR** algorithm, here keeping only the best path [9]:
+
+```python
+{{#include ../capstone/codes/turbo.py:bcjr}}
+```
+
+The trick is in going round. One decoder's opinion becomes the other's starting point, less
+what the other had told it, so that no opinion is counted twice [7]:
+
+```python
+{{#include ../capstone/codes/turbo.py:decode}}
+```
+
 ## Polar: make good channels and bad ones
 
 Combine two bits as $(u_1 \oplus u_2,\ u_2)$ and decode them in order: the first has become
@@ -110,22 +142,25 @@ a short CRC picks the right one at the end [5]:
 Fraction of blocks wrong, over 1000 blocks each. No code of rate one half can work below
 Eb/N0 = 0.19 dB with these two levels:
 
-| Eb/N0 | Uncoded | Convolutional | LDPC | Polar, one path | Polar, list of 8 |
-|---|---|---|---|---|---|
-| 1.0 dB | 1.00 | 1.00 | 0.51 | 0.81 | 0.29 |
-| 1.5 dB | 1.00 | 0.99 | 0.097 | 0.41 | 0.030 |
-| 2.0 dB | 1.00 | 0.93 | 0.005 | 0.12 | 0.004 |
-| 2.5 dB | 1.00 | 0.76 | 0 | 0.024 | 0 |
-| 3.0 dB | 1.00 | 0.56 | 0 | 0.002 | 0 |
-| 4.0 dB | 1.00 | 0.16 | 0 | 0 | 0 |
+| Eb/N0 | Uncoded | Convolutional | LDPC | Turbo | Polar, one path | Polar, list of 8 |
+|---|---|---|---|---|---|---|
+| 1.0 dB | 1.00 | 1.00 | 0.51 | 0.34 | 0.80 | 0.27 |
+| 1.5 dB | 1.00 | 0.99 | 0.090 | 0.033 | 0.42 | 0.038 |
+| 2.0 dB | 1.00 | 0.95 | 0.004 | 0.001 | 0.12 | 0.001 |
+| 2.5 dB | 1.00 | 0.79 | 0.001 | 0 | 0.022 | 0 |
+| 3.0 dB | 1.00 | 0.56 | 0 | 0 | 0.004 | 0 |
+| 4.0 dB | 1.00 | 0.17 | 0 | 0 | 0 | 0 |
 
 Bit error rate:
 
-| Eb/N0 | Uncoded | Convolutional | LDPC | Polar, one path | Polar, list of 8 |
-|---|---|---|---|---|---|
-| 1.0 dB | 0.056 | 0.042 | 0.037 | 0.29 | 0.089 |
-| 2.0 dB | 0.037 | 0.014 | 0.00013 | 0.029 | 0.00041 |
-| 3.0 dB | 0.023 | 0.0037 | 0 | 0.00013 | 0 |
+| Eb/N0 | Uncoded | Convolutional | LDPC | Turbo | Polar, one path | Polar, list of 8 |
+|---|---|---|---|---|---|---|
+| 1.0 dB | 0.057 | 0.042 | 0.037 | 0.028 | 0.28 | 0.079 |
+| 2.0 dB | 0.038 | 0.015 | 0.00018 | 0.000002 | 0.026 | 0.00028 |
+| 3.0 dB | 0.023 | 0.0038 | 0 | 0 | 0.00046 | 0 |
+
+At this length the turbo code and the list of 8 are about level, and the LDPC code, whose shifts
+were chosen here, is a little behind.
 
 A polar block that fails is wrong in many bits, because each wrong decision misleads the ones
 after it: at 1 dB it leaves more wrong bits than no code at all, though fewer wrong blocks.
@@ -152,7 +187,7 @@ and that nothing works below Shannon's limit.
 ## Not implemented
 
 - Other rates and lengths, by puncturing and shortening.
-- Turbo codes, used by 3G and 4G.
+- LTE's other block lengths and its rate matching.
 - Joining these codes to the modems of the other capstones.
 
 ## References
@@ -163,3 +198,6 @@ and that nothing works below Shannon's limit.
 4. E. Arıkan, "Channel polarization: a method for constructing capacity-achieving codes for symmetric binary-input memoryless channels", *IEEE Transactions on Information Theory*, vol. 55, no. 7, pp. 3051–3073, 2009. [doi:10.1109/TIT.2009.2021379](https://doi.org/10.1109/TIT.2009.2021379)
 5. I. Tal and A. Vardy, "List decoding of polar codes", *IEEE Transactions on Information Theory*, vol. 61, no. 5, pp. 2213–2226, 2015. [doi:10.1109/TIT.2015.2410251](https://doi.org/10.1109/TIT.2015.2410251)
 6. 3GPP TS 38.212, *NR; Multiplexing and channel coding*.
+7. C. Berrou, A. Glavieux and P. Thitimajshima, "Near Shannon limit error-correcting coding and decoding: turbo-codes", *Proceedings of ICC*, pp. 1064–1070, 1993. [doi:10.1109/ICC.1993.397441](https://doi.org/10.1109/ICC.1993.397441)
+8. 3GPP TS 36.212, *E-UTRA; Multiplexing and channel coding*.
+9. L. R. Bahl, J. Cocke, F. Jelinek and J. Raviv, "Optimal decoding of linear codes for minimizing symbol error rate", *IEEE Transactions on Information Theory*, vol. 20, pp. 284–287, 1974. [doi:10.1109/TIT.1974.1055186](https://doi.org/10.1109/TIT.1974.1055186)

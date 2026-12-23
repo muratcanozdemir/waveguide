@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from stage14_error_control.signals import conv_encode, viterbi_decode
 
-from codes import ldpc, polar
+from codes import ldpc, polar, turbo
 
 K = 512
 
@@ -30,6 +30,7 @@ CODES = {
     "uncoded": (np.asarray, lambda llr: (llr > 0).astype(int)),
     "convolutional": (conv_encode, viterbi_decode),
     "LDPC": (ldpc.encode, lambda llr: ldpc.decode(llr)[0]),
+    "turbo": (turbo.encode, lambda llr: turbo.decode(llr)[0]),
     "polar, SC": (polar.encode, lambda llr: polar.decode(llr, 1)),
     "polar, list of 8": (polar.encode, lambda llr: polar.decode(llr, 8)),
 }
@@ -42,7 +43,7 @@ def errors(name: str, ebn0_db: float, blocks: int, seed: int = 0):
     bits = frames = 0
     for _ in range(blocks):
         message = rng.integers(0, 2, K)
-        noise = rng.standard_normal(2 * K + 4)
+        noise = rng.standard_normal(turbo.LENGTH)
         wrong = int(np.sum(decode(likelihoods(encode(message), ebn0_db, noise)) != message))
         bits += wrong
         frames += wrong > 0

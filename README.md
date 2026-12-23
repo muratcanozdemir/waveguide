@@ -23,7 +23,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [FM receiver](https://muratcanozdemir.github.io/waveguide/capstone-fm.html) | stereo sound and the station's name from raw samples |
 | [Aircraft tracker](https://muratcanozdemir.github.io/waveguide/capstone-adsb.html) | ADS-B pulses to aircraft on a map |
 | [FMCW radar](https://muratcanozdemir.github.io/waveguide/capstone-radar.html) | the distance, speed and direction of targets from the echoes of swept tones |
-| [Codes of 5G and Wi-Fi](https://muratcanozdemir.github.io/waveguide/capstone-codes.html) | LDPC and polar codes, decoded close to Shannon's limit |
+| [Codes of 5G and Wi-Fi](https://muratcanozdemir.github.io/waveguide/capstone-codes.html) | turbo, LDPC and polar codes, decoded close to Shannon's limit |
 | [GPS position fix](https://muratcanozdemir.github.io/waveguide/capstone-gpsfix.html) | tracking the satellites, reading the time and solving for the position |
 | [Direction finding](https://muratcanozdemir.github.io/waveguide/capstone-doa.html) | where transmitters are, by beamforming, Capon and MUSIC |
 | [Weak-signal link](https://muratcanozdemir.github.io/waveguide/capstone-weaksignal.html) | short messages found and decoded far below the noise, in the manner of FT8 |

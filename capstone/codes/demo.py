@@ -10,7 +10,7 @@ import base64
 import numpy as np
 from ofdm.demo import picture
 
-from codes import ldpc, polar
+from codes import ldpc, polar, turbo
 from codes.link import CODES, K, likelihoods, limit_db
 
 
@@ -25,16 +25,17 @@ def grey(title, bits):
     }
 
 
-def run(ebn0_db: float = 2.0, size: int = 8, iterations: int = 30, seed: int = 1):
+def run(ebn0_db: float = 2.0, size: int = 8, iterations: int = 30, rounds: int = 8, seed: int = 1):
     """Send a black and white picture, a block at a time, through the same noise for each."""
     message = (picture() > 100).astype(int).ravel()
     blocks = message.reshape(-1, K)
     rng = np.random.default_rng(int(seed))
-    noise = rng.standard_normal((len(blocks), 2 * K + 4))
+    noise = rng.standard_normal((len(blocks), turbo.LENGTH))
     decoders = {
         "uncoded": CODES["uncoded"],
         "convolutional": CODES["convolutional"],
         "LDPC": (ldpc.encode, lambda llr: ldpc.decode(llr, int(iterations))[0]),
+        "turbo": (turbo.encode, lambda llr: turbo.decode(llr, int(rounds))[0]),
         "polar": (polar.encode, lambda llr: polar.decode(llr, int(size))),
     }
     images, facts = [grey("Sent", message)], []

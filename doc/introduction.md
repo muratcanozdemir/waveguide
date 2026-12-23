@@ -48,7 +48,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [FM receiver](capstone-fm.md) | 5–8, 10 | How sound and a station's name come out of raw samples |
 | [Aircraft tracker](capstone-adsb.md) | 7, 8, 11, 15 | How a receiver maps aircraft from what they broadcast |
 | [FMCW radar](capstone-radar.md) | 3, 5, 11 | How a car measures the distance and speed of what is ahead |
-| [Codes of 5G and Wi-Fi](capstone-codes.md) | 11, 13, 14 | How LDPC and polar codes come close to Shannon's limit |
+| [Codes of 5G and Wi-Fi](capstone-codes.md) | 11, 13, 14 | How turbo, LDPC and polar codes come close to Shannon's limit |
 | [GPS position fix](capstone-gpsfix.md) | 6–8, 15 | How distances to satellites become a place on the map |
 | [Direction finding](capstone-doa.md) | 8, 17 | How a row of antennas tells where a signal comes from |
 | [Weak-signal link](capstone-weaksignal.md) | 3, 7, 13, 14 | How a short message is read far below the noise |

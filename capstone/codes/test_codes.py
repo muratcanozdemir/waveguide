@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from codes import ldpc, polar
+from codes import ldpc, polar, turbo
 from codes.__main__ import main
-from codes.link import CODES, K, errors, limit_db
+from codes.link import CODES, K, errors, likelihoods, limit_db
 
 
 def message(seed=0):
@@ -57,9 +57,40 @@ def test_the_crc_notices_any_single_error():
         assert not np.array_equal(polar.crc(flipped), good)
 
 
+def test_the_turbo_interleaver_is_a_permutation():
+    assert sorted(turbo.ORDER.tolist()) == list(range(K))
+
+
+def test_the_turbo_encoders_end_where_they_began():
+    for seed in range(5):
+        state = 0
+        bits = message(seed)
+        _, tail, _ = turbo.constituent(bits)
+        for bit in [*bits.tolist(), *tail]:
+            state, _ = turbo.step(state, int(bit))
+        assert state == 0
+
+
+def test_the_turbo_word_has_its_length_and_carries_the_message_bare():
+    sent = message()
+    word = turbo.encode(sent)
+    assert len(word) == turbo.LENGTH and np.array_equal(word[:K], sent)
+
+
+def test_more_rounds_of_turbo_decoding_leave_fewer_errors():
+    rng = np.random.default_rng(3)
+    wrong = dict.fromkeys((1, 8), 0)
+    for _ in range(10):
+        sent = rng.integers(0, 2, K)
+        llr = likelihoods(turbo.encode(sent), 1.5, rng.standard_normal(turbo.LENGTH))
+        for rounds in wrong:
+            wrong[rounds] += int(np.sum(turbo.decode(llr, rounds)[0] != sent))
+    assert wrong[8] < wrong[1] / 5
+
+
 def test_the_modern_codes_beat_the_old_one():
     wrong = {name: errors(name, 2.5, 20)[0] for name in CODES}
-    assert wrong["LDPC"] == 0 and wrong["polar, list of 8"] == 0
+    assert wrong["LDPC"] == wrong["turbo"] == wrong["polar, list of 8"] == 0
     assert 0 < wrong["convolutional"] < wrong["uncoded"]
 
 
@@ -68,7 +99,7 @@ def test_a_list_decodes_more_than_one_path_does():
 
 
 def test_no_code_works_below_shannons_limit():
-    for name in ("LDPC", "polar, list of 8"):
+    for name in ("LDPC", "turbo", "polar, list of 8"):
         assert errors(name, limit_db() - 0.5, 5)[1] == 1
 
 
