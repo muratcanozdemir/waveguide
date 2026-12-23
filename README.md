@@ -71,6 +71,11 @@ Scheduling-heavy cellular material from 3G onwards is implemented in Elixir (Liv
 
 Every chapter ends with its references.
 
+## Contributing and citing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to report a mistake or add material. To cite
+Waveguide, use [CITATION.cff](CITATION.cff), or "Cite this repository" on GitHub.
+
 ## License
 
 The code is under the [MIT License](LICENSE). The book's text and figures in `doc/` are under
