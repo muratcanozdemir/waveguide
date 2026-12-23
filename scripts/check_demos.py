@@ -3,7 +3,8 @@
 Serves book/, clicks Run on each demo page, and each preset and the map where a page has them.
 Needs Google Chrome, and the network for Pyodide. Run from the repo root after build_web.py:
 
-    uv run python scripts/check_demos.py
+    uv run python scripts/check_demos.py          # every page
+    uv run python scripts/check_demos.py 1/3      # the first of three equal shares, as CI does
 """
 
 from __future__ import annotations
@@ -62,9 +63,17 @@ def check(page, url):
     assert not errors, errors
 
 
-def main():
+def share(names, shard: str):
+    """The pages of shard "i/n": every n-th one, starting at the i-th."""
+    index, count = (int(part) for part in shard.split("/"))
+    if not 1 <= index <= count:
+        raise ValueError(f"no shard {shard}")
+    return names[index - 1 :: count]
+
+
+def main(shard: str = "1/1"):
     book = ROOT / "book"
-    names = sorted(path.parent.name for path in ROOT.glob("capstone/*/demo.py"))
+    names = share(sorted(path.parent.name for path in ROOT.glob("capstone/*/demo.py")), shard)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=book))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     failed = []
@@ -85,4 +94,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:]))

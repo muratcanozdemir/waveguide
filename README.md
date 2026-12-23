@@ -47,7 +47,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 ```bash
 uv sync --all-groups
 uv run ruff check . && uv run ruff format --check .
-uv run pytest
+uv run pytest -n auto
 (cd implementations/stage16_mimo_cellular/elixir && mix test)   # Elixir 1.20+
 (cd capstone/cellular/elixir && mix test)
 scripts/run_livebooks.sh
