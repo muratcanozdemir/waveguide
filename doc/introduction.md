@@ -55,6 +55,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Real recordings](capstone-recordings.md) | 3, 6, 7, 8 | What signals off the air do that simulated ones do not |
 | [Packet network](capstone-network.md) | 15, 18–20 | How packets share a network and survive its faults |
 | [Voice call](capstone-voice.md) | 12, 15, 18 | How speech crosses a radio link and a network |
+| [CDMA and the rake](capstone-cdma.md) | 9, 17 | How users share one band, and echoes are put to use |
 
 ## Implementation language
 

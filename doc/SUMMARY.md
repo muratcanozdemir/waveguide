@@ -60,3 +60,4 @@
 - [Real recordings](capstone-recordings.md)
 - [Packet network](capstone-network.md)
 - [Voice call](capstone-voice.md)
+- [CDMA and the rake](capstone-cdma.md)
