@@ -36,3 +36,4 @@
 - [Codes of 5G and Wi-Fi](capstone-codes.md)
 - [GPS position fix](capstone-gpsfix.md)
 - [Direction finding](capstone-doa.md)
+- [Weak-signal link](capstone-weaksignal.md)
