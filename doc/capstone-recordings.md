@@ -1,0 +1,110 @@
+# Capstone: real recordings
+
+The other receivers in this book are tested on signals the book makes itself, so they are
+tested against its own assumptions. Here three of them get samples that a radio took off the
+air: an American FM station, an airliner near Sicily and the GPS sky over Castelldefels in
+Spain. It uses the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
+[GPS](capstone-gps.md) capstones.
+
+## Run it
+
+From the repository root:
+
+```sh
+PYTHONPATH=implementations:capstone uv run python -m recordings
+```
+
+The first run downloads about 26 MB into `~/.cache/waveguide/recordings`, or into the folder
+named by `WAVEGUIDE_RECORDINGS`. There is no browser demo: the recordings are other people's
+work, and two of them come with no licence to pass them on, so they are fetched from where
+their authors put them and checked against a checksum.
+
+```text
+FM: stereo True, 45 RDS groups, name 'Upliftin'
+    RadioText 'WayFM Uplifting. Upbeat. Real.'
+ADS-B: 186 messages, 1 with one bit repaired
+    4D2023 AMC421: 20025 ft, 371 kt towards 158, at 36.956, 13.858
+GPS:
+    PRN  1  Doppler    7125 Hz  contrast  53.7
+    PRN 11  Doppler    5500 Hz  contrast  19.9
+    PRN 13  Doppler   12000 Hz  contrast   6.8
+    PRN 17  Doppler   10000 Hz  contrast  25.2
+    PRN 20  Doppler    8375 Hz  contrast  28.6
+    PRN 23  Doppler   10875 Hz  contrast  44.7
+    PRN 32  Doppler    6375 Hz  contrast  37.7
+```
+
+| Recording | From | Samples |
+|---|---|---|
+| FM, 4 s | the example file of PySDR [1] | complex floats, 250 kHz |
+| ADS-B, 0.18 s | the test file of dump1090 (BSD 3-clause) [2] | unsigned bytes, 2 MHz |
+| GPS, the first 1.1 s | the sample capture of GNSS-SDR [3] | 16-bit integers, 4 MHz |
+
+Each needs only a change of sample rate to suit its receiver:
+
+```python
+{{#include ../capstone/recordings/run.py:load}}
+```
+
+## What the simulations had not shown
+
+**The FM station's data carrier is not where the receiver assumed.** The simulated station
+holds its data carrier to exactly three times the pilot. This one drifts against it by about
+3 Hz, and a receiver that trusts the pilot read 19 of the 45 groups in the recording. The
+receiver now takes the carrier's phase from the data signal itself, and reads all 45. The
+station's name also turned out to scroll, eight letters at a time, so the longer RadioText is
+read too.
+
+**GPS found every satellite there is, and all the others.** The radio had a strong tone 580
+kHz from the carrier, some 1000 times the noise around it. The search's threshold supposes
+white noise, and with that tone nearly all 32 codes crossed it. Two changes were needed: cut
+narrow lines out of the spectrum, and judge a peak against the other peaks of its own search
+instead of against a model of the noise:
+
+```python
+{{#include ../capstone/gps/acquisition.py:real}}
+```
+
+**The radio's own frequency was off.** The satellites appear 5.5 to 12 kHz above the
+carrier, beyond the 5 kHz that their motion can cause. The radio's error adds to every
+Doppler shift, so the search has to reach further:
+
+```python
+{{#include ../capstone/recordings/run.py:gps}}
+```
+
+**The ADS-B receiver needed nothing.** It looks only at the strength of the signal, so neither
+frequency nor phase can trouble it.
+
+## Is it right?
+
+No one tells us what was in the sky, so the results have to check themselves.
+
+- The airliner's messages pass their 24-bit checks, and its position, speed and callsign agree
+  with an Air Malta flight descending near Sicily.
+- A satellite that moves towards the receiver raises its code's rate along with its carrier, by
+  one chip a second for every 1540 Hz. A second search, one second later, finds all seven at the
+  same frequency with their codes moved by that much.
+- An eighth, PRN 28, moves as a satellite should but stands only 2.1 to 2.4 times above the
+  next peak, under the 2.5 asked for.
+- GNSS-SDR's guide lists PRNs 1, 2, 11, 17, 20 and 32 for this capture [3]. PRN 2 is not found
+  in the stretches searched here.
+
+## Testing
+
+The tests in `capstone/recordings/` run where the files have been fetched, as they are in CI:
+all 45 groups and the RadioText, the airliner's callsign and whereabouts, and the seven
+satellites with their movement over a second.
+
+## Not implemented
+
+- Samples straight from a radio of your own.
+- Tracking the GPS satellites and fixing a position from this capture.
+- Sound from the FM recording; only its data is checked here.
+
+## References
+
+1. M. Lichtman, *PySDR: A Guide to SDR and DSP using Python*, "End-to-End Example with RDS".
+   [pysdr.org/content/rds.html](https://pysdr.org/content/rds.html)
+2. S. Sanfilippo, *dump1090*. [github.com/antirez/dump1090](https://github.com/antirez/dump1090)
+3. GNSS-SDR, "My first position fix". [gnss-sdr.org/my-first-fix](https://gnss-sdr.org/my-first-fix/)

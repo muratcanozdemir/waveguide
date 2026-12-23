@@ -42,9 +42,9 @@ def lowpass(x, rate: float, cutoff: float, edge: float):
     return filtered(x, rate, response)
 
 
-def emphasis(f):
+def emphasis(f, seconds: float = EMPHASIS):
     """The treble boost before sending, undone by dividing on the way back."""
-    return 1 + 2j * np.pi * f * EMPHASIS
+    return 1 + 2j * np.pi * f * seconds
 
 
 def rds_wave(bits, samples: int):

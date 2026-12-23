@@ -4,11 +4,14 @@ import pytest
 from gps.acquisition import (
     BLOCK,
     CHIPS,
+    SAMPLE_RATE,
     SATELLITES,
     Satellite,
     acquire,
     antenna,
     ca_code,
+    contrast,
+    excise,
     threshold,
 )
 
@@ -72,3 +75,19 @@ def test_an_empty_sky_stays_empty():
 def test_too_few_samples_are_refused():
     with pytest.raises(ValueError):
         acquire(np.zeros(BLOCK), 1, 2)
+
+
+def test_a_narrow_line_is_cut_out_and_the_satellites_remain():
+    rng = np.random.default_rng(3)
+    wanted = Satellite(7, 47.0, 1500.0, 300)
+    samples = antenna([wanted], 10, rng)
+    tone = 3 * np.exp(2j * np.pi * 580e3 / SAMPLE_RATE * np.arange(len(samples)))
+    cleaned = excise(samples + tone)
+    assert np.mean(np.abs(cleaned) ** 2) == pytest.approx(1.0, abs=0.1)
+    (got,) = acquire(cleaned, satellites=[7])
+    assert got.delay == 300 and contrast(got) > 2.5
+
+
+def test_an_absent_satellite_has_no_contrast():
+    (got,) = acquire(antenna([], 10, np.random.default_rng(0)), satellites=[7])
+    assert contrast(got) < 1.6

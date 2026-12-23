@@ -139,7 +139,7 @@ others.
 
 - Tracking the satellites, reading their message and working out a position: that is the
   [position fix](capstone-gpsfix.md).
-- Samples from a real antenna.
+- Samples straight from an antenna. A [recording](capstone-recordings.md) of the real sky is searched.
 
 ## References
 

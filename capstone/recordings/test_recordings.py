@@ -1,0 +1,57 @@
+"""The receivers on real recordings. Skipped where the files have not been fetched.
+
+CI fetches them first. Elsewhere: PYTHONPATH=implementations:capstone uv run python -m recordings
+"""
+
+import hashlib
+
+import pytest
+from gps.acquisition import BLOCK, PER_CHIP
+
+from recordings import files, run
+
+
+def fetched(recording):
+    path = files.folder() / recording.name
+    if not path.exists():
+        pytest.skip(f"{recording.name} has not been fetched")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == recording.sha256
+    return path
+
+
+def test_the_fm_station_is_read():
+    got = run.fm(fetched(files.FM))
+    assert got.stereo
+    assert got.groups >= 44
+    assert got.text == "WayFM Uplifting. Upbeat. Real."
+
+
+def test_an_airliner_is_followed():
+    found, aircraft = run.adsb(fetched(files.ADSB))
+    assert len(found) >= 180
+    (known,) = aircraft.values()
+    assert known["callsign"] == "AMC421"
+    assert known["altitude"] > 0
+    assert 36 < known["latitude"] < 38 and 13 < known["longitude"] < 15
+
+
+def test_satellites_are_found_and_move_as_their_doppler_says():
+    path = fetched(files.GPS)
+    first = {s.prn: s for s, _ in run.gps(path)}
+    later = {s.prn: s for s, _ in run.gps(path, start=1.0)}
+    assert sorted(first) == sorted(later) == [1, 11, 13, 17, 20, 23, 32]
+    for prn, now in first.items():
+        assert later[prn].doppler == pytest.approx(now.doppler, abs=200)
+        # A carrier raised by f Hz has its code raised by f / 1540 chips a second.
+        moved = (later[prn].delay - now.delay + BLOCK // 2) % BLOCK - BLOCK // 2
+        assert moved == pytest.approx(-PER_CHIP * now.doppler / 1540, abs=2)
+
+
+def test_a_changed_file_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("WAVEGUIDE_RECORDINGS", str(tmp_path))
+    source = tmp_path / "source"
+    source.write_bytes(b"something else")
+    wrong = files.Recording("x", source.as_uri(), "0" * 64, 100)
+    with pytest.raises(ValueError, match="checksum"):
+        files.fetch(wrong)
+    assert not (tmp_path / "x").exists()

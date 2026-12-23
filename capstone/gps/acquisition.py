@@ -127,7 +127,7 @@ class Search:
 
 
 # ANCHOR: acquire
-def acquire(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES):
+def acquire(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES, spread=SPREAD):
     """Search each satellite over every Doppler shift and code delay.
 
     coherent milliseconds are added with their phase, and looks of those are added as powers.
@@ -139,7 +139,7 @@ def acquire(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES):
         raise ValueError(f"need {coherent * looks} ms of samples")
     # A longer sum needs the carrier closer: the bins are half its resolution apart.
     step = 500 / coherent
-    dopplers = np.arange(-SPREAD, SPREAD + step, step)
+    dopplers = np.arange(-spread, spread + step, step)
     t = np.arange(used) / SAMPLE_RATE
     spectra = np.empty((len(dopplers), looks, BLOCK), complex)
     for i, doppler in enumerate(dopplers):
@@ -166,3 +166,33 @@ def acquire(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES):
 
 
 # ANCHOR_END: acquire
+
+
+# ANCHOR: real
+def excise(samples, over: float = 4.0, width: int = 2001):
+    """Cut out of the spectrum the lines that stand far above their neighbourhood.
+
+    A satellite is spread flat over 2 MHz, far below the noise, so a narrow peak is always
+    someone else: a clock or a transmitter near the antenna.
+    """
+    spectrum = np.fft.fft(samples)
+    magnitude = np.abs(spectrum)
+    middles = np.arange(0, len(magnitude), width) + width / 2
+    medians = [np.median(magnitude[i : i + width]) for i in range(0, len(magnitude), width)]
+    level = np.interp(np.arange(len(magnitude)), middles, medians)
+    spectrum[magnitude > over * level] = 0
+    return np.fft.ifft(spectrum)
+
+
+def contrast(search: Search) -> float:
+    """The peak over the highest cell more than two chips from its delay.
+
+    Unlike the threshold, this assumes nothing about what the noise is like.
+    """
+    row, delay = np.unravel_index(np.argmax(search.grid), search.grid.shape)
+    others = search.grid.copy()
+    others[:, (delay + np.arange(-2 * PER_CHIP, 2 * PER_CHIP + 1)) % BLOCK] = 0
+    return float(search.grid[row, delay] / others.max())
+
+
+# ANCHOR_END: real
