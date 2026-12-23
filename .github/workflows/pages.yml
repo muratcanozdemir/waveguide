@@ -17,6 +17,10 @@ concurrency:
 jobs:
   python:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,12 +29,13 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --frozen --all-groups
       - name: Lint Python
+        if: matrix.shard == 1
         run: |
           uv run --frozen ruff check .
           uv run --frozen ruff format --check .
       - name: Test Python
         # One worker per core, and one maths thread per worker so they do not fight over cores.
-        run: uv run --frozen pytest -q -n auto --durations=10
+        run: uv run --frozen pytest -q -n auto --durations=10 --shard ${{ matrix.shard }}/3
         env:
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
