@@ -17,6 +17,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [Adaptive link](https://muratcanozdemir.github.io/waveguide/capstone-adaptive.html) | modulation and code rate that follow the channel, with hybrid ARQ |
 | [MIMO-OFDM](https://muratcanozdemir.github.io/waveguide/capstone-mimo.html) | several antennas on the OFDM modem, for reliability or rate |
 | [Cellular network](https://muratcanozdemir.github.io/waveguide/capstone-cellular.html) | frequency reuse, handoff, call blocking and a scheduler in every cell |
+| [Single-carrier receiver](https://muratcanozdemir.github.io/waveguide/capstone-receiver.html) | the loops of a software-defined radio: timing, carrier, frame sync and equaliser |
 
 ## Layout
 
