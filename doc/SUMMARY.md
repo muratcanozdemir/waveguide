@@ -34,6 +34,12 @@
 - [16. Random access](16-random-access.md)
 - [17. Diversity, MIMO and cellular](17-mimo-and-cellular.md)
 
+# Networks
+
+- [18. Queueing](18-queueing.md)
+- [19. Routing](19-routing.md)
+- [20. Congestion control](20-congestion-control.md)
+
 # Capstones
 
 - [OFDM modem](capstone-ofdm.md)
@@ -52,3 +58,4 @@
 - [Direction finding](capstone-doa.md)
 - [Weak-signal link](capstone-weaksignal.md)
 - [Real recordings](capstone-recordings.md)
+- [Packet network](capstone-network.md)

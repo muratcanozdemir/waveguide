@@ -25,8 +25,11 @@ The chapters are in dependency order: each uses only what came before it.
 | Links and systems | 15 | [Error detection and retransmission](15-error-detection-and-retransmission.md) | CRC, ARQ | Make a link reliable |
 | | 16 | [Random access](16-random-access.md) | ALOHA, CSMA, backoff, hidden terminals | Share a medium without a scheduler |
 | | 17 | [Diversity, MIMO and cellular systems](17-mimo-and-cellular.md) | Diversity, MIMO, multiple access, cellular | Understand modern wireless architectures |
+| Networks | 18 | [Queueing](18-queueing.md) | Little's law, M/M/1, buffers | Say how long packets wait |
+| | 19 | [Routing](19-routing.md) | Link state, distance vectors, prefixes | Find a way across many links |
+| | 20 | [Congestion control](20-congestion-control.md) | Windows, AIMD, fairness | Share a path without swamping it |
 
-The stack here is mostly the physical and link layers. Routing, transport and application protocols, and optical and wired access networks, are not covered.
+The stack here is mostly the physical and link layers, with routing and congestion control above them. Application protocols, and optical and wired access networks, are not covered.
 
 ## Capstones
 
@@ -50,12 +53,13 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Direction finding](capstone-doa.md) | 8, 17 | How a row of antennas tells where a signal comes from |
 | [Weak-signal link](capstone-weaksignal.md) | 3, 7, 13, 14 | How a short message is read far below the noise |
 | [Real recordings](capstone-recordings.md) | 3, 6, 7, 8 | What signals off the air do that simulated ones do not |
+| [Packet network](capstone-network.md) | 15, 18–20 | How packets share a network and survive its faults |
 
 ## Implementation language
 
 - **Python** for every stage: NumPy, SciPy, Matplotlib, and Jupyter notebooks. Each demo shows its code.
 - **Elixir** (Livebook demos) for scheduling-heavy cellular material from **3G onwards**: packet scheduling, resource allocation, and multiple-access scheduling. Stage 17 has the Elixir parts, split by generation: 3G (HSDPA), 4G (LTE), 5G (NR).
-- Stages 1–16 are Python only. They cover generation-independent material, with no scheduler.
+- Stages 1–16 and 18–20 are Python only. They cover generation-independent material, with no scheduler.
 
 ## Mathematical foundations
 
