@@ -40,6 +40,7 @@ def run(
     cfo_bins: float = 6.5,
     coded: bool = True,
     seed: int = 1,
+    soft: bool = True,
 ):
     sent = message.encode()[:MAX_BYTES]
     sf = int(sf)
@@ -48,7 +49,7 @@ def run(
     delay = int(rng.integers(0, 4 * size))
     frame = transmit(sent, sf, coded)
     samples = impair(frame, sf, snr_db, cfo_bins, delay, rng)
-    got = receive(samples, len(sent), sf, coded)
+    got = receive(samples, len(sent), sf, coded, soft=bool(soft))
 
     chirps = encode(sent, sf, coded)
     wrong = int(np.sum(chirps != got.values))

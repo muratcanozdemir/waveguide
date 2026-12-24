@@ -19,6 +19,8 @@ from stage14_error_control.signals import hamming_decode, hamming_encode
 PREAMBLE = 8  # plain up-chirps
 SFD = 2  # down-chirps after them, which tell time apart from frequency
 _WHITEN = np.random.default_rng(868).integers(0, 2, 1 << 12)
+# The sixteen Hamming codewords, in the order of the four data bits that each carries.
+_WORDS = hamming_encode((np.arange(16)[:, None] >> np.arange(4)[::-1] & 1).ravel()).reshape(16, 7)
 
 
 # ANCHOR: chirp
@@ -82,12 +84,37 @@ def decode(values, n_bytes: int, sf: int, coded: bool = True):
     if coded:
         words = bits.reshape(-1, 7, sf).transpose(0, 2, 1).reshape(-1, 7)
         bits = hamming_decode(words[: size // 4].ravel())
-    checked = np.packbits(bits[:size] ^ _WHITEN[:size]).tobytes()
+    return _checked(bits[:size])
+
+
+def _checked(bits):
+    """The data of the whitened bits, and whether its checksum matched."""
+    checked = np.packbits(bits ^ _WHITEN[: len(bits)]).tobytes()
     data, check = checked[:-4], checked[-4:]
     return data, zlib.crc32(data).to_bytes(4, "big") == check
 
 
 # ANCHOR_END: code
+
+
+# ANCHOR: soft
+def decode_soft(spectra, n_bytes: int, sf: int):
+    """As decode(), for a coded frame, from the height of every line of every chirp.
+
+    A bit leans towards 1 by as much as the tallest line whose value has a 1 there exceeds the
+    tallest that has a 0. Each codeword is then the one that these leanings favour most, so
+    that a doubtful bit gives way to six sure ones.
+    """
+    lines = np.abs(np.asarray(spectra))
+    bit = (_gray(np.arange(2**sf))[:, None] >> np.arange(sf)[::-1]) & 1  # value by bit
+    leaning = np.stack([lines[:, b == 1].max(axis=1) - lines[:, b == 0].max(axis=1) for b in bit.T], axis=1)
+    words = leaning.reshape(-1, 7, sf).transpose(0, 2, 1).reshape(-1, 7)
+    size = 8 * (n_bytes + 4)
+    best = np.argmax(words[: size // 4] @ (2 * _WORDS.T - 1), axis=1)
+    return _checked((best[:, None] >> np.arange(4)[::-1] & 1).ravel())
+
+
+# ANCHOR_END: soft
 
 
 def transmit(data: bytes, sf: int = 7, coded: bool = True):
@@ -163,7 +190,9 @@ class Reception:
 
 
 # ANCHOR: receive
-def receive(samples, n_bytes: int, sf: int = 7, coded: bool = True, start=None, cfo: float = 0.0):
+def receive(
+    samples, n_bytes: int, sf: int = 7, coded: bool = True, start=None, cfo: float = 0.0, soft: bool = True
+):
     """Recover n_bytes. Passing start and cfo skips synchronisation, to measure what it costs."""
     r = np.asarray(samples, dtype=complex)
     size = 2**sf
@@ -176,7 +205,8 @@ def receive(samples, n_bytes: int, sf: int = 7, coded: bool = True, start=None, 
     spectra = np.abs(dechirp(r[first:stop], sf))
     # Each symbol is whichever line is strongest; the phase is never needed.
     values = np.argmax(spectra, axis=1)
-    data, ok = decode(values, n_bytes, sf, coded)
+    # With a code, how far the other lines fell short says which bits to doubt.
+    data, ok = decode_soft(spectra, n_bytes, sf) if soft and coded else decode(values, n_bytes, sf, coded)
     return Reception(data, ok, start, cfo, values, spectra)
 
 

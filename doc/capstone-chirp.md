@@ -21,6 +21,7 @@ you first touch the demo, so the first run takes a while.
 <label>Signal to noise <input type="range" name="snr_db" min="-20" max="10" value="-8"> <output></output> dB</label>
 <label>Carrier offset <input type="range" name="cfo_bins" min="-20" max="20" step="0.5" value="6.5"> <output></output> bins</label>
 <label><input type="checkbox" name="coded" checked> Error correction</label>
+<label><input type="checkbox" name="soft" checked> Weigh doubtful bits</label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
 <span class="demo-presets">Try:
@@ -89,6 +90,16 @@ mapped, so that a line found one bin to the side costs one bit.
 {{#include ../capstone/chirp/link.py:code}}
 ```
 
+## Doubtful bits
+
+Taking the tallest line throws away how much taller it was. A receiver can keep that: for each
+bit, how far the best line with a 1 there stands above the best with a 0. A codeword is then
+chosen by all seven leanings together, so one weak bit no longer outweighs six strong ones [5]:
+
+```python
+{{#include ../capstone/chirp/link.py:soft}}
+```
+
 ## Telling time from frequency
 
 The receiver knows neither when the frame starts nor how far off its oscillator is, and a chirp
@@ -112,36 +123,37 @@ Fraction of 20-byte frames lost. The signal to noise ratio is in the bandwidth o
 
 | SNR | SF7 | SF8 | SF9 | SF10 |
 |---|---|---|---|---|
-| −18 dB | 1.00 | 1.00 | 1.00 | 0.07 |
-| −15 dB | 1.00 | 0.99 | 0.06 | 0.00 |
-| −12 dB | 0.96 | 0.04 | 0.00 | 0.00 |
-| −10 dB | 0.16 | 0.00 | 0.00 | 0.00 |
+| −18 dB | 1.00 | 1.00 | 0.99 | 0.01 |
+| −15 dB | 1.00 | 0.96 | 0.01 | 0.00 |
+| −12 dB | 0.84 | 0.01 | 0.00 | 0.00 |
+| −10 dB | 0.04 | 0.00 | 0.00 | 0.00 |
 | −8 dB | 0.01 | 0.00 | 0.00 | 0.00 |
 | −6 dB | 0.00 | 0.00 | 0.00 | 0.00 |
 | Time on air at 125 kHz | 60 ms | 106 ms | 213 ms | 369 ms |
 
 Each step of the spreading factor buys about 3 dB and roughly doubles the time on air.
 
-At $SF = 8$, the code is worth about 1 dB, and finding the frame costs almost nothing compared
-with being told where it is:
+At $SF = 8$, soft decisions are worth about 0.7 dB over hard ones, the code altogether nearly
+2 dB, and finding the frame costs almost nothing compared with being told where it is:
 
-| SNR | Coded | Uncoded | Coded, told the timing and offset |
-|---|---|---|---|
-| −13 dB | 0.27 | 0.77 | 0.26 |
-| −12 dB | 0.04 | 0.33 | 0.03 |
-| −11 dB | 0.01 | 0.07 | 0.00 |
-| −10 dB | 0.00 | 0.00 | 0.00 |
+| SNR | Coded, soft | Coded, hard | Uncoded | Soft, told the timing and offset |
+|---|---|---|---|---|
+| −14 dB | 0.46 | 0.82 | 0.98 | 0.43 |
+| −13 dB | 0.07 | 0.27 | 0.77 | 0.06 |
+| −12 dB | 0.01 | 0.04 | 0.33 | 0.00 |
+| −11 dB | 0.01 | 0.01 | 0.07 | 0.00 |
+| −10 dB | 0.00 | 0.00 | 0.00 | 0.00 |
 
 ## In real systems
 
 In the field, height and a clear path for the antenna matter most. Real receivers also track the
-drift of cheap crystals, decode with soft decisions, and can often rescue the stronger of two
+drift of cheap crystals, use stronger codes, and can often rescue the stronger of two
 frames that collide.
 
 ## Testing
 
 The tests in `capstone/chirp/` check that each value dechirps to one line, that the code survives
-the loss of any one chirp, that synchronisation finds the exact sample and the offset for delays
+the loss of any one chirp, that soft decisions lose fewer frames than hard ones, that synchronisation finds the exact sample and the offset for delays
 and offsets of either sign, that frames arrive from 10 dB below the noise, and that a higher
 spreading factor reaches further.
 
@@ -157,7 +169,6 @@ spreading factor reaches further.
 ## Not implemented
 
 - Compatibility with real LoRa frames: its header, sync words, code rates and interleaver.
-- Soft-decision decoding.
 - Telling apart frames that collide, or that use different spreading factors.
 
 ## References
@@ -166,3 +177,4 @@ spreading factor reaches further.
 2. L. Vangelista, "Frequency shift chirp modulation: the LoRa modulation", *IEEE Signal Processing Letters*, vol. 24, pp. 1818–1821, 2017. [doi:10.1109/LSP.2017.2762960](https://doi.org/10.1109/LSP.2017.2762960)
 3. R. W. Hamming, "Error detecting and error correcting codes", *Bell System Technical Journal*, vol. 29, pp. 147–160, 1950. [doi:10.1002/j.1538-7305.1950.tb00463.x](https://doi.org/10.1002/j.1538-7305.1950.tb00463.x)
 4. C. Bernier, F. Dehmas and N. Deparis, "Low complexity LoRa frame synchronization for ultra-low power software-defined radios", *IEEE Transactions on Communications*, vol. 68, pp. 3140–3152, 2020. [doi:10.1109/TCOMM.2020.2974464](https://doi.org/10.1109/TCOMM.2020.2974464)
+5. D. Chase, "A class of algorithms for decoding block codes with channel measurement information", *IEEE Transactions on Information Theory*, vol. 18, pp. 170–182, 1972. [doi:10.1109/TIT.1972.1054746](https://doi.org/10.1109/TIT.1972.1054746)
