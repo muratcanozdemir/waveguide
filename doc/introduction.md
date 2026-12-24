@@ -59,6 +59,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Reading real FT8](capstone-ft8.md) | 3, 11, 12, 14 | How stations are read off the amateur bands |
 | [Optical fibre link](capstone-optical.md) | 3, 4, 10, 11 | How hundreds of gigabits cross a continent on light |
 | [DSL modem](capstone-dsl.md) | 4, 5, 11, 13 | How megabits travel down a telephone line |
+| [5G cell search](capstone-cellsearch.md) | 8, 14, 16 | How a phone finds a cell and asks to be let in |
 
 ## Implementation language
 
