@@ -87,12 +87,13 @@ and the subcarriers leak into each other.
 
 ## Finding the frame
 
+Every frame begins with the same two symbols, a preamble and a training symbol, so the receiver
+searches for them: it correlates the samples with both at every position. A carrier offset
+would spoil so long a correlation, so it tries nine offsets across a subcarrier either way.
+
 The preamble loads only even subcarriers, so its two halves are identical. The channel changes
-both halves alike, and a carrier offset only turns the second against the first. Correlating
-the samples with those half a symbol later therefore finds the preamble, and the angle of the
-correlation gives the offset [3]. That finds the frame only roughly, and a preamble behind a
-long prefix repeats itself more than twice. Fine timing therefore comes from correlating with
-the training symbol and its prefix, which match in one place only.
+both halves alike, and a carrier offset only turns the second against the first. Once the frame
+is found, the angle between the halves gives the offset [3].
 
 ```python
 {{#include ../capstone/ofdm/modem.py:synchronise}}
@@ -111,6 +112,23 @@ phase that any remaining carrier offset adds from symbol to symbol.
 The decoder gets **soft bits** weighted by $\lvert H_k \rvert^2$, so a subcarrier in a deep fade
 counts for little. The interleaver spreads neighbouring coded bits across the band, so one
 fade does not remove a run of them.
+
+## Packets
+
+`receive` must be told how many bits to expect, and cannot say whether they are right. A packet
+says both. A frame whose best match scores under 0.4 is taken for no frame. After the training
+symbol comes a header, the length and a check on it, in BPSK, and the data carries a CRC-32:
+
+```python
+{{#include ../capstone/ofdm/packet.py:packet}}
+```
+
+```python
+from ofdm.packet import listen, send
+
+packet = listen(send(b"hello"))  # None if nothing is heard
+packet.data, packet.ok
+```
 
 ## The channel
 
@@ -155,9 +173,16 @@ shift grows, the estimate goes stale and the subcarriers stop being orthogonal:
 |---|---|---|---|---|
 | Coded BER at 25 dB | none seen | 1.3e-3 | 2.2e-1 | 3.0e-1 |
 
+Finding the frame, through eight fading paths with a random carrier offset, in 2000 frames for
+each. A frame is lost if its start is missed by more than the prefix allows:
+
+| SNR | 0 dB | 3 dB | 5 dB | 8 dB |
+|---|---|---|---|---|
+| Timing lost | 0.9 % | 0.15 % | 0.05 % | 0.05 % |
+
 ## In real systems
 
-Real modems must first notice that a packet is there, follow the two sample clocks and a changing
+Real modems must follow the two sample clocks and a changing
 channel with pilots, and keep the signal's peaks low enough that the power amplifier does not clip
 them. Stronger codes, such as LDPC, buy several decibels.
 
@@ -165,14 +190,16 @@ them. Stronger codes, such as LDPC, buy several decibels.
 
 The tests in `capstone/ofdm/` and `capstone/channel/` check every constellation with and without
 coding, the two theory curves to within 8%, synchronisation across offsets up to 0.9 of a
-subcarrier, and that each of the failures above does happen.
+subcarrier, that timing holds at 0 dB, that noise is not taken for a frame, that packets arrive
+or admit they did not, and that each of the failures above does happen.
 
 ## Assumptions and choices
 
 - Delays are whole samples, and nothing depends on a sample rate. At 20 MHz the numbers match
   802.11a: 312.5 kHz subcarriers and a 0.8 µs prefix [5].
 - The carrier offset is less than one subcarrier spacing either way.
-- The receiver knows the frame's length and coding.
+- The receiver knows the frame's modulation and coding. `receive` also needs its length, which
+  a packet's header gives.
 - $E_b/N_0$ counts the energy on data subcarriers only, so that it compares with theory. The
   prefix, pilots, preamble and training cost about another 2–3 dB on air.
 - The receiver starts each FFT 3 samples inside the prefix, so that a weak first path, found
@@ -180,12 +207,10 @@ subcarrier, and that each of the failures above does happen.
 
 ## Not implemented
 
-- Detecting whether a frame is there at all: the receiver assumes there is one.
 - Difference between the two sample clocks.
-- A header or checksum. The caller learns the bits, not whether they are right.
+- A header that says the modulation, so a link could change it from packet to packet.
 - Time-varying channel tracking within a frame.
-- Synchronisation is not reliable below about 10 dB: in tests with eight fading paths, the
-  timing was lost in a few frames per hundred at 5 dB, against a few per thousand at 10 dB.
+- Reading more than one frame from a recording: the best match is taken.
 
 ## References
 
