@@ -1,9 +1,10 @@
 import numpy as np
 import pytest
-from adaptive.link import TABLE
+from codes import ldpc
 
 from satellite import budget, receiver
 from satellite.budget import CARRIER, Rain
+from satellite.modcod import TABLE
 from satellite.orbit import EARTH, LIGHT, MASK_DEG, Pass
 from satellite.session import follow, run_pass
 
@@ -63,10 +64,26 @@ def test_a_second_order_tracker_keeps_up_with_a_changing_frequency():
 def test_frames_are_read_with_a_little_carrier_left(scheme):
     rng = np.random.default_rng(0)
     for _ in range(5):
-        bits = rng.integers(0, 2, scheme.block)
+        bits = rng.integers(0, 2, scheme.code.k)
         sent = receiver.send_frame(bits, scheme)
         got, _ = receiver.read_frame(receiver.through(sent, scheme.needs_db + 3, 2000.0, rng), scheme)
         assert np.array_equal(got, bits)
+
+
+@pytest.mark.parametrize("scheme", TABLE, ids=lambda s: f"{s.bits_per_symbol}-{s.rate}")
+def test_every_code_word_passes_its_checks(scheme):
+    word = ldpc.encode(np.random.default_rng(0).integers(0, 2, scheme.code.k), scheme.code)
+    assert len(word) == scheme.code.n and ldpc.failing(word, scheme.code) == 0
+
+
+def test_schemes_are_in_order_of_need_and_of_rate():
+    assert [s.needs_db for s in TABLE] == sorted(s.needs_db for s in TABLE)
+    assert [s.efficiency for s in TABLE] == sorted(s.efficiency for s in TABLE)
+
+
+def test_the_pass_delivers_more_than_half_of_shannon():
+    result = run_pass()
+    assert result.gigabytes > 0.55 * result.shannon_gigabytes
 
 
 def test_old_reports_lose_frames_in_a_shower():

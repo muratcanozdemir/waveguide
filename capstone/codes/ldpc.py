@@ -2,13 +2,14 @@
 
 The parity-check matrix is a grid of BLOCK x BLOCK squares, each empty or an identity matrix
 shifted round by some amount. Its shape follows the codes of Wi-Fi and 5G; the shifts are
-chosen here, not copied from either standard.
+chosen here, not copied from either standard. A Shape gives other lengths and rates.
 
 Likelihoods are log ratios, positive for a 1, as in Stage 14.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
@@ -19,16 +20,36 @@ COLUMNS = 16  # block columns of code bits, the first ROWS of them the informati
 K = ROWS * BLOCK
 N = COLUMNS * BLOCK
 DEGREES = (7, 7, 3, 3, 3, 3, 3, 3)  # checks on each information column: a few bits get many
-MIDDLE = ROWS // 2
 SCALE = 0.8  # min-sum overstates what a check knows: shrink it
+
+
+@dataclass(frozen=True)
+class Shape:
+    """A code's size: one block row of checks for each of rows, and degrees for the rest."""
+
+    rows: int = ROWS
+    columns: int = COLUMNS
+    degrees: tuple = DEGREES  # checks on each of the columns - rows information columns
+
+    @property
+    def k(self) -> int:
+        return (self.columns - self.rows) * BLOCK
+
+    @property
+    def n(self) -> int:
+        return self.columns * BLOCK
+
+
+HALF = Shape()  # the code of the codes capstone: rate 1/2, 1024 bits
 
 
 def _closes_square(shifts, row: int, column: int, shift: int) -> bool:
     """Would this shift join two bits to the same two checks?"""
-    for other in range(COLUMNS):
+    rows, columns = shifts.shape
+    for other in range(columns):
         if other == column or shifts[row, other] < 0:
             continue
-        for below in range(ROWS):
+        for below in range(rows):
             if below == row or shifts[below, column] < 0 or shifts[below, other] < 0:
                 continue
             if (shift - shifts[row, other] + shifts[below, other] - shifts[below, column]) % BLOCK == 0:
@@ -38,19 +59,20 @@ def _closes_square(shifts, row: int, column: int, shift: int) -> bool:
 
 # ANCHOR: matrix
 @lru_cache
-def shifts():
+def shifts(code: Shape = HALF):
     """The shift of each square of the parity-check matrix, -1 where it is empty."""
     rng = np.random.default_rng(1)
-    table = np.full((ROWS, COLUMNS), -1)
+    table = np.full((code.rows, code.columns), -1)
+    first = code.columns - code.rows  # the first parity column
     # The parity columns: one with three squares, then a staircase, which encodes by itself.
-    table[0, ROWS] = table[ROWS - 1, ROWS] = 1
-    table[MIDDLE, ROWS] = 0
-    for i in range(1, ROWS):
-        table[i - 1, ROWS + i] = table[i, ROWS + i] = 0
+    table[0, first] = table[code.rows - 1, first] = 1
+    table[code.rows // 2, first] = 0
+    for i in range(1, code.rows):
+        table[i - 1, first + i] = table[i, first + i] = 0
     # The information columns: spread the squares evenly over the rows, and choose shifts
     # that close no cycle of four, round which a decoder would only hear itself.
-    for column, degree in enumerate(DEGREES):
-        rows = sorted(range(ROWS), key=lambda r: ((table[r] >= 0).sum(), rng.random()))[:degree]
+    for column, degree in enumerate(code.degrees):
+        rows = sorted(range(code.rows), key=lambda r: ((table[r] >= 0).sum(), rng.random()))[:degree]
         for row in rows:
             choices = [s for s in rng.permutation(BLOCK) if not _closes_square(table, row, column, s)]
             table[row, column] = choices[0]
@@ -61,37 +83,38 @@ def shifts():
 
 
 @lru_cache
-def checks():
+def checks(code: Shape = HALF):
     """For each block row, the code bits in each of its BLOCK checks."""
     rows = []
-    for line in shifts():
+    for line in shifts(code):
         used = np.flatnonzero(line >= 0)
         rows.append(np.stack([c * BLOCK + (np.arange(BLOCK) + line[c]) % BLOCK for c in used], axis=1))
     return tuple(rows)
 
 
-def failing(bits) -> int:
+def failing(bits, code: Shape = HALF) -> int:
     """How many parity checks a word does not satisfy. A codeword satisfies them all."""
-    return int(sum((bits[row].sum(axis=1) % 2).sum() for row in checks()))
+    return int(sum((bits[row].sum(axis=1) % 2).sum() for row in checks(code)))
 
 
 # ANCHOR: encode
-def encode(bits):
-    """The K information bits followed by K parity bits."""
-    table = shifts()
-    information = np.asarray(bits, dtype=int).reshape(ROWS, BLOCK)
+def encode(bits, code: Shape = HALF):
+    """The information bits followed by the parity bits."""
+    table = shifts(code)
+    first = code.columns - code.rows
+    information = np.asarray(bits, dtype=int).reshape(first, BLOCK)
     # What the information adds to each block row of checks.
-    sums = np.zeros((ROWS, BLOCK), int)
-    for row, column in zip(*np.nonzero(table[:, :ROWS] >= 0), strict=True):
+    sums = np.zeros((code.rows, BLOCK), int)
+    for row, column in zip(*np.nonzero(table[:, :first] >= 0), strict=True):
         sums[row] ^= np.roll(information[column], -table[row, column])
     # Adding all the rows cancels everything but the first parity block.
-    parity = np.zeros((ROWS, BLOCK), int)
+    parity = np.zeros((code.rows, BLOCK), int)
     parity[0] = np.bitwise_xor.reduce(sums, axis=0)
     # Then each row of the staircase gives the next block.
-    parity[1] = sums[0] ^ np.roll(parity[0], -table[0, ROWS])
-    for i in range(1, ROWS - 1):
+    parity[1] = sums[0] ^ np.roll(parity[0], -table[0, first])
+    for i in range(1, code.rows - 1):
         parity[i + 1] = sums[i] ^ parity[i]
-        if i == MIDDLE:
+        if i == code.rows // 2:
             parity[i + 1] ^= parity[0]
     return np.concatenate([information.ravel(), parity.ravel()])
 
@@ -100,7 +123,7 @@ def encode(bits):
 
 
 # ANCHOR: decode
-def decode(likelihood, iterations: int = 30):
+def decode(likelihood, iterations: int = 30, code: Shape = HALF):
     """Belief propagation: every check tells each of its bits what the others imply.
 
     Returns the information bits, and how many checks failed after each iteration. It stops
@@ -108,7 +131,7 @@ def decode(likelihood, iterations: int = 30):
     """
     # Inside, positive means 0, so that a parity check multiplies signs.
     total = -np.asarray(likelihood, dtype=float)
-    rows = checks()
+    rows = checks(code)
     messages = [np.zeros(row.shape) for row in rows]
     history = []
     for _ in range(iterations):
@@ -123,10 +146,10 @@ def decode(likelihood, iterations: int = 30):
             sign = np.where(heard < 0, -1.0, 1.0)
             message[:] = SCALE * sign * sign.prod(axis=1, keepdims=True) * weakest
             total[row] = heard + message
-        history.append(failing((total < 0).astype(int)))
+        history.append(failing((total < 0).astype(int), code))
         if not history[-1]:
             break
-    return (total[:K] < 0).astype(int), history
+    return (total[: code.k] < 0).astype(int), history
 
 
 # ANCHOR_END: decode

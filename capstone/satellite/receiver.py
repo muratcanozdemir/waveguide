@@ -9,14 +9,15 @@ from dataclasses import dataclass
 
 import numpy as np
 from adaptive import coding
-from adaptive.link import SLOT, Scheme
+from codes import ldpc
 from ofdm.modem import Config, soft_bits
 from stage11_digital_modulation.signals import complex_noise
 
 from satellite.budget import SYMBOL_RATE
+from satellite.modcod import ModCod
 
 PREAMBLE = 4096  # known symbols, for the first find
-PILOTS = 16  # known symbols before and after each slot
+PILOTS = 16  # known symbols before and after each codeword
 
 
 def known(length: int):
@@ -73,23 +74,22 @@ class Tracker:
 
 
 # ANCHOR: frame
-def send_frame(bits, scheme: Scheme):
-    """One slot of coded symbols between two blocks of pilots."""
-    where = coding.select(scheme.rate, scheme.coded, 0, scheme.sent)
-    order = coding.interleaver(scheme.sent)
-    labels = coding.encode(bits)[where][order].reshape(-1, scheme.bits_per_symbol)
+def send_frame(bits, scheme: ModCod):
+    """One codeword between two blocks of pilots."""
+    order = coding.interleaver(scheme.code.n)
+    labels = ldpc.encode(bits, scheme.code)[order].reshape(-1, scheme.bits_per_symbol)
     labels = labels @ (1 << np.arange(scheme.bits_per_symbol)[::-1])
     points = Config(bits_per_symbol=scheme.bits_per_symbol).points
     pilots = known(2 * PILOTS)
     return np.concatenate([pilots[:PILOTS], points[labels], pilots[PILOTS:]])
 
 
-def read_frame(received, scheme: Scheme):
+def read_frame(received, scheme: ModCod):
     """Take the carrier's remaining turn and the gain from the two pilot blocks, then decode."""
     pilots = known(2 * PILOTS)
     head = np.vdot(pilots[:PILOTS], received[:PILOTS]) / PILOTS
     tail = np.vdot(pilots[PILOTS:], received[-PILOTS:]) / PILOTS
-    apart = SLOT + PILOTS  # between the two blocks' middles
+    apart = scheme.symbols + PILOTS  # between the two blocks' middles
     turn = np.angle(tail * np.conj(head)) / apart
     middle = (PILOTS - 1) / 2
     ramp = np.exp(1j * turn * (np.arange(len(received)) - middle))
@@ -102,12 +102,11 @@ def read_frame(received, scheme: Scheme):
     noise = max(noise / abs(gain) ** 2, 1e-4)
 
     points = Config(bits_per_symbol=scheme.bits_per_symbol).points
-    order = coding.interleaver(scheme.sent)
-    likelihood = np.empty(scheme.sent)
-    likelihood[order] = soft_bits(equalised, np.ones(SLOT), points) / noise
-    total = np.zeros(scheme.coded)
-    np.add.at(total, coding.select(scheme.rate, scheme.coded, 0, scheme.sent), likelihood)
-    return coding.decode(total), equalised
+    likelihood = np.empty(scheme.code.n)
+    likelihood[coding.interleaver(scheme.code.n)] = (
+        soft_bits(equalised, np.ones(scheme.symbols), points) / noise
+    )
+    return ldpc.decode(likelihood, code=scheme.code)[0], equalised
 
 
 # ANCHOR_END: frame

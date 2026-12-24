@@ -5,16 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from adaptive.link import TABLE, Scheme, choose
+from adaptive.link import choose
 
 from satellite import budget, receiver
 from satellite.budget import CARRIER, DRY, SYMBOL_RATE, Rain
+from satellite.modcod import TABLE, ModCod
 from satellite.orbit import Pass
 
 OVERHEAD = Pass()
 UPDATE = 0.5  # seconds between looks at the pilots
 OSCILLATOR_HZ = 150e3  # error of the dish's cheap down-converter
-FRAME = receiver.SLOT + 2 * receiver.PILOTS  # symbols, of which SLOT carry data
 
 
 @dataclass
@@ -106,18 +106,18 @@ def run_pass(
             reported = worst
         else:
             raise ValueError(f"unknown mode {mode!r}")
-        scheme: Scheme = choose(reported - margin_db, TABLE)
+        scheme: ModCod = choose(reported - margin_db, TABLE)
         chosen.append(scheme)
         left = float(np.interp(t, carrier.times, residual))
         good = 0
         for _ in range(frames):
-            bits = rng.integers(0, 2, scheme.block)
+            bits = rng.integers(0, 2, scheme.code.k)
             got, _ = receiver.read_frame(
                 receiver.through(receiver.send_frame(bits, scheme), snr[i], left, rng), scheme
             )
             good += bool(np.array_equal(got, bits))
         failed += frames - good
-        efficiency[i] = good / frames * scheme.block / FRAME
+        efficiency[i] = good / frames * scheme.code.k / (scheme.symbols + 2 * receiver.PILOTS)
     return Result(times, snr, efficiency, failed, frames * len(times), chosen, carrier)
 
 
