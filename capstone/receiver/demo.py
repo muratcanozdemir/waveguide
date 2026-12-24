@@ -32,12 +32,14 @@ def run(
     carrier: bool = True,
     equaliser: bool = True,
     seed: int = 1,
+    code: str = "1/2",
 ):
+    code = None if code == "none" else code
     sent = message.encode()[:MAX_BYTES]
     bits_per_symbol = int(bits_per_symbol)
     how = Impairments(esn0_db, cfo_percent / 100, delay=delay, clock_ppm=clock_ppm, echo=echo)
-    samples = impair(transmit(sent, bits_per_symbol), how, np.random.default_rng(int(seed)))
-    got = receive(samples, len(sent), bits_per_symbol, timing, carrier, equaliser)
+    samples = impair(transmit(sent, bits_per_symbol, code), how, np.random.default_rng(int(seed)))
+    got = receive(samples, len(sent), bits_per_symbol, timing, carrier, equaliser, code)
 
     points = points_of(bits_per_symbol)
     wrong = sum(a != b for a, b in zip(sent, got.data, strict=True))

@@ -15,7 +15,12 @@ def test_the_message_arrives():
 
 
 def test_heavy_noise_is_reported():
-    assert facts(run(esn0_db=3))["Checksum"].startswith("failed")
+    assert facts(run(esn0_db=0))["Checksum"].startswith("failed")
+
+
+def test_the_code_delivers_what_is_lost_without_it():
+    assert facts(run(esn0_db=8, code="none"))["Checksum"].startswith("failed")
+    assert facts(run(esn0_db=8, code="1/2"))["Checksum"] == "correct"
 
 
 def test_long_and_empty_messages_run():

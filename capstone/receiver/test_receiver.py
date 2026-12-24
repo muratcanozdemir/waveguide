@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from receiver import fec
 from receiver.link import (
     PREAMBLE,
     SPS,
@@ -17,10 +18,10 @@ from receiver.link import (
 TEXT = bytes(np.random.default_rng(7).integers(0, 256, 200, dtype=np.uint8))
 
 
-def received(bits_per_symbol=2, seed=1, how=None, **switches):
+def received(bits_per_symbol=2, seed=1, how=None, code=None, **switches):
     how = how or Impairments()
-    samples = impair(transmit(TEXT, bits_per_symbol), how, np.random.default_rng(seed))
-    return receive(samples, len(TEXT), bits_per_symbol, **switches)
+    samples = impair(transmit(TEXT, bits_per_symbol, code), how, np.random.default_rng(seed))
+    return receive(samples, len(TEXT), bits_per_symbol, code=code, **switches)
 
 
 def test_two_root_raised_cosines_leave_no_interference():
@@ -79,6 +80,32 @@ def test_each_part_of_the_receiver_is_needed(part):
     how = Impairments(echo=0.5, delay=0.5, clock_ppm=200)
     assert received(how=how).ok
     assert received(how=how, **{part: False}).evm > 1.5 * received(how=how).evm
+
+
+@pytest.mark.parametrize("length", [1, 32, 95, 1632])
+@pytest.mark.parametrize("rate", ["1/2", "3/4"])
+def test_any_length_is_coded_and_mended(length, rate):
+    rng = np.random.default_rng(3)
+    bits = rng.integers(0, 2, length)
+    sent = fec.encode(bits, rate)
+    assert len(sent) == fec.sent_bits(rate, length)
+    likelihood = 4.0 * (2 * sent - 1)
+    likelihood[: len(sent) // 40] *= -1  # a burst of wrong bits
+    assert np.array_equal(fec.decode(likelihood, length, rate), bits)
+
+
+@pytest.mark.parametrize("bits_per_symbol, esn0_db", [(2, 6), (4, 13)])
+def test_coded_frames_arrive_where_uncoded_ones_are_lost(bits_per_symbol, esn0_db):
+    how = Impairments(esn0_db=esn0_db)
+    for seed in range(5):
+        assert not received(bits_per_symbol, seed, how).ok
+        got = received(bits_per_symbol, seed, how, code="1/2")
+        assert got.ok and got.data == TEXT
+
+
+def test_an_unknown_code_is_refused():
+    with pytest.raises(ValueError, match="code must be"):
+        transmit(TEXT, 2, "9/10")
 
 
 def test_noise_alone_fails_the_checksum():
