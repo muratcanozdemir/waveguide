@@ -57,9 +57,13 @@ def run(
     cut_at: float | None = None,
     flows: int = 2,
     seed: int = 1,
+    discipline: str = "tail",
 ) -> Result:
-    """control is what A runs and other what C runs; window-limited "none" holds 20 packets."""
-    network = Network(links(places), np.random.default_rng(seed), loss, retries)
+    """control is what A runs and other what C runs; window-limited "none" holds 20 packets.
+
+    discipline is how every router queues: "tail", "early" or "fair".
+    """
+    network = Network(links(places), np.random.default_rng(seed), loss, retries, discipline)
     senders, receivers = [], []
     for i, ((a, b), how) in enumerate(zip(FLOWS[:flows], (control, other), strict=False)):
         senders.append(Sender(network, i, a, b, how))
@@ -76,7 +80,7 @@ def run(
         for history, sender in zip(windows, senders, strict=True):
             history.append(sender.window)
         hop = network.tables["R1"].get("B")
-        queue.append(len(network.directions["R1", hop].queue) if hop else 0)
+        queue.append(len(network.directions["R1", hop]) if hop else 0)
 
     edges = np.concatenate([[0.0], times])
     return Result(

@@ -40,9 +40,13 @@ def main(argv=None):
             (a, c), trip = measure(places=places, control=control, other=control)
             print(f"{places:>6} {control:>8} {a:5.2f} {c:5.2f} {trip:8.0f} ms")
 
-    print("\nOne of each")
-    (a, c), _ = measure(control="reno", other="delay")
-    print(f"reno {a:.2f}, delay {c:.2f} Mbit/s")
+    print("\nReno against delay, by how the routers queue: Mbit/s and each one's round trip")
+    print(f"{'places':>6} {'queue':>6} {'reno':>5} {'delay':>6} {'round trip of delay':>20}")
+    for places in (30, 200):
+        for discipline in ("tail", "early", "fair"):
+            how = dict(control="delay", other="reno", places=places, discipline=discipline)
+            (delay, reno), trip = measure(**how)
+            print(f"{places:>6} {discipline:>6} {reno:5.2f} {delay:6.2f} {trip:17.0f} ms")
 
 
 if __name__ == "__main__":

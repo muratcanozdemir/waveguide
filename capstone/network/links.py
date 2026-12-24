@@ -8,11 +8,12 @@ which looks up where it goes.
 from __future__ import annotations
 
 import heapq
-from collections import deque
 from dataclasses import dataclass
 from itertools import count
 
 from stage19_routing.signals import dijkstra, path
+
+from network.queues import QUEUES
 
 ACK_SIZE = 0.05  # an acknowledgement, as a part of a data packet
 
@@ -65,45 +66,54 @@ class Direction:
 
     def __init__(self, network, spec: Spec, to: str):
         self.network, self.spec, self.to = network, spec, to
-        self.queue: deque = deque()
+        # The one being sent takes one of the places.
+        self.waiting = QUEUES[network.discipline](spec.places - 1, network.rng)
+        self.sending: Packet | None = None
         self.up = True
 
+    def __len__(self):
+        """Packets here, counting the one being sent."""
+        return len(self.waiting) + (self.sending is not None)
+
     def take(self, packet: Packet):
-        if not self.up or len(self.queue) >= self.spec.places:
-            self.network.count["dropped at a queue" if self.up else "lost on a cut link"] += 1
-            return
-        self.queue.append(packet)
-        if len(self.queue) == 1:
+        if not self.up:
+            self.network.count["lost on a cut link"] += 1
+        elif self.sending is None:
+            self.sending = packet
             self._start(0)
+        elif self.waiting.add(packet) is not None:
+            self.network.count["dropped at a queue"] += 1
 
     def _start(self, tries: int):
-        self.network.clock.after(self.queue[0].size / self.spec.rate, self._finish, tries)
+        self.network.clock.after(self.sending.size / self.spec.rate, self._finish, tries)
 
     # ANCHOR: retry
     def _finish(self, tries: int):
-        net, packet = self.network, self.queue[0]
+        net, packet = self.network, self.sending
         lost = self.spec.lossy and net.rng.random() < net.loss * packet.size
         if lost and tries < net.retries and self.up:
             net.count["sent again by a link"] += 1
             self._start(tries + 1)  # stop and wait: nothing else goes until this one does
             return
-        self.queue.popleft()
         if not self.up:
             net.count["lost on a cut link"] += 1
         elif lost:
             net.count["lost on the air"] += 1
         else:
             net.clock.after(self.spec.delay, net.arrive, packet, self.to)
-        if self.queue:
+        self.sending = self.waiting.take() if len(self.waiting) else None
+        if self.sending is not None:
             self._start(0)
 
     # ANCHOR_END: retry
 
 
 class Network:
-    def __init__(self, specs, rng, loss: float = 0.0, retries: int = 0):
+    def __init__(self, specs, rng, loss: float = 0.0, retries: int = 0, discipline: str = "tail"):
+        if discipline not in QUEUES:
+            raise ValueError(f"discipline must be one of {', '.join(QUEUES)}")
         self.clock, self.rng = Clock(), rng
-        self.loss, self.retries = loss, retries
+        self.loss, self.retries, self.discipline = loss, retries, discipline
         self.directions = {}
         for s in specs:
             self.directions[s.a, s.b] = Direction(self, s, s.b)

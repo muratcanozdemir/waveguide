@@ -26,6 +26,7 @@ def run(
     places: int = 30,
     cut_at: float = 0.0,
     seed: int = 1,
+    discipline: str = "tail",
 ):
     """loss is in percent of the packets on A's radio link; cut_at 0 leaves every link whole."""
     got = simulate(
@@ -36,6 +37,7 @@ def run(
         places=int(places),
         cut_at=cut_at or None,
         seed=int(seed),
+        discipline=discipline,
     )
     names = (f"A to B ({control})", f"C to D ({other})")
     # The second half, when the start is long past.
