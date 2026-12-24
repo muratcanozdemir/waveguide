@@ -33,6 +33,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [CDMA and the rake](https://muratcanozdemir.github.io/waveguide/capstone-cdma.html) | many users in one band, a rake receiver and fast power control |
 | [Reading real FT8](https://muratcanozdemir.github.io/waveguide/capstone-ft8.html) | every station in a recording of the amateur bands, decoded |
 | [Optical fibre link](https://muratcanozdemir.github.io/waveguide/capstone-optical.html) | two polarisations through dispersion and nonlinearity to a coherent receiver |
+| [DSL modem](https://muratcanozdemir.github.io/waveguide/capstone-dsl.html) | tones loaded with what a copper line can carry, and moved when noise appears |
 
 ## Layout
 
