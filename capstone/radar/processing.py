@@ -7,14 +7,14 @@ from math import lgamma
 
 import numpy as np
 
-from radar.scene import LIGHT, PERIOD, SAMPLE_RATE, SAMPLES, SLOPE, WAVELENGTH
+from radar.scene import ANTENNAS, LIGHT, PERIOD, SAMPLE_RATE, SAMPLES, SLOPE, WAVELENGTH
 
 SHARPNESS = 8.0  # of the Kaiser window: higher gives lower sidelobes and wider peaks
 GUARD = 4  # cells each side of the one under test that hold its own peak
 TRAIN = 6  # cells each side beyond those that measure the noise
 FALSE_ALARM = 1e-6  # chance that a cell of noise alone passes
-ANGLE_POINTS = 512
 BESIDE_DB = 8  # a second direction must be this close to the strongest
+SPLIT = 18  # how many times the noise on one antenna a second direction must explain
 
 
 # ANCHOR: map
@@ -96,18 +96,42 @@ def refine(before: float, at: float, after: float) -> float:
 
 
 # ANCHOR: angle
-def directions(across):
-    """The angles a row of antennas is hearing, from how the phase turns along it.
+def _waves(angles):
+    """What a unit echo from each angle looks like across the antennas, antennas x angles."""
+    step = np.pi * np.sin(np.radians(angles))
+    return np.exp(1j * np.outer(np.arange(ANTENNAS), step))
 
-    Returns degrees, strongest first. Echoes in one cell are told apart only if their angles
-    are further apart than the antennas can resolve.
+
+_GRID = np.arange(-80, 80.1, 0.5)  # degrees
+_ONE = _waves(_GRID)
+_FIRST, _SECOND = np.triu_indices(len(_GRID), 5)  # every pair at least 2.5 degrees apart
+_OVERLAP = (_ONE.conj().T @ _ONE)[_FIRST, _SECOND]
+
+
+def directions(across, noise: float):
+    """The angle or two that a row of antennas is hearing in one cell, strongest first.
+
+    First the single plane wave that explains most of the eight values is found, then the best
+    pair. The pair is believed if it explains more than noise of power noise on each antenna
+    could, and its weaker echo is not far below the other.
     """
-    spectrum = np.abs(np.fft.fftshift(np.fft.fft(across, ANGLE_POINTS))) ** 2
-    local = (spectrum >= np.roll(spectrum, 1)) & (spectrum > np.roll(spectrum, -1))
-    strong = local & (spectrum > spectrum.max() * 10 ** (-BESIDE_DB / 10))
-    found = sorted(np.nonzero(strong)[0], key=lambda i: -spectrum[i])
-    cycles = (np.array(found) - ANGLE_POINTS // 2) / ANGLE_POINTS
-    return [float(np.degrees(np.arcsin(2 * f))) for f in cycles]
+    total = float(np.vdot(across, across).real)
+    heard = _ONE.conj().T @ across
+    alone = np.abs(heard) ** 2 / ANTENNAS
+    best = int(np.argmax(alone))
+    # The energy that two waves fitted by least squares account for, for every pair at once.
+    a, b = heard[_FIRST], heard[_SECOND]
+    both = (ANTENNAS * (np.abs(a) ** 2 + np.abs(b) ** 2) - 2 * np.real(np.conj(a) * _OVERLAP * b)) / (
+        ANTENNAS**2 - np.abs(_OVERLAP) ** 2
+    )
+    pair = int(np.argmax(both))
+    if (total - alone[best]) - (total - both[pair]) > SPLIT * noise:
+        angles = _GRID[[_FIRST[pair], _SECOND[pair]]]
+        strength = np.abs(np.linalg.lstsq(_waves(angles), across, rcond=None)[0]) ** 2
+        if strength.min() > strength.max() * 10 ** (-BESIDE_DB / 10):
+            return [float(angle) for angle in angles[np.argsort(-strength)]]
+    fine = _GRID[best] + np.linspace(-0.5, 0.5, 101)
+    return [float(fine[np.argmax(np.abs(_waves(fine).conj().T @ across))])]
 
 
 # ANCHOR_END: angle
@@ -140,6 +164,6 @@ def detect(frame, false_alarm: float = FALSE_ALARM):
         distance = ((beat - doppler) % SAMPLE_RATE) * LIGHT / (2 * SLOPE)
         noise = level[row, column] / ratio
         snr = float(10 * np.log10(power[row, column] / noise))
-        for angle in directions(spectrum[:, row, column]):
+        for angle in directions(spectrum[:, row, column], noise / antennas):
             found.append(Detection(distance, doppler * WAVELENGTH / 2, angle, snr, row, column))
     return sorted(found, key=lambda d: d.distance)

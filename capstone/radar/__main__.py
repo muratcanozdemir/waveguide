@@ -61,7 +61,7 @@ def main(argv=None):
 
     print("\nTwo cars at one distance and speed: fraction reported as two")
     print(f"{'apart':>6} {'resolved':>9}")
-    for apart in (8, 12, 14, 16, 20, 30):
+    for apart in (2, 3, 4, 6, 8, 12, 20):
         print(f"{apart:>5}° {resolved(apart, args.trials):>9.2f}")
 
 

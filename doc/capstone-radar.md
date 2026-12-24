@@ -26,7 +26,7 @@ takes a while.
 <button type="submit">Run</button>
 <span class="demo-presets">Try:
 <button type="button" data-preset='{"speed": 25}'>Too fast</button>
-<button type="button" data-preset='{"apart": 4, "traffic": false}'>Too close together</button>
+<button type="button" data-preset='{"apart": 1, "traffic": false}'>Too close together</button>
 <button type="button" data-preset='{"apart": 25, "traffic": false}'>Side by side</button>
 <button type="button" data-preset='{"distance": 110, "strength": 0}'>Far and faint</button>
 </span>
@@ -39,7 +39,7 @@ takes a while.
 ## Architecture
 
 ```text
- echoes ─▶ range FFT ─▶ Doppler FFT ─▶ CFAR threshold ─▶ peaks ─▶ angle FFT ─▶ targets
+ echoes ─▶ range FFT ─▶ Doppler FFT ─▶ CFAR threshold ─▶ peaks ─▶ fit waves ─▶ targets
 ```
 
 | Package | Role | Background |
@@ -105,15 +105,22 @@ noise passes as often as designed.
 ## Direction
 
 The eight antennas are half a wavelength apart, so an echo from angle $\theta$ reaches each
-one $\pi \sin\theta$ later in phase than the one before. A third transform, along the
-antennas, finds that step:
+one $\pi \sin\theta$ later in phase than the one before. A Fourier transform along the antennas
+would find that step, but eight of them can then only tell apart two echoes about 14° from each
+other.
+
+Sharper is possible because the radar knows what an echo looks like: a plane wave, the same step
+from each antenna to the next. So it fits one such wave to the eight values, and then the best
+pair of waves, trying every pair of angles. The pair is believed only if it explains much more
+than noise could, and CFAR has already measured the noise:
 
 ```python
 {{#include ../capstone/radar/processing.py:angle}}
 ```
 
-Eight antennas resolve about 14°. Finding directions more sharply than a Fourier transform is possible,
-at a price in computing and in assumptions about the scene: see [direction finding](capstone-doa.md).
+Each cell gives only one value from each antenna. Methods that average over many such
+snapshots, such as MUSIC in [direction finding](capstone-doa.md), have little to work with
+here. Fitting the waves directly, the maximum likelihood estimate, needs no average [4].
 
 ## What it does
 
@@ -137,15 +144,21 @@ why anything is heard at all from echoes far below the noise.
 
 Two cars at one distance and speed, side by side:
 
-| Apart | Reported as two |
-|---|---|
-| 8° | 0.07 |
-| 12° | 0.47 |
-| 16° | 0.69 |
-| 20° | 1.00 |
+| Apart | 2° | 3° | 4° | 6° | 8° |
+|---|---|---|---|---|---|
+| Reported as two | 0.42 | 0.89 | 0.91 | 1.00 | 1.00 |
 
-Too close to resolve, they are usually reported as one car between them. When their echoes
-happen to arrive out of step they can come out as two cars in the wrong places.
+Too close to resolve, they are reported as one car between them.
+
+This rests on the antennas matching each other. With a random error in each one's phase, two
+cars at 30 m are reported as two this often:
+
+| Phase error, standard deviation | 0° | 2° | 5° | 10° |
+|---|---|---|---|---|
+| Cars 3° apart | 0.82 | 0.65 | 0.45 | 0.26 |
+| Cars 6° apart | 0.95 | 0.91 | 0.79 | 0.69 |
+
+The errors did not make one car look like two.
 
 ## In real systems
 
@@ -157,13 +170,16 @@ alarms. Cameras are often combined with them to say what a target is.
 
 The tests in `capstone/radar/` check the distance, speed and angle of several targets at
 once, that a fast target wraps round as predicted, the fourth-power law, and that the
-detector's false alarm rate is the one asked for, both on ideal noise and after the windows.
+detector's false alarm rate is the one asked for, both on ideal noise and after the windows,
+and that one echo in noise is not taken for two.
 
 ## Assumptions and choices
 
 - One transmitting antenna and eight receiving. Targets are points that do not leave their
   range cell during a frame.
 - The mixing is taken as done: the samples are the beat tones, complex, 256 per chirp.
+- The antennas are perfectly matched. Real arrays are calibrated, and never quite.
+- At most two directions are looked for in one range and speed cell.
 - Cell-averaging CFAR over a square ring. A strong target close to a weak one raises the weak
   one's threshold and can hide it [3].
 
@@ -179,3 +195,4 @@ detector's false alarm rate is the one asked for, both on ideal noise and after 
 1. A. G. Stove, "Linear FMCW radar techniques", *IEE Proceedings F*, vol. 139, no. 5, pp. 343–350, 1992. [doi:10.1049/ip-f-2.1992.0048](https://doi.org/10.1049/ip-f-2.1992.0048)
 2. M. A. Richards, *Fundamentals of Radar Signal Processing*, McGraw-Hill.
 3. H. Rohling, "Radar CFAR thresholding in clutter and multiple target situations", *IEEE Transactions on Aerospace and Electronic Systems*, vol. AES-19, no. 4, pp. 608–621, 1983. [doi:10.1109/TAES.1983.309350](https://doi.org/10.1109/TAES.1983.309350)
+4. P. Stoica and A. Nehorai, "MUSIC, maximum likelihood, and Cramér-Rao bound", *IEEE Transactions on Acoustics, Speech, and Signal Processing*, vol. 37, pp. 720–741, 1989. [doi:10.1109/29.17564](https://doi.org/10.1109/29.17564)

@@ -21,7 +21,7 @@ def test_the_default_road_is_seen():
 
 
 def test_a_car_beside_yours_is_told_apart_only_when_far_enough():
-    assert len(detected(apart=4, traffic=False)) == 1
+    assert len(detected(apart=1, traffic=False)) == 1
     assert len(detected(apart=25, traffic=False)) == 2
 
 
