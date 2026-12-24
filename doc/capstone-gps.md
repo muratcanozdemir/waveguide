@@ -19,6 +19,8 @@ settings take several seconds in a browser.
 <label>Add with phase <select name="coherent"><option value="1" selected>1 ms</option><option value="5">5 ms</option><option value="10">10 ms</option></select></label>
 <label>Then add as powers <select name="looks"><option value="1">once</option><option value="5">5 times</option><option value="10" selected>10 times</option></select></label>
 <label>Draw satellite <input type="number" name="show" min="0" max="32" value="0" style="width: 5em"> (0: the clearest)</label>
+<label>One satellite stronger by <input type="range" name="louder" min="0" max="24" value="0"> <output></output> dB</label>
+<label><input type="checkbox" name="cancel" checked> Take out what is found and search again</label>
 <label>Sky number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
 <span class="demo-presets">Try:
@@ -121,6 +123,27 @@ strengths those peaks clear the noise threshold. So a peak more than 13 dB under
 is not believed. This is the **near–far problem**: a satellite that much weaker than another, say
 one behind a roof, is lost by this rule.
 
+## Taking the strong ones out
+
+A satellite once found is known: its code and delay, and nearly its frequency. Its strength and
+phase are then measured in each millisecond, and it is subtracted from the samples. What is left
+is searched again, so that the weak ones no longer stand beside it [5]:
+
+```python
+{{#include ../capstone/gps/acquisition.py:cancel}}
+```
+
+One satellite much stronger than three others, those at 42 dB-Hz, with ten sums of 1 ms:
+
+| Stronger by | 10 dB | 14 dB | 18 dB | 22 dB |
+|---|---|---|---|---|
+| Weak ones found by one search | 1.00 | 0.08 | 0.00 | 0.00 |
+| Found in turn | 1.00 | 1.00 | 1.00 | 1.00 |
+
+A second search has no rule against likenesses to hide what noise alone puts up, so it asks
+for a higher peak. What the first search finds is kept as it was, and weak signals with no
+strong one beside them fare the same as before.
+
 ## In real systems
 
 Real receivers find satellites faster and weaker with help from the network: the orbits, the time
@@ -132,8 +155,8 @@ sky, and an accurate oscillator each add sensitivity.
 The tests in `capstone/gps/` check that all 32 codes begin with the chips that IS-GPS-200 lists,
 that their correlations take only the three values, that noise crosses the threshold as often as
 it should, that satellites are found with their delay and Doppler shift, that longer
-integration finds a weaker one, and that neither an empty sky nor a very strong satellite raises
-others.
+integration finds a weaker one, that neither an empty sky nor a very strong satellite raises
+others, and that taking out a strong satellite uncovers weak ones.
 
 ## Assumptions and choices
 
@@ -153,3 +176,4 @@ others.
 2. IS-GPS-200, *Navstar GPS Space Segment/Navigation User Segment Interfaces*. [gps.gov](https://www.gps.gov/technical/icwg/)
 3. D. J. R. van Nee and A. J. R. M. Coenen, "New fast GPS code-acquisition technique using FFT", *Electronics Letters*, vol. 27, pp. 158–160, 1991. [doi:10.1049/el:19910102](https://doi.org/10.1049/el:19910102)
 4. K. Borre, D. M. Akos, N. Bertelsen, P. Rinder and S. H. Jensen, *A Software-Defined GPS and Galileo Receiver*, Birkhäuser, 2007. [doi:10.1007/978-0-8176-4540-3](https://doi.org/10.1007/978-0-8176-4540-3)
+5. P. Madhani, P. Axelrad, K. Krumvieda and J. Thomas, "Application of successive interference cancellation to the GPS pseudolite near-far problem", *IEEE Transactions on Aerospace and Electronic Systems*, vol. 39, pp. 481–488, 2003. [doi:10.1109/TAES.2003.1207260](https://doi.org/10.1109/TAES.2003.1207260)
