@@ -45,6 +45,7 @@ Python is downloaded when you first touch the demo, so the first run takes a whi
 |---|---|---|
 | `satellite.orbit` | the pass's geometry and Doppler shift | [Propagation](09-wireless-propagation.md) |
 | `satellite.budget` | gains, losses and rain | [Propagation](09-wireless-propagation.md) |
+| `satellite.modcod` | the constellations and LDPC codes to choose from | [Codes of 5G and Wi-Fi](capstone-codes.md) |
 | `satellite.receiver` | carrier acquisition, tracking and frames | [Digital modulation](11-digital-modulation.md) |
 | `satellite.session` | the pass, with adaptive coding and modulation | [Adaptive link](capstone-adaptive.md) |
 
@@ -112,8 +113,16 @@ top. So the satellite chooses, as in DVB-S2 [4], from what the receiver last rep
 {{#include ../capstone/satellite/session.py:adapt}}
 ```
 
+The choice is from twelve schemes: an LDPC code of the [codes capstone](capstone-codes.md)'s
+kind, 1536 bits long at one of four rates, on a constellation of 1, 2, 4 or 6 bits a symbol.
+Each is listed with the SNR it needs, measured here in noise alone:
+
+```python
+{{#include ../capstone/satellite/modcod.py:table}}
+```
+
 The frames are real: coded, modulated, put through noise and the leftover carrier, and
-decoded, with pilots at each end of a slot to settle phase and gain:
+decoded, with pilots at each end of a codeword to settle phase and gain:
 
 ```python
 {{#include ../capstone/satellite/receiver.py:frame}}
@@ -125,38 +134,40 @@ decoded, with pilots at each end of a slot to settle phase and gain:
 
 | Coding | Delivered | Frames lost |
 |---|---|---|
-| fixed for the worst | 1.38 GB | 0.1 % |
-| adaptive, no margin | 2.74 GB | 2.4 % |
-| adaptive, 1 dB | 2.56 GB | 0.7 % |
-| adaptive, 2 dB | 2.31 GB | 0 |
-| adaptive, 1 dB, no carrier tracking | 1.02 GB | 63.8 % |
+| fixed for the worst | 2.28 GB | 0 |
+| adaptive, no margin | 4.39 GB | 0.5 % |
+| adaptive, 1 dB | 4.07 GB | 0 |
+| adaptive, 2 dB | 3.70 GB | 0 |
+| adaptive, 1 dB, no carrier tracking | 0.40 GB | 92.6 % |
 
 A first order tracker delivers as much as a second order one here: a few kilohertz are nothing
-to frames of 5 µs with pilots at both ends. It would matter to a narrower link.
+to frames of 10 to 50 µs with pilots at both ends. It would matter to a narrower link.
 
 A shower that is worst a minute after the highest point, with a 1 dB margin:
 
 | Extra loss | Fixed | Report 0.02 s old | 5 s | 20 s |
 |---|---|---|---|---|
-| 3 dB | 1.38 GB, 0.1 % lost | 2.40 GB, 0.3 % | 2.39 GB, 0.4 % | 2.33 GB, 2.1 % |
-| 6 dB | 1.38 GB, 0.2 % lost | 2.27 GB, 0.2 % | 2.26 GB, 0.7 % | 2.16 GB, 3.9 % |
-| 10 dB | 1.28 GB, 7.6 % lost | 2.11 GB, 0.7 % | 2.10 GB, 1.1 % | 1.92 GB, 8.0 % |
+| 3 dB | 2.28 GB, 0 lost | 3.77 GB, 0 | 3.77 GB, 0 | 3.61 GB, 3.2 % |
+| 6 dB | 2.28 GB, 0 lost | 3.59 GB, 0 | 3.59 GB, 0 | 3.21 GB, 8.7 % |
+| 10 dB | 2.07 GB, 9.4 % lost | 3.34 GB, 0 | 3.31 GB, 0.9 % | 2.93 GB, 10.9 % |
 
-The gap to Shannon comes chiefly from the codes: the convolutional codes of the
-[adaptive link](capstone-adaptive.md) are several decibels short of those of the
-[codes capstone](capstone-codes.md), and the pilots here take a fifth of each frame.
+With the short convolutional codes of the [adaptive link](capstone-adaptive.md) the same pass
+carried 2.56 GB at a 1 dB margin, against 4.07 GB here. What still separates that from
+Shannon's limit is the codes' own shortfall at this length, the margin, the steps between one
+scheme and the next, square constellations and the pilots.
 
 ## In real systems
 
 Real stations predict the Doppler shift and the signal's strength from the satellite's
-published orbit, and only track what is left. DVB-S2's LDPC codes come much closer to Shannon's
-limit than the codes here, and a second station some kilometres away can sidestep a shower.
+published orbit, and only track what is left. DVB-S2's LDPC codes, tens of times longer than
+these, come closer to Shannon's limit, and a second station some kilometres away can sidestep a shower.
 
 ## Testing
 
 The tests in `capstone/satellite/` check the geometry against the orbit's period and the mask,
 the Doppler shift against the change of distance, the budget, that the carrier is found and
-that only the second order tracker keeps up, that every scheme's frames are read, and that old
+that only the second order tracker keeps up, that every code's words pass their checks and every
+scheme's frames are read, that the pass delivers more than half of Shannon's limit, and that old
 reports lose frames in a shower.
 
 ## Assumptions and choices

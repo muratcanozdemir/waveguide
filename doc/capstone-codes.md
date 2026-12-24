@@ -73,7 +73,8 @@ shifted identity, which keeps the description small and lets 64 checks be worked
 ```
 
 The staircase on the parity side lets the encoder solve for the parity bits one block after
-another:
+another. The `code` argument takes another shape, which the
+[satellite pass](capstone-satellite.md) uses for other rates and a longer block:
 
 ```python
 {{#include ../capstone/codes/ldpc.py:encode}}
