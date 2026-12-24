@@ -57,6 +57,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Voice call](capstone-voice.md) | 12, 15, 18 | How speech crosses a radio link and a network |
 | [CDMA and the rake](capstone-cdma.md) | 9, 17 | How users share one band, and echoes are put to use |
 | [Reading real FT8](capstone-ft8.md) | 3, 11, 12, 14 | How stations are read off the amateur bands |
+| [Optical fibre link](capstone-optical.md) | 3, 4, 10, 11 | How hundreds of gigabits cross a continent on light |
 
 ## Implementation language
 
