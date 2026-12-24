@@ -45,7 +45,54 @@ GPS = Recording(
     17_616_000,  # the first 1.1 seconds
     archived=True,
 )
-ALL = (FM, ADSB, GPS)
+_FT8 = "https://raw.githubusercontent.com/kgoba/ft8_lib/9fec6ca39886edbf96f4f5e71edc76da5074e871/test/wav/"
+
+# FT8 slots off the air, each with what WSJT-X read in it (ft8_lib, MIT).
+FT8 = (
+    (
+        Recording(
+            "ft8-busy.wav",
+            _FT8 + "20m_busy/test_01.wav",
+            "30071bb378b4f54e4ffdaf91920ed3074aa08afd2331ae918e636b5cec142776",
+            360044,
+        ),
+        Recording(
+            "ft8-busy.txt",
+            _FT8 + "20m_busy/test_01.txt",
+            "30d0eac485d5b59b68c00d56e05eb7e9cdb3588f893d9856aafacd1d4522e0fe",
+            962,
+        ),
+    ),
+    (
+        Recording(
+            "ft8-websdr.wav",
+            _FT8 + "websdr_test6.wav",
+            "0bae0c9f679c05169e4db65eab8b2a0da9b03b061a7b5930dc85142853c365a6",
+            360044,
+        ),
+        Recording(
+            "ft8-websdr.txt",
+            _FT8 + "websdr_test6.txt",
+            "c221e4ccc7143e991d25fe4b668c2378b0037041f9df49f85eadd1d313f0ee42",
+            1183,
+        ),
+    ),
+    (
+        Recording(
+            "ft8-quiet.wav",
+            _FT8 + "191111_110130.wav",
+            "f6bb1989793fd8f03e926845da7a91eb0ef43b75648f4362f9d0c24789285fd9",
+            360202,
+        ),
+        Recording(
+            "ft8-quiet.txt",
+            _FT8 + "191111_110130.txt",
+            "b81b8d02e038df68a404b8aa7ba981ad13b921db816c9b898af9b65669887fc5",
+            239,
+        ),
+    ),
+)
+ALL = (FM, ADSB, GPS, *(file for pair in FT8 for file in pair))
 
 
 def folder() -> Path:

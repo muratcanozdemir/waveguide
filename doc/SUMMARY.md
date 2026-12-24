@@ -61,3 +61,4 @@
 - [Packet network](capstone-network.md)
 - [Voice call](capstone-voice.md)
 - [CDMA and the rake](capstone-cdma.md)
+- [Reading real FT8](capstone-ft8.md)

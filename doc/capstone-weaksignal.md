@@ -5,7 +5,8 @@ The mode that does most of it, **FT8**, sends a very short message very slowly: 
 13 seconds, in a channel 50 Hz wide [1]. This link is built the same way. It brings together
 the error correction of the [codes](capstone-codes.md), the search of
 [GPS acquisition](capstone-gps.md) and the filtering of the earlier stages. It does not talk
-to real FT8 stations: the code's matrix and the packing of the text are its own.
+to real FT8 stations: the code's matrix and the packing of the text are its own. For that, see
+[reading real FT8](capstone-ft8.md).
 
 ## Try it
 
@@ -155,7 +156,7 @@ strength, that noise alone says nothing, and that subtraction uncovers a station
 
 ## Not implemented
 
-- Talking to real FT8 stations.
+- Talking to real FT8 stations: that is [reading real FT8](capstone-ft8.md).
 - Ordered-statistics decoding, which real decoders use for the last decibel or so.
 - Fading and drifting frequencies.
 - Sound from a real radio.

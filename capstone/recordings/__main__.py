@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from recordings import run
-from recordings.files import ADSB, FM, GPS, fetch
+from recordings.files import ADSB, FM, FT8, GPS, fetch
 
 
 def main(argv=None):
@@ -28,6 +28,11 @@ def main(argv=None):
     print("GPS:")
     for search, value in run.gps(fetch(GPS)):
         print(f"    PRN {search.prn:2d}  Doppler {search.doppler:7.0f} Hz  contrast {value:5.1f}")
+
+    print("FT8:")
+    for wav, listing in FT8:
+        decodes, reference, both = run.ft8(fetch(wav), fetch(listing))
+        print(f"    {wav.name}: {len(decodes)} read, {len(both)} of WSJT-X's {len(reference)}")
 
 
 if __name__ == "__main__":

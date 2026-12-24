@@ -6,6 +6,7 @@ CI fetches them first. Elsewhere: PYTHONPATH=implementations:capstone uv run pyt
 import hashlib
 
 import pytest
+from ft8.message import pack
 from gps.acquisition import BLOCK, PER_CHIP
 
 from recordings import files, run
@@ -45,6 +46,17 @@ def test_satellites_are_found_and_move_as_their_doppler_says():
         # A carrier raised by f Hz has its code raised by f / 1540 chips a second.
         moved = (later[prn].delay - now.delay + BLOCK // 2) % BLOCK - BLOCK // 2
         assert moved == pytest.approx(-PER_CHIP * now.doppler / 1540, abs=2)
+
+
+@pytest.mark.parametrize("pair, least", list(zip(files.FT8, (22, 25, 4), strict=True)), ids=lambda v: str(v))
+def test_ft8_off_the_air_is_read(pair, least):
+    decodes, _, both = run.ft8(*map(fetched, pair))
+    assert len(both) >= least
+    # What we would send for each ordinary message is what its sender did send.
+    for d in decodes:
+        ordinary = d.payload[74:] == (0, 0, 1) and "<" not in d.text and "/" not in d.text
+        if ordinary and not d.text.startswith("CQ DX"):
+            assert tuple(pack(d.text)) == d.payload, d.text
 
 
 def test_a_changed_file_is_refused(tmp_path, monkeypatch):
