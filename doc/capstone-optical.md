@@ -18,6 +18,7 @@ while.
 <label>Spans of 80 km <input type="range" name="spans" min="1" max="40" value="20"> <output></output></label>
 <label>Launch power <input type="range" name="power_dbm" min="-6" max="6" value="0"> <output></output> dBm</label>
 <label>Receiver <select name="compensate"><option value="dispersion" selected>dispersion compensation</option><option value="backpropagation">backpropagation</option><option value="none">no compensation</option></select></label>
+<label>Error correction <select name="code"><option value="none">none</option><option value="5/6" selected>rate 5/6</option><option value="3/4">rate 3/4</option></select></label>
 <label>Laser linewidth <input type="number" name="linewidth_khz" min="0" max="10000" value="100" style="width: 6em"> kHz</label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
@@ -35,15 +36,16 @@ while.
 ## Architecture
 
 ```text
- symbols ─▶ root raised cosine ─▶ [ 80 km of fibre ─▶ amplifier ] × spans ─▶ second laser
+ bits ─▶ code ─▶ symbols ─▶ root raised cosine ─▶ [ 80 km of fibre ─▶ amplifier ] × spans ─▶ second laser
                                                                                   │
- bits ◀─ decisions ◀─ phase loop ◀─ 2 × 2 filters ◀─ dispersion, or backwards ◀─ offset
+ bits ◀─ decode ◀─ soft bits ◀─ phase loop ◀─ 2 × 2 filters ◀─ dispersion, or backwards ◀─ offset
 ```
 
 | Part | Role | Background |
 |---|---|---|
 | `optical.fibre` | dispersion, the Kerr effect, amplifier noise and backpropagation | [Fourier transform](03-fourier-transform.md), [LTI systems](04-lti-systems.md) |
 | `optical.link` | transmitter, lasers and the receiver | [Baseband](10-baseband-transmission.md), [Digital modulation](11-digital-modulation.md) |
+| `optical.fec` | error correction | [Error control coding](14-error-control-coding.md) |
 
 ## Run it
 
@@ -115,6 +117,23 @@ amplifiers' noise, which the receiver never saw:
 {{#include ../capstone/optical/fibre.py:backwards}}
 ```
 
+## Correcting what is left
+
+No setting reads every bit, so the data is sent in codewords of 6144 bits of a low-density
+parity-check code, as in [the codes capstone](capstone-codes.md). They fill the symbols of both
+polarisations that are neither training nor pilots, with their bits shuffled among them:
+
+```python
+{{#include ../capstone/optical/fec.py:encode}}
+```
+
+The receiver does not decide the symbols first. It gives the decoder each bit's likelihood,
+from how much nearer the symbol is to the points that would make it a 1:
+
+```python
+{{#include ../capstone/optical/fec.py:decode}}
+```
+
 ## What it does
 
 16QAM, 256 Gbit/s, over 20 spans (1600 km): fraction of bits wrong. "Lost" is more than one
@@ -144,8 +163,22 @@ Reach, with dispersion compensation at 0 dBm and with backpropagation at 2 dBm:
 | 2400 | 0 | $3.1 \times 10^{-3}$ | lost | 0 | $2.8 \times 10^{-5}$ | $8.2 \times 10^{-2}$ |
 | 3200 | 0 | $1.1 \times 10^{-2}$ | lost | 0 | $1.7 \times 10^{-4}$ | lost |
 
-A product's error-correcting code repairs an error rate of about $2 \times 10^{-2}$, so these
-uncoded figures are what it would start from.
+With error correction at rate 3/4, which leaves 192 of the 256 Gbit/s for data, over 20 spans
+with dispersion compensation alone:
+
+| Launch power | −8 dBm | −7 dBm | −6 dBm | 0 dBm | 3 dBm | 4 dBm |
+|---|---|---|---|---|---|---|
+| Bits wrong before | 0.26 | $9 \times 10^{-2}$ | $1.6 \times 10^{-2}$ | $3.4 \times 10^{-4}$ | $6.1 \times 10^{-3}$ | 0.14 |
+| After | 0.28 | $8 \times 10^{-2}$ | 0 | 0 | 0 | 0.16 |
+
+The decoder either clears the errors or, above a few in a hundred, is no help at all. The range
+of launch powers that works is now 9 dB wide. At 0 dBm, the longest links tried on which no bit
+was wrong after correction:
+
+| | Rate 5/6 | Rate 3/4 |
+|---|---|---|
+| 16QAM | 2400 km | 3200 km |
+| 64QAM | 800 km | 800 km |
 
 Without compensation QPSK survives one span at most: $6 \times 10^{-4}$ at 80 km, lost at
 160 km. The lasers matter too. 16QAM over 10 spans at -1 dBm:
@@ -156,7 +189,8 @@ Without compensation QPSK survives one span at most: $6 \times 10^{-4}$ at 80 km
 
 ## In real systems
 
-Deployed links gain most from strong soft-decision error correction and from constellation
+Deployed links use longer codes than these, often with a second code outside them to catch the
+few errors the first leaves. They also gain from constellation
 shaping, which sends the outer points less often. Fibre with less loss and a wider core, and
 Raman amplification along the span, lower the noise or the nonlinearity at the source.
 
@@ -165,8 +199,8 @@ Raman amplification along the span, lower the noise or the nonlinearity at the s
 The tests in `capstone/optical/` check the fibre's numbers: a pulse's spread against the
 17 ps/(nm km) of standard fibre, the amplifier's noise against its formula, and that the split
 steps have converged. They check that backpropagation undoes a noiseless span, that the
-receiver finds the lasers' offset and reads every modulation, and that launch power has an
-optimum.
+receiver finds the lasers' offset and reads every modulation, that launch power has an
+optimum, and that the code clears a few errors in a hundred but cannot mend a lost link.
 
 ## Assumptions and choices
 
@@ -178,7 +212,7 @@ optimum.
 
 ## Not implemented
 
-- Forward error correction and constellation shaping.
+- Constellation shaping, and the standards' own codes.
 - Timing recovery, and the imperfections of modulators and converters.
 - Neighbouring wavelengths, and distributed Raman amplification.
 
