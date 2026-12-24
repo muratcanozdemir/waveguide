@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from fm.rds import OFFSETS, block, crc, encode_name, read_groups, read_name, read_text
+from fm.rds import OFFSETS, block, bursts, crc, encode_name, read_groups, read_name, read_text, syndrome
 from fm.receiver import receive
 from fm.station import AUDIO_RATE, MPX_RATE, PILOT, lowpass, modulate, multiplex, on_air
 
@@ -38,6 +38,43 @@ def test_a_wrong_bit_costs_its_group_only():
     bits = encode_name("Radio 42")
     bits[30] ^= 1
     assert read_name(read_groups(bits)) == "··dio 42"
+
+
+def test_every_short_burst_has_a_syndrome_of_its_own():
+    table = bursts(2)
+    assert len(table) == 26 + 25
+    sent = int("".join(map(str, block(0xBEEF, OFFSETS[2]))), 2)
+    for pattern in table.values():
+        assert table[syndrome(sent ^ pattern, OFFSETS[2])] == pattern
+
+
+def test_wrong_bits_are_mended_once_the_blocks_are_found():
+    bits = np.tile(encode_name("Radio 42"), 3)
+    for at in range(30, len(bits), 104):
+        bits[at : at + 2] ^= 1  # a pair, as differential coding turns one wrong bit into
+    assert read_groups(bits) == []
+    assert read_name(read_groups(bits, repair=2)) == "Radio 42"
+
+
+def test_noise_is_not_mended_into_messages():
+    rng = np.random.default_rng(0)
+    assert not any(read_groups(rng.integers(0, 2, 1200), repair=2) for _ in range(50))
+
+
+def test_a_weak_station_is_turned_towards_mono():
+    strong, weak = broadcast(cnr_db=30), broadcast(cnr_db=10)
+    assert strong.blend == 1
+    assert 0.3 < weak.blend < 0.8
+    silent = np.zeros(N)
+    iq = on_air(
+        modulate(
+            multiplex(silent, silent, None) + 0.08 * np.cos(2 * np.pi * PILOT * np.arange(N) / MPX_RATE)
+        ),
+        np.random.default_rng(1),
+        8,
+    )
+    hiss, blended = (np.mean(receive(iq, blend=b).left ** 2) for b in (False, True))
+    assert blended < hiss / 4
 
 
 @pytest.mark.parametrize(

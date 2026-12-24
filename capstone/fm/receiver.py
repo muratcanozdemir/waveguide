@@ -22,6 +22,9 @@ from fm.station import (
 )
 
 PILOT_FLOOR = 0.03  # a pilot weaker than this is no pilot
+REPAIR = 2  # the longest run of wrong RDS bits put right in a block
+QUIET = (16_000, 18_000)  # Hz: a station sends nothing here, so what is heard is noise
+BLEND = (20, 30)  # dB: mono below the first, full stereo above the second
 
 
 # ANCHOR: demodulate
@@ -52,20 +55,58 @@ def pilot_phase(baseband):
 # ANCHOR_END: pilot
 
 
+def audio_response(f, seconds: float = EMPHASIS):
+    """The de-emphasis and the 15 kHz low-pass that every channel of sound goes through."""
+    over = np.clip((np.abs(f) - 15_000) / 3_000, 0, 1)
+    return (0.5 + 0.5 * np.cos(np.pi * over)) / emphasis(f, seconds) / 0.9
+
+
+# ANCHOR: blend
+def difference_noise(baseband, seconds: float = EMPHASIS) -> float:
+    """The noise power to expect in the difference channel, from a quiet part of the band.
+
+    After FM demodulation the noise's power grows as the square of the frequency. How high
+    that square law lies is read where the station sends nothing, and the law then says how
+    much there is around 38 kHz.
+    """
+    n = len(baseband)
+    f = np.fft.fftfreq(n, 1 / MPX_RATE)
+    quiet = (np.abs(f) >= QUIET[0]) & (np.abs(f) <= QUIET[1])
+    level = np.mean(np.abs(np.fft.fft(baseband)[quiet]) ** 2 / f[quiet] ** 2)
+    carried = (f - 2 * PILOT) ** 2 + (f + 2 * PILOT) ** 2  # mixed down from both sides of 38 kHz
+    return float(level * np.sum(carried * np.abs(audio_response(f, seconds)) ** 2) / n**2)
+
+
+def blend_weight(noise: float) -> float:
+    """How much of the difference channel to use, 0 (mono) to 1 (stereo).
+
+    All of it while a full-scale tone would stand BLEND[1] dB over the noise in the
+    difference, none below BLEND[0] dB, and a share between. Turning towards mono brings
+    the two ears together, and takes most of the hiss with it.
+    """
+    low, high = BLEND
+    quality = 10 * np.log10(0.5 / max(noise, 1e-12))
+    return float(np.clip((quality - low) / (high - low), 0, 1))
+
+
+# ANCHOR_END: blend
+
+
 # ANCHOR: stereo
-def decode_audio(baseband, phase, stereo: bool, seconds: float = EMPHASIS):
-    """Left and right, with the treble boost undone."""
+def decode_audio(baseband, phase, stereo: bool, seconds: float = EMPHASIS, blend: bool = True):
+    """Left, right and how much stereo was used, with the treble boost undone."""
 
     def audio(x):
-        flat = filtered(x, MPX_RATE, lambda f: 1 / emphasis(f, seconds))
-        return lowpass(flat, MPX_RATE, 15_000, 3_000)[::AUDIO_DOWN] / 0.9
+        return filtered(x, MPX_RATE, lambda f: audio_response(f, seconds))[::AUDIO_DOWN]
 
     total = audio(baseband)
     if not stereo:
-        return total, total
+        return total, total, 0.0
     # Twice the pilot's phase is the suppressed 38 kHz carrier of the difference.
     difference = audio(2 * baseband * np.cos(2 * phase))
-    return total + difference, total - difference
+    weight = blend_weight(difference_noise(baseband, seconds)) if blend else 1.0
+    difference = weight * difference
+    return total + difference, total - difference, weight
 
 
 # ANCHOR_END: stereo
@@ -104,14 +145,19 @@ class Reception:
     groups: int  # RDS groups that checked
     baseband: np.ndarray
     text: str = ""  # RadioText, as far as it was heard
+    blend: float = 0.0  # how much of the difference channel was used
 
 
-def receive(iq, seconds: float = EMPHASIS):
-    """seconds is the treble boost to undo: 50 us in Europe, 75 us in the Americas."""
+def receive(iq, seconds: float = EMPHASIS, blend: bool = True, repair: int = REPAIR):
+    """seconds is the treble boost to undo: 50 us in Europe, 75 us in the Americas.
+
+    blend turns towards mono as noise grows in the difference channel; repair is the longest
+    run of wrong RDS bits to put right.
+    """
     baseband = demodulate(iq)
     phase, level = pilot_phase(baseband)
     stereo = level > PILOT_FLOOR
-    left, right = decode_audio(baseband, phase, stereo, seconds)
-    groups = read_groups(rds_bits(baseband, phase)) if stereo else []
+    left, right, weight = decode_audio(baseband, phase, stereo, seconds, blend)
+    groups = read_groups(rds_bits(baseband, phase), repair) if stereo else []
     name, text = read_name(groups), read_text(groups)
-    return Reception(left, right, stereo, level, name, len(groups), baseband, text)
+    return Reception(left, right, stereo, level, name, len(groups), baseband, text, weight)
