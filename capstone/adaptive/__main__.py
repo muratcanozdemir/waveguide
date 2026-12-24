@@ -7,7 +7,7 @@ import argparse
 import numpy as np
 from stage13_information_theory.signals import ergodic_capacity_rayleigh
 
-from adaptive.link import TABLE, simulate
+from adaptive.link import CONV_TABLE, TABLE, simulate
 
 
 def main(argv=None):
@@ -33,9 +33,15 @@ def main(argv=None):
             f"{fixed[2]:10.2f} {got.first_error_rate:9.3f} {got.loss_rate:7.4f}"
         )
 
-    print("\nHARQ without fading, 16-QAM 3/4 (made for 12.9 dB): bits per symbol (fraction lost)")
+    print("\nThe convolutional code against LDPC: information bits per symbol")
+    print(f"{'SNR':>5} {'conv':>7} {'LDPC':>7}")
+    for db in (0, 5, 10, 15, 20, 25):
+        got = [run(db, table=table).throughput for table in (CONV_TABLE, TABLE)]
+        print(f"{db:>2} dB {got[0]:7.2f} {got[1]:7.2f}")
+
+    print("\nHARQ without fading, 16-QAM 3/4 (made for 10.8 dB): bits per symbol (fraction lost)")
     print(f"{'SNR':>5} {'none':>13} {'chase':>13} {'incremental':>13}")
-    for db in (6, 9, 11, 13):
+    for db in (4, 7, 9, 11):
         cells = []
         for harq in ("none", "chase", "incremental"):
             got = run(db, fixed=TABLE[4], fading=False, harq=harq)

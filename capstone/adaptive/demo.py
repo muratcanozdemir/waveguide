@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from adaptive.link import TABLE, simulate
+from adaptive.link import CONV_TABLE, TABLE, simulate
 
 BLOCKS = 100  # enough to see several fades, few enough to wait for in a browser
 ADAPTIVE = -1
@@ -21,13 +21,16 @@ def run(
     report_error_db: float = 0.0,
     outer_loop: bool = True,
     seed: int = 1,
+    code: str = "ldpc",
 ):
+    table = CONV_TABLE if code == "conv" else TABLE
     stats = simulate(
         snr_db,
         np.random.default_rng(int(seed)),
         blocks=BLOCKS,
         harq=harq,
-        fixed=None if int(scheme) == ADAPTIVE else TABLE[int(scheme)],
+        fixed=None if int(scheme) == ADAPTIVE else table[int(scheme)],
+        table=table,
         doppler=doppler,
         report_error_db=report_error_db,
         step_db=0.5 if outer_loop else 0.0,

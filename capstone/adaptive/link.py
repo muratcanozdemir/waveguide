@@ -9,9 +9,12 @@ from ofdm.modem import Config, soft_bits
 from stage09_propagation.signals import fading_process
 from stage11_digital_modulation.signals import complex_noise
 
-from adaptive import coding
+from adaptive import coding, parity
 
 SLOT = 120  # symbols in every transmission, whatever the scheme
+
+
+CODES = ("ldpc", "conv")
 
 
 @dataclass(frozen=True)
@@ -19,6 +22,7 @@ class Scheme:
     bits_per_symbol: int
     rate: str
     needs_db: float  # SNR at which about 1 block in 10 fails in noise alone
+    code: str = "ldpc"  # 'ldpc', or 'conv' for the punctured convolutional code of Stage 14
 
     @property
     def sent(self) -> int:
@@ -27,30 +31,60 @@ class Scheme:
 
     @property
     def block(self) -> int:
-        """Information bits in a block: what fills one slot at this rate, less the 2 ending bits."""
+        """Information bits in a block: what fills one slot at this rate.
+
+        The convolutional code needs 2 of them to end.
+        """
         top, bottom = map(int, self.rate.split("/"))
-        return self.sent * top // bottom - 2
+        return self.sent * top // bottom - (2 if self.code == "conv" else 0)
 
     @property
     def coded(self) -> int:
-        """Bits the rate 1/2 code makes from a block."""
-        return 2 * (self.block + 2)
+        """Bits the code makes from a block, all that there are to send."""
+        return 2 * (self.block + 2) if self.code == "conv" else 2 * self.sent
 
     @property
     def efficiency(self) -> float:
         """Information bits per symbol, if the block gets through at once."""
         return self.block / SLOT
 
+    def encode(self, bits):
+        if self.code == "conv":
+            return coding.encode(bits)
+        return parity.encode(bits, parity.shape(self.rate, self.sent))
+
+    def decode(self, likelihood):
+        """The block from the summed likelihoods of all coded positions (0 where never sent)."""
+        if self.code == "conv":
+            return coding.decode(likelihood)
+        return parity.decode(likelihood, parity.shape(self.rate, self.sent))
+
+    def select(self, start: int):
+        """Positions of the coded bits that a transmission carries from start."""
+        if self.code == "conv":
+            return coding.select(self.rate, self.coded, start, self.sent)
+        return (start + np.arange(self.sent)) % self.coded
+
 
 TABLE = (
-    Scheme(1, "1/2", -0.1),
-    Scheme(2, "1/2", 3.2),
-    Scheme(2, "3/4", 6.3),
-    Scheme(4, "1/2", 9.8),
-    Scheme(4, "3/4", 12.9),
-    Scheme(6, "2/3", 18.2),
-    Scheme(6, "3/4", 19.1),
-    Scheme(6, "5/6", 20.3),
+    Scheme(1, "1/2", -0.8),
+    Scheme(2, "1/2", 2.0),
+    Scheme(2, "3/4", 4.7),
+    Scheme(4, "1/2", 7.2),
+    Scheme(4, "3/4", 10.8),
+    Scheme(6, "2/3", 14.6),
+    Scheme(6, "3/4", 15.9),
+    Scheme(6, "5/6", 17.6),
+)
+CONV_TABLE = (
+    Scheme(1, "1/2", -0.1, "conv"),
+    Scheme(2, "1/2", 3.2, "conv"),
+    Scheme(2, "3/4", 6.3, "conv"),
+    Scheme(4, "1/2", 9.8, "conv"),
+    Scheme(4, "3/4", 12.9, "conv"),
+    Scheme(6, "2/3", 18.2, "conv"),
+    Scheme(6, "3/4", 19.1, "conv"),
+    Scheme(6, "5/6", 20.3, "conv"),
 )
 
 
@@ -62,7 +96,7 @@ def send(coded, scheme: Scheme, start: int, gain: complex, n0: float, rng):
     """
     points = Config(bits_per_symbol=scheme.bits_per_symbol).points
     count = scheme.sent
-    where = coding.select(scheme.rate, scheme.coded, start, count)
+    where = scheme.select(start)
     order = coding.interleaver(count)
     labels = coded[where][order].reshape(-1, scheme.bits_per_symbol)
     labels = labels @ (1 << np.arange(scheme.bits_per_symbol)[::-1])
@@ -82,9 +116,9 @@ def block_error_rate(scheme: Scheme, snr_db: float, rng, blocks: int = 200) -> f
     for _ in range(blocks):
         bits = rng.integers(0, 2, scheme.block)
         total = np.zeros(scheme.coded)
-        where, likelihood = send(coding.encode(bits), scheme, 0, 1.0, 10 ** (-snr_db / 10), rng)
+        where, likelihood = send(scheme.encode(bits), scheme, 0, 1.0, 10 ** (-snr_db / 10), rng)
         np.add.at(total, where, likelihood)
-        failed += not np.array_equal(coding.decode(total), bits)
+        failed += not np.array_equal(scheme.decode(total), bits)
     return failed / blocks
 
 
@@ -136,6 +170,7 @@ def simulate(
     report_error_db: float = 0.0,
     target: float = 0.1,
     step_db: float = 0.5,
+    table: tuple = TABLE,
 ) -> Stats:
     """Send blocks one at a time (stop and wait) over a slowly fading channel.
 
@@ -155,9 +190,9 @@ def simulate(
 
     stats, offset, now = Stats(), 0.0, delay
     for _ in range(blocks):
-        scheme = fixed or choose(snr_db[now - delay] + report_error_db + offset)
+        scheme = fixed or choose(snr_db[now - delay] + report_error_db + offset, table)
         bits = rng.integers(0, 2, scheme.block)
-        coded = coding.encode(bits)
+        coded = scheme.encode(bits)
         total = np.zeros(scheme.coded)
         start, first = 0, now
         for attempt in range(attempts):
@@ -169,14 +204,14 @@ def simulate(
             np.add.at(total, where, likelihood)
             if harq == "incremental":
                 start += len(where)
-            done = np.array_equal(coding.decode(total), bits)  # stands for a perfect CRC
+            done = np.array_equal(scheme.decode(total), bits)  # stands for a perfect CRC
             if attempt == 0:
                 stats.first_failures += not done
                 # Outer loop: settles where failures are the target fraction of blocks. At
                 # either end of the table there is nothing to change to, so it holds still.
-                if done and scheme != TABLE[-1]:
+                if done and scheme != table[-1]:
                     offset += step_db * target / (1 - target)
-                elif not done and scheme != TABLE[0]:
+                elif not done and scheme != table[0]:
                     offset -= step_db
             if done:
                 stats.delivered += 1
