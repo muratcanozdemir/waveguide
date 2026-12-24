@@ -17,6 +17,7 @@ SPACING = 4312.5  # Hz between tones
 SIZE = 1024  # samples in a symbol, without its prefix
 RATE = SPACING * SIZE  # 4.416 million samples a second
 PREFIX = 64
+WINDOW = 32  # prefix samples the receiver's window tapers over
 SYMBOLS_PER_SECOND = 4000  # that carry data
 FIRST = 33  # the tones below belong to the telephone and the other direction
 TONES = {"ADSL": np.arange(FIRST, 256), "ADSL2+": np.arange(FIRST, 512)}
@@ -97,14 +98,29 @@ def transmit(spectra, prefix: int = PREFIX):
     return np.concatenate([blocks[:, SIZE - prefix :], blocks], axis=1).ravel()
 
 
-def demodulate(samples, symbols: int, start: int, prefix: int = PREFIX):
-    """Cut the samples back into symbols and take each one's FFT."""
-    step = SIZE + prefix
-    where = start + prefix + step * np.arange(symbols)[:, None] + np.arange(SIZE)
-    return np.fft.rfft(samples[where], norm="ortho")
-
-
 # ANCHOR_END: transmit
+
+
+# ANCHOR: window
+def demodulate(samples, symbols: int, start: int, prefix: int = PREFIX, window: int = 0):
+    """Cut the samples back into symbols and take each one's FFT.
+
+    A window of w samples takes w more from the end of each prefix, fades them in and the
+    symbol's last w out, and adds the two. The prefix repeats the symbol's end, so the signal
+    comes out whole; interference that does not repeat so is cut off less sharply, and its
+    FFT spreads over fewer tones. Those w samples must be free of echo.
+    """
+    step = SIZE + prefix
+    where = start + prefix - window + step * np.arange(symbols)[:, None] + np.arange(SIZE + window)
+    taken = samples[where]
+    blocks = taken[:, window:].copy()
+    if window:
+        rise = np.sin(0.5 * np.pi * (np.arange(window) + 0.5) / window) ** 2
+        blocks[:, -window:] = (1 - rise) * blocks[:, -window:] + rise * taken[:, :window]
+    return np.fft.rfft(blocks, norm="ortho")
+
+
+# ANCHOR_END: window
 
 
 # ANCHOR: teq
