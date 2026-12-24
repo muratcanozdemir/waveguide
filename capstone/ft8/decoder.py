@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ft8 import code
+from ft8 import code, deep
 from ft8.message import Heard, unpack
 from ft8.radio import COSTAS, DATA, FS, GRAY, MARKERS, SPACING, SYMBOL, SYMBOLS, tones, waveform
 
@@ -15,6 +15,9 @@ BINS = 2  # frequencies to a tone spacing
 EARLIEST = -1.5  # seconds: signals are looked for from here, relative to half a second in
 LATEST = 3.0
 LOW, HIGH = 100.0, 3100.0  # Hz
+CLOSER = 2.2  # a place whose markers score this much is worth a second look
+ITERATIONS = 20  # of belief propagation on a second look
+AGREES = 0.12  # ordered statistics: the most a word may disagree with what was heard
 
 
 @dataclass(frozen=True)
@@ -161,34 +164,72 @@ def _refine(audio, symbols, frequency, offset):
     return best[1], best[2]
 
 
-def decode(audio, passes: int = 3, heard: Heard | None = None) -> list[Decode]:
-    """Every message that checks. Each pass takes out what it decoded and looks again."""
+def _closer(spec, lead, frequency: float, offset: float):
+    """Look again at one place: its fine frequency and start, and its tones measured there."""
+    base = deep.bring_down(spec, frequency)
+    start = int(round(((0.5 + offset) * FS + lead) / deep.STEP))
+    df, start = deep.align(base, start)
+    return frequency + df, (start * deep.STEP - lead) / FS - 0.5, deep.symbols(base, df, start)
+
+
+def decode(
+    audio, passes: int = 3, heard: Heard | None = None, closer: bool = True, ordered: int = 0
+) -> list[Decode]:
+    """Every message that checks. Each pass takes out what it decoded and looks again.
+
+    closer gives the likely places that did not check a second look. ordered, 1 or 2, then
+    searches near what was heard for words that still do not check, turning over that many
+    of the surest bits. It reads more, and now and then invents a message.
+    """
     heard = heard if heard is not None else Heard()
     audio = np.asarray(audio, float)
     found: dict[tuple, Decode] = {}
+
+    def accept(word, magnitude, start, low, frequency, offset) -> bool:
+        """Keep the message in this word, if it checks and is new."""
+        payload = tuple(int(b) for b in word[: code.PAYLOAD])
+        check = int("".join(map(str, word[code.PAYLOAD : code.K])), 2)
+        # A word of zeros satisfies every check there is.
+        if payload in found or not any(payload) or code.crc14(payload) != check:
+            return False
+        text = unpack(payload, heard)
+        if text is None:
+            return False
+        symbols = tones(word)
+        found[payload] = Decode(text, frequency, offset, _snr(magnitude, start, low, symbols), payload)
+        new.append((symbols, frequency, offset))
+        return True
+
     for _ in range(passes):
         magnitude, lead = spectrogram(audio)
         candidates = search(magnitude, lead)
         if not candidates:
             break
         bits, good = code.decode(likelihoods(magnitude, candidates))
-        new = []
-        for (_, start, low), word, passed in zip(candidates, bits, good, strict=True):
-            if not passed:
-                continue
-            payload = tuple(int(b) for b in word[: code.PAYLOAD])
-            check = int("".join(map(str, word[code.PAYLOAD : code.K])), 2)
-            # A word of zeros satisfies every check there is.
-            if payload in found or not any(payload) or code.crc14(payload) != check:
-                continue
-            text = unpack(payload, heard)
-            if text is None:
-                continue
-            symbols = tones(word)
+        new, failed = [], []
+        for (score, start, low), word, passed in zip(candidates, bits, good, strict=True):
             frequency = low * SPACING / BINS
             offset = (start * (SYMBOL // STEPS) - lead) / FS - 0.5
-            found[payload] = Decode(text, frequency, offset, _snr(magnitude, start, low, symbols), payload)
-            new.append((symbols, frequency, offset))
+            if passed:
+                accept(word, magnitude, start, low, frequency, offset)
+            elif closer and score >= CLOSER:
+                failed.append((start, low, frequency, offset))
+        if failed:
+            spec = deep.spectrum(audio, lead)
+            looks = [_closer(spec, lead, frequency, offset) for _, _, frequency, offset in failed]
+            values = np.array([v for *_, v in looks])
+            # Three readings of each place: its symbols judged one, two and three at a time.
+            soft = np.stack([deep.together(values, n) for n in (1, 2, 3)], axis=1)
+            bits, good = code.decode(soft.reshape(-1, code.N), iterations=ITERATIONS)
+            for i, ((start, low, _, _), (frequency, offset, _)) in enumerate(zip(failed, looks, strict=True)):
+                place = (magnitude, start, low, frequency, offset)
+                if any(good[j] and accept(bits[j], *place) for j in range(3 * i, 3 * i + 3)):
+                    continue
+                if ordered and not good[3 * i : 3 * i + 3].any():
+                    for reading in soft[i]:
+                        word, disagreement = deep.ordered(reading, ordered)
+                        if disagreement < AGREES and accept(word, *place):
+                            break
         if not new:
             break
         for symbols, frequency, offset in new:

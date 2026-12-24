@@ -46,7 +46,12 @@ def sound(audio):
 
 
 def run(
-    text: str = "CQ Q1ABC JO21", snr_db: float = -15.0, stations: int = 6, passes: int = 2, seed: int = 1
+    text: str = "CQ Q1ABC JO21",
+    snr_db: float = -15.0,
+    stations: int = 6,
+    passes: int = 2,
+    seed: int = 1,
+    look: str = "second",
 ):
     """snr_db is your station's, in 2500 Hz. The others are up to 20 dB stronger."""
     rng = np.random.default_rng(int(seed))
@@ -59,7 +64,7 @@ def run(
         audio = slot(sent, snr_db, rng)
     except ValueError as error:
         return {"facts": [["Cannot send that", str(error)]]}
-    got = decode(audio, int(passes))
+    got = decode(audio, int(passes), closer=look != "one", ordered=2 if look == "ordered" else 0)
     heard = {d.text for d in got}
     facts = [
         ["Your message", "read" if text in heard else "not read"],
