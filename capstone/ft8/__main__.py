@@ -33,6 +33,9 @@ def main(argv=None):
     parser.add_argument("wav", nargs="?", help="a recording to read")
     parser.add_argument("--send", metavar="TEXT", help="write this message to the WAV file instead")
     parser.add_argument("--trials", type=int, default=50, help="slots per measurement")
+    parser.add_argument(
+        "--ordered", type=int, default=0, choices=(0, 1, 2), help="also search near words that do not check"
+    )
     args = parser.parse_args(argv)
 
     if args.send:
@@ -40,19 +43,25 @@ def main(argv=None):
             parser.error("say which WAV file to write")
         write(args.wav, slot([(args.send.upper(), 1500.0, 0.0, 0.0)], 30, np.random.default_rng(0)))
     elif args.wav:
-        for d in decode(read(args.wav)):
+        for d in decode(read(args.wav), ordered=args.ordered):
             print(f"{d.snr:+4.0f} dB {d.offset:+5.1f} s {d.frequency:6.0f} Hz  {d.text}")
     else:
+        ways = {
+            "one look": dict(closer=False),
+            "second look": {},
+            "ordered 2": dict(ordered=2),
+        }
         print("One station: fraction of slots read")
-        print(f"{'SNR in 2500 Hz':>15} {'read':>6}")
+        print(f"{'SNR in 2500 Hz':>15}" + "".join(f"{name:>13}" for name in ways))
         for db in (-16, -18, -19, -20, -21, -22):
-            good = 0
+            good = dict.fromkeys(ways, 0)
             for seed in range(args.trials):
                 rng = np.random.default_rng(seed)
                 at = (float(rng.uniform(300, 2700)), float(rng.uniform(-0.3, 0.8)))
                 audio = slot([("CQ Q1ABC JO21", *at, 0.0)], db, rng)
-                good += any(d.text == "CQ Q1ABC JO21" for d in decode(audio, 1))
-            print(f"{db:>12} dB {good / args.trials:6.2f}")
+                for name, way in ways.items():
+                    good[name] += any(d.text == "CQ Q1ABC JO21" for d in decode(audio, 1, **way))
+            print(f"{db:>12} dB" + "".join(f"{n / args.trials:13.2f}" for n in good.values()))
 
 
 if __name__ == "__main__":
