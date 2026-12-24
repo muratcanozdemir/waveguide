@@ -141,6 +141,12 @@ model it, and this one does not:
 These are better than a real receiver does, which also has errors in the orbits and clocks it
 is told, and reflections off the ground and buildings.
 
+## In real systems
+
+Most of the error in a real fix comes from the air, the satellites' clocks and reflections off
+buildings. A second frequency or corrections from a reference station remove much of it, tracking
+the carrier's phase reaches centimetres, and a Kalman filter with motion sensors bridges gaps.
+
 ## Testing
 
 The tests in `capstone/gpsfix/` check that each word survives and that any wrong bit is

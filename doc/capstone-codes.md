@@ -168,6 +168,12 @@ after it: at 1 dB it leaves more wrong bits than no code at all, though fewer wr
 The convolutional code here has only four states. Stronger ones, as used in real systems, do
 better, at a cost that doubles with every bit of memory.
 
+## In real systems
+
+Longer blocks come closer to the limit, at the price of delay. Real systems also match the code's
+rate to the channel, keep failed blocks and combine them with repeats, and use decoders in
+hardware that trade a fraction of a decibel for speed and power.
+
 ## Testing
 
 The tests in `capstone/codes/` check that LDPC words satisfy every check and that no two checks

@@ -144,6 +144,12 @@ Sound over noise, in dB, against the station's power over the noise in its 200 k
 Stereo costs about 17 dB of hiss. After FM demodulation the noise grows with the square of the
 frequency [4], and the difference channel sits far higher than the sum.
 
+## In real systems
+
+Reception improves most with the antenna. Real receivers also blend towards mono as the signal
+weakens, repair RDS bits with the check bits, and filter out strong neighbouring stations before
+the samples saturate.
+
 ## Testing
 
 The tests in `capstone/fm/` check that the two channels stay apart and the name arrives with a

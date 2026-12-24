@@ -148,6 +148,12 @@ unbiased estimate can have:
 | 10 dB | 0.047° | 0.045° |
 | 20 dB | 0.015° | 0.014° |
 
+## In real systems
+
+Real arrays must be calibrated: cables, mutual coupling between antennas and nearby metal shift the
+phases, and fine methods such as MUSIC suffer first. Averaging over time and placing arrays so that
+their bearings cross at wide angles improve the position.
+
 ## Testing
 
 The tests in `capstone/doa/` check that all three methods find well separated transmitters,

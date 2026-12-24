@@ -131,6 +131,12 @@ The uplink, with the phones' path losses spread over 20 dB:
 With control, distance costs next to nothing, and capacity is set by how many share the band.
 These are uncoded bits; a real system's codes correct error rates of a few per cent.
 
+## In real systems
+
+Real 3G systems add codes and interleaving, combine two or more base stations for a phone at a cell
+edge, adjust the power target until the block error rate is right, and can subtract strong users
+before decoding weak ones.
+
 ## Testing
 
 The tests in `capstone/cdma/` check that unused codes hear nothing, that the searcher finds

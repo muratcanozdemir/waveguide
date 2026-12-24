@@ -122,6 +122,12 @@ messages at 20 dB, in less and less time:
 
 A real aircraft repeats itself, so one lost message only delays what it said.
 
+## In real systems
+
+Range is set by line of sight: an antenna high up, a filter at 1090 MHz and an amplifier close to
+the antenna do most. Better decoders repair damaged bits, pull apart some overlapping messages, and
+networks of receivers cover each other's gaps.
+
 ## Testing
 
 The tests in `capstone/adsb/` decode published messages heard off the air [2] and get their

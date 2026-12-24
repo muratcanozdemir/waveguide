@@ -146,6 +146,12 @@ The gap to Shannon comes chiefly from the codes: the convolutional codes of the
 [adaptive link](capstone-adaptive.md) are several decibels short of those of the
 [codes capstone](capstone-codes.md), and the pilots here take a fifth of each frame.
 
+## In real systems
+
+Real stations predict the Doppler shift and the signal's strength from the satellite's
+published orbit, and only track what is left. DVB-S2's LDPC codes come much closer to Shannon's
+limit than the codes here, and a second station some kilometres away can sidestep a shower.
+
 ## Testing
 
 The tests in `capstone/satellite/` check the geometry against the orbit's period and the mask,

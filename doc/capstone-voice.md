@@ -154,6 +154,12 @@ The radio hop spoils whole packets, and the call goes from fine to useless withi
 The check bits are sent inverted. A receiver that hears only noise can decode a word of zeros,
 and a plain check sequence of a word of zeros is zero, so it would pass.
 
+## In real systems
+
+Real calls use codecs such as AMR or Opus, which change rate with the link and hide lost packets.
+They add error correction, stretch or shrink silences to adapt the playout delay, cancel echo, and
+give voice packets priority in queues.
+
 ## Testing
 
 The tests in `capstone/voice/` check the recursion against a direct solution, that synthesis

@@ -147,6 +147,12 @@ symbols together, and from deeper decoding of words that nearly check.
 as the grid square it also spells. Packing it the "right" way gave bits that no recording
 contained.
 
+## In real systems
+
+What real decoders add: more passes, ordered-statistics decoding of near misses, and using the calls
+already heard to guess the rest. On the radio side, a clock within a fraction of a second and a
+receiver that strong neighbours cannot overload matter most.
+
 ## Testing
 
 The tests in `capstone/ft8/` check the parity tables against the generator, that messages pack

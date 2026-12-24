@@ -154,6 +154,12 @@ Without compensation QPSK survives one span at most: $6 \times 10^{-4}$ at 80 km
 |---|---|---|---|---|---|
 | Bits wrong | 0 | $1.7 \times 10^{-4}$ | $1.4 \times 10^{-3}$ | $4.5 \times 10^{-3}$ | lost |
 
+## In real systems
+
+Deployed links gain most from strong soft-decision error correction and from constellation
+shaping, which sends the outer points less often. Fibre with less loss and a wider core, and
+Raman amplification along the span, lower the noise or the nonlinearity at the source.
+
 ## Testing
 
 The tests in `capstone/optical/` check the fibre's numbers: a pulse's spread against the
