@@ -151,7 +151,7 @@ A shower that is worst a minute after the highest point, with a 1 dB margin:
 | 6 dB | 2.28 GB, 0 lost | 3.59 GB, 0 | 3.59 GB, 0 | 3.21 GB, 8.7 % |
 | 10 dB | 2.07 GB, 9.4 % lost | 3.34 GB, 0 | 3.31 GB, 0.9 % | 2.93 GB, 10.9 % |
 
-With the short convolutional codes of the [adaptive link](capstone-adaptive.md) the same pass
+With the short convolutional codes that the [adaptive link](capstone-adaptive.md) also offers, the same pass
 carried 2.56 GB at a 1 dB margin, against 4.07 GB here. What still separates that from
 Shannon's limit is the codes' own shortfall at this length, the margin, the steps between one
 scheme and the next, square constellations and the pilots.

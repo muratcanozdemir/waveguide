@@ -19,6 +19,7 @@ touch the demo, so the first run takes a while. Each run simulates 100 blocks.
 <label>Average signal to noise <input type="range" name="snr_db" min="0" max="30" value="15"> <output></output> dB</label>
 <label>Channel changes <select name="doppler"><option value="0.001">very slowly</option><option value="0.01" selected>slowly</option><option value="0.05">quickly</option><option value="0.2">very quickly</option></select></label>
 <label>Scheme <select name="scheme"><option value="-1" selected>adaptive</option><option value="1">always QPSK 1/2</option><option value="3">always 16-QAM 1/2</option><option value="5">always 64-QAM 2/3</option></select></label>
+<label>Code <select name="code"><option value="ldpc" selected>LDPC</option><option value="conv">convolutional</option></select></label>
 <label>Retransmission <select name="harq"><option value="incremental" selected>incremental redundancy</option><option value="chase">Chase combining</option><option value="none">nothing combined</option></select></label>
 <label>Report is wrong by <input type="range" name="report_error_db" min="-6" max="6" value="0"> <output></output> dB</label>
 <label><input type="checkbox" name="outer_loop" checked> Outer loop</label>
@@ -165,10 +166,11 @@ choice of scheme until the measured block error rate is on target.
 
 ## Testing
 
-The tests in `capstone/adaptive/` check that each scheme fills a slot, that about one block in
-ten fails at each threshold, that HARQ rescues a fast scheme and incremental redundancy does
-better than Chase, that adapting beats each fixed scheme tried and stays below capacity, and
-that the outer loop brings failures back to the target.
+The tests in `capstone/adaptive/` check that each scheme fills a slot, that every extra bit is
+the sum it says it is, that about one block in ten fails at each threshold, that HARQ rescues a
+fast scheme and incremental redundancy does better than Chase, that adapting beats each fixed
+scheme tried and stays below capacity, that the LDPC codes carry more than the convolutional
+one, and that the outer loop brings failures back to the target.
 
 ## Assumptions and choices
 

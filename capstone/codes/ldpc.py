@@ -30,20 +30,21 @@ class Shape:
     rows: int = ROWS
     columns: int = COLUMNS
     degrees: tuple = DEGREES  # checks on each of the columns - rows information columns
+    block: int = BLOCK  # the side of a square: the code's length follows from it
 
     @property
     def k(self) -> int:
-        return (self.columns - self.rows) * BLOCK
+        return (self.columns - self.rows) * self.block
 
     @property
     def n(self) -> int:
-        return self.columns * BLOCK
+        return self.columns * self.block
 
 
 HALF = Shape()  # the code of the codes capstone: rate 1/2, 1024 bits
 
 
-def _closes_square(shifts, row: int, column: int, shift: int) -> bool:
+def _closes_square(shifts, row: int, column: int, shift: int, block: int) -> bool:
     """Would this shift join two bits to the same two checks?"""
     rows, columns = shifts.shape
     for other in range(columns):
@@ -52,7 +53,7 @@ def _closes_square(shifts, row: int, column: int, shift: int) -> bool:
         for below in range(rows):
             if below == row or shifts[below, column] < 0 or shifts[below, other] < 0:
                 continue
-            if (shift - shifts[row, other] + shifts[below, other] - shifts[below, column]) % BLOCK == 0:
+            if (shift - shifts[row, other] + shifts[below, other] - shifts[below, column]) % block == 0:
                 return True
     return False
 
@@ -74,8 +75,10 @@ def shifts(code: Shape = HALF):
     for column, degree in enumerate(code.degrees):
         rows = sorted(range(code.rows), key=lambda r: ((table[r] >= 0).sum(), rng.random()))[:degree]
         for row in rows:
-            choices = [s for s in rng.permutation(BLOCK) if not _closes_square(table, row, column, s)]
-            table[row, column] = choices[0]
+            order = rng.permutation(code.block)
+            choices = [s for s in order if not _closes_square(table, row, column, s, code.block)]
+            # Small squares can leave no choice: then one cycle of four is let in.
+            table[row, column] = choices[0] if choices else order[0]
     return table
 
 
@@ -88,7 +91,9 @@ def checks(code: Shape = HALF):
     rows = []
     for line in shifts(code):
         used = np.flatnonzero(line >= 0)
-        rows.append(np.stack([c * BLOCK + (np.arange(BLOCK) + line[c]) % BLOCK for c in used], axis=1))
+        rows.append(
+            np.stack([c * code.block + (np.arange(code.block) + line[c]) % code.block for c in used], axis=1)
+        )
     return tuple(rows)
 
 
@@ -102,13 +107,13 @@ def encode(bits, code: Shape = HALF):
     """The information bits followed by the parity bits."""
     table = shifts(code)
     first = code.columns - code.rows
-    information = np.asarray(bits, dtype=int).reshape(first, BLOCK)
+    information = np.asarray(bits, dtype=int).reshape(first, code.block)
     # What the information adds to each block row of checks.
-    sums = np.zeros((code.rows, BLOCK), int)
+    sums = np.zeros((code.rows, code.block), int)
     for row, column in zip(*np.nonzero(table[:, :first] >= 0), strict=True):
         sums[row] ^= np.roll(information[column], -table[row, column])
     # Adding all the rows cancels everything but the first parity block.
-    parity = np.zeros((code.rows, BLOCK), int)
+    parity = np.zeros((code.rows, code.block), int)
     parity[0] = np.bitwise_xor.reduce(sums, axis=0)
     # Then each row of the staircase gives the next block.
     parity[1] = sums[0] ^ np.roll(parity[0], -table[0, first])
@@ -123,15 +128,15 @@ def encode(bits, code: Shape = HALF):
 
 
 # ANCHOR: decode
-def decode(likelihood, iterations: int = 30, code: Shape = HALF):
+def propagate(likelihood, rows, iterations: int = 30):
     """Belief propagation: every check tells each of its bits what the others imply.
 
-    Returns the information bits, and how many checks failed after each iteration. It stops
-    as soon as none do.
+    rows is a list of arrays, each a row of the bit positions in some checks that share no
+    bit. Returns a decision on every bit, and how many checks failed after each iteration.
+    It stops as soon as none do.
     """
     # Inside, positive means 0, so that a parity check multiplies signs.
     total = -np.asarray(likelihood, dtype=float)
-    rows = checks(code)
     messages = [np.zeros(row.shape) for row in rows]
     history = []
     for _ in range(iterations):
@@ -146,10 +151,16 @@ def decode(likelihood, iterations: int = 30, code: Shape = HALF):
             sign = np.where(heard < 0, -1.0, 1.0)
             message[:] = SCALE * sign * sign.prod(axis=1, keepdims=True) * weakest
             total[row] = heard + message
-        history.append(failing((total < 0).astype(int), code))
+        history.append(int(sum(((total[row] < 0).sum(axis=1) % 2).sum() for row in rows)))
         if not history[-1]:
             break
-    return (total[: code.k] < 0).astype(int), history
+    return (total < 0).astype(int), history
+
+
+def decode(likelihood, iterations: int = 30, code: Shape = HALF):
+    """The information bits, and how many checks failed after each iteration."""
+    bits, history = propagate(likelihood, checks(code), iterations)
+    return bits[: code.k], history
 
 
 # ANCHOR_END: decode
