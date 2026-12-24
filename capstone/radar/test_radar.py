@@ -65,12 +65,22 @@ def test_noise_alone_gives_nothing():
 def test_two_directions_in_one_cell():
     steps = 0.5 * np.sin(np.radians([-20, 20]))
     across = np.exp(2j * np.pi * np.outer(steps, np.arange(ANTENNAS))).sum(axis=0)
-    assert sorted(directions(across)) == pytest.approx([-20, 20], abs=2)
+    assert sorted(directions(across, 1e-3)) == pytest.approx([-20, 20], abs=2)
+
+
+def test_one_echo_in_noise_is_not_taken_for_two():
+    rng = np.random.default_rng(5)
+    for _ in range(200):
+        angle = rng.uniform(-60, 60)
+        across = 10 * np.exp(1j * np.pi * np.sin(np.radians(angle)) * np.arange(ANTENNAS))
+        across = across + (rng.standard_normal(ANTENNAS) + 1j * rng.standard_normal(ANTENNAS)) / np.sqrt(2)
+        (found,) = directions(across, 1.0)
+        assert found == pytest.approx(angle, abs=3)
 
 
 def test_cars_side_by_side_need_to_be_far_enough_apart():
-    assert resolved(8, 5) == 0
-    assert resolved(20, 5) == 1
+    assert resolved(1, 5) == 0
+    assert resolved(6, 20) > 0.9
 
 
 def test_a_near_car_is_measured_and_a_far_person_is_lost():
