@@ -155,8 +155,8 @@ cars at 30 m are reported as two this often:
 
 | Phase error, standard deviation | 0° | 2° | 5° | 10° |
 |---|---|---|---|---|
-| Cars 3° apart | 0.82 | 0.65 | 0.45 | 0.26 |
-| Cars 6° apart | 0.95 | 0.91 | 0.79 | 0.69 |
+| Cars 3° apart | 0.89 | 0.69 | 0.44 | 0.24 |
+| Cars 6° apart | 1.00 | 0.96 | 0.85 | 0.69 |
 
 The errors did not make one car look like two.
 
