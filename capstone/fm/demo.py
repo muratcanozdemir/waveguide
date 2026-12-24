@@ -11,7 +11,7 @@ import wave
 
 import numpy as np
 
-from fm.receiver import receive
+from fm.receiver import REPAIR, receive
 from fm.station import AUDIO_DOWN, AUDIO_RATE, IQ_RATE, MPX_RATE, filtered, modulate, multiplex, on_air
 
 SECONDS = 1.0
@@ -66,22 +66,25 @@ def run(
     neighbour: float = 20.0,
     stereo: bool = True,
     seed: int = 1,
+    blend: bool = True,
+    repair: bool = True,
 ):
     left, right = tune(LEFT), tune(RIGHT)
     signal = modulate(multiplex(left, right, name, pilot=stereo))
     beside = None if neighbour < 0 else neighbour
     iq = on_air(signal, np.random.default_rng(int(seed)), cnr_db, 1000 * error_khz, beside)
-    got = receive(iq)
+    got = receive(iq, blend=bool(blend), repair=REPAIR if repair else 0)
 
     mono = (left + right) / 2
     radio = spectrum(iq, -IQ_RATE / 2, IQ_RATE / 2 - 1000, IQ_RATE)
     facts = [
         ["Station", got.name if got.groups else "no name heard"],
-        ["RDS groups that checked", str(got.groups)],
+        ["RDS groups read", str(got.groups)],
         ["Pilot", f"{got.pilot:.3f}: stereo" if got.stereo else "none: mono"],
         ["Sound over noise, both ears together", f"{hiss_db((got.left + got.right) / 2, mono):.0f} dB"],
     ]
     if got.stereo:
+        facts.append(["Stereo used", f"{got.blend:.0%}"])
         facts.append(["Sound over noise, left ear in stereo", f"{hiss_db(got.left, left):.0f} dB"])
     return {
         "audio": [{"title": "Left and right, as received", "wav": wav(got.left, got.right)}],

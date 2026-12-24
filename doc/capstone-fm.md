@@ -19,6 +19,8 @@ while. Each run simulates one second.
 <label>Radio is tuned off by <input type="range" name="error_khz" min="-20" max="20" value="3"> <output></output> kHz</label>
 <label>Station 200 kHz above <select name="neighbour"><option value="-1">none</option><option value="0">as strong</option><option value="20" selected>20 dB stronger</option></select></label>
 <label><input type="checkbox" name="stereo" checked> Sent in stereo</label>
+<label><input type="checkbox" name="blend" checked> Turn towards mono when weak</label>
+<label><input type="checkbox" name="repair" checked> Mend the name's wrong bits</label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
 <span class="demo-presets">Try:
@@ -126,36 +128,74 @@ words in order, and then it knows both where it is and that what it reads is rig
 {{#include ../capstone/fm/rds.py:blocks}}
 ```
 
+## Mending bits
+
+The check bits can do more than check. What is left over when they disagree, the **syndrome**,
+depends only on which bits are wrong, and every run of one or two wrong bits leaves a syndrome
+of its own [5]. Two is the run that matters here: in differential coding one bit heard wrongly
+spoils two. The places of the blocks are still found from blocks that check as they are:
+
+```python
+{{#include ../capstone/fm/rds.py:repair}}
+```
+
+Longer runs could be mended too, but then more of what is really noise finds an explanation.
+
+## Turning towards mono
+
+Most of the hiss in stereo comes in with the difference channel. A receiver can use less of it
+as the signal weakens, which trades the distance between the ears for quiet. The strength is
+read from a part of the band that the station leaves empty:
+
+```python
+{{#include ../capstone/fm/receiver.py:blend}}
+```
+
 ## What it does
 
 Sound over noise, in dB, against the station's power over the noise in its 200 kHz channel
-(CNR). The last column is the fraction of one-second recordings that gave the whole name:
+(CNR), with all of the difference channel used. The last columns are the fraction of one-second
+recordings that gave the whole name, first from blocks that checked, then with mending, and the
+fraction in which mending put a wrong letter in it:
 
-| CNR | Mono | Stereo | Name heard |
-|---|---|---|---|
-| 8 dB | 32 | 17 | 0.00 |
-| 10 dB | 35 | 19 | 0.00 |
-| 12 dB | 37 | 21 | 0.40 |
-| 15 dB | 40 | 24 | 0.90 |
-| 20 dB | 45 | 29 | 1.00 |
-| 30 dB | 51 | 34 | 1.00 |
-| 40 dB | 53 | 36 | 1.00 |
+| CNR | Mono | Stereo | Name | Name, mended | A wrong letter |
+|---|---|---|---|---|---|
+| 8 dB | 32 | 17 | 0.00 | 0.00 | 0.03 |
+| 10 dB | 35 | 19 | 0.00 | 0.26 | 0.08 |
+| 11 dB | 36 | 20 | 0.05 | 0.83 | 0.02 |
+| 12 dB | 37 | 21 | 0.34 | 1.00 | 0.00 |
+| 15 dB | 40 | 24 | 0.99 | 1.00 | 0.00 |
+| 20 dB | 45 | 29 | 1.00 | 1.00 | 0.00 |
+| 30 dB | 51 | 34 | 1.00 | 1.00 | 0.00 |
+| 40 dB | 53 | 36 | 1.00 | 1.00 | 0.00 |
 
 Stereo costs about 17 dB of hiss. After FM demodulation the noise grows with the square of the
 frequency [4], and the difference channel sits far higher than the sum.
 
+**Blending** takes some of that back. The hiss heard while nothing is sent, in dB under a full
+tone, and how far one ear stays above what leaks into it from the other:
+
+| CNR | Stereo | Blended | Stereo used | Separation |
+|---|---|---|---|---|
+| 8 dB | 17 | 27 | 31% | 6 dB |
+| 10 dB | 20 | 25 | 53% | 10 dB |
+| 12 dB | 22 | 24 | 74% | 17 dB |
+| 15 dB | 25 | 25 | 100% | full |
+| 20 dB | 30 | 30 | 100% | full |
+
 ## In real systems
 
-Reception improves most with the antenna. Real receivers also blend towards mono as the signal
-weakens, repair RDS bits with the check bits, and filter out strong neighbouring stations before
+Reception improves most with the antenna. Real receivers change the blend smoothly as they
+move, often cut only the treble of the difference channel first, and filter out strong neighbouring stations before
 the samples saturate.
 
 ## Testing
 
 The tests in `capstone/fm/` check that the two channels stay apart and the name arrives with a
 tuning error, a much stronger neighbour and noise, that without a pilot both ears get the sum,
-that the name is read from bits starting anywhere, and that a wrong bit loses only its own
-group.
+that a weak station is turned towards mono, that short runs of wrong bits are mended and noise is
+not, that the name is read from bits starting anywhere, and that an unmended wrong bit loses only
+its own group.
 
 ## Assumptions and choices
 
@@ -168,8 +208,7 @@ group.
 
 ## Not implemented
 
-- Correcting wrong RDS bits, which the check bits could do.
-- Blending from stereo to mono as the signal weakens.
+- A blend that differs from one pitch to another.
 - A stream that goes on: scanning, gain control and clock recovery.
 - Samples straight from a radio. A [recording](capstone-recordings.md) of a real station is decoded.
 
@@ -179,3 +218,4 @@ group.
 2. ITU-R Recommendation BS.450, *Transmission standards for FM sound broadcasting at VHF*.
 3. IEC 62106, *Radio data system (RDS)*.
 4. A. B. Carlson and P. B. Crilly, *Communication Systems*, 5th ed., McGraw-Hill, 2010.
+5. T. Kasami, "A decoding procedure for multiple-error-correcting cyclic codes", *IEEE Transactions on Information Theory*, vol. 10, pp. 134–138, 1964. [doi:10.1109/TIT.1964.1053649](https://doi.org/10.1109/TIT.1964.1053649)

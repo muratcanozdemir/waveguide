@@ -41,17 +41,33 @@ def encode_name(name: str, pi: int = 0x54A8):
     return np.array(bits)
 
 
-def read_groups(bits) -> list[tuple[int, int, int, int]]:
-    """Every run of 104 bits whose four blocks all check, as their four data words."""
+def _value(bits) -> int:
+    value = 0
+    for bit in bits:
+        value = value << 1 | bit
+    return value
+
+
+def syndrome(received: int, offset: int) -> int:
+    """Zero for a block that checks; otherwise it depends only on which bits are wrong."""
+    return crc(received >> 10) ^ offset ^ (received & 0x3FF)
+
+
+def read_groups(bits, repair: int = 0) -> list[tuple[int, int, int, int]]:
+    """The groups in a run of bits, as their four data words.
+
+    repair is the longest run of wrong bits that may be put right in a block; 0 takes only
+    groups whose four blocks all check.
+    """
     bits = [int(b) for b in bits]
+    if repair:
+        return _repaired_groups(bits, repair)
     groups, at = [], 0
     while at + GROUP <= len(bits):
         words = []
         for k, offset in enumerate(OFFSETS):
-            value = 0
-            for bit in bits[at + k * BLOCK : at + (k + 1) * BLOCK]:
-                value = value << 1 | bit
-            if crc(value >> 10) ^ offset != value & 0x3FF:
+            value = _value(bits[at + k * BLOCK : at + (k + 1) * BLOCK])
+            if syndrome(value, offset):
                 break
             words.append(value >> 10)
         if len(words) == 4:
@@ -63,6 +79,61 @@ def read_groups(bits) -> list[tuple[int, int, int, int]]:
 
 
 # ANCHOR_END: blocks
+
+
+# ANCHOR: repair
+def bursts(longest: int) -> dict[int, int]:
+    """The wrong bits that each syndrome points to, for runs of up to longest bits."""
+    table = {}
+    for length in range(1, longest + 1):
+        # A run of this length starts and ends with a wrong bit.
+        for inside in range(1 << max(length - 2, 0)):
+            pattern = 1 if length == 1 else 1 << (length - 1) | inside << 1 | 1
+            for shift in range(BLOCK - length + 1):
+                table.setdefault(syndrome(pattern << shift, 0), pattern << shift)
+    return table
+
+
+def _repaired_groups(bits, repair: int):
+    """Find the blocks' places from those that check, then mend the others.
+
+    Once the places are known, each block is known by its offset word, and its syndrome says
+    which few bits would explain it. At least two blocks must check as they are, or a
+    stretch of noise would be mended into messages.
+    """
+
+    def block_at(at):
+        return _value(bits[at : at + BLOCK])
+
+    def clean(start):
+        return sum(
+            not syndrome(block_at(at + k * BLOCK), offset)
+            for at in range(start, len(bits) - GROUP + 1, GROUP)
+            for k, offset in enumerate(OFFSETS)
+        )
+
+    start = max(range(GROUP), key=clean)
+    if clean(start) < 2:
+        return []
+    table, groups = bursts(repair), []
+    for at in range(start, len(bits) - GROUP + 1, GROUP):
+        words, mended = [], 0
+        for k, offset in enumerate(OFFSETS):
+            value = block_at(at + k * BLOCK)
+            wrong = syndrome(value, offset)
+            if wrong:
+                if wrong not in table:
+                    break
+                value ^= table[wrong]
+                mended += 1
+            words.append(value >> 10)
+        if len(words) == 4:
+            groups.append((mended, tuple(words)))
+    # The most mended first, so that what needed less mending has the last word.
+    return [words for _, words in sorted(groups, key=lambda g: -g[0])]
+
+
+# ANCHOR_END: repair
 
 
 def read_name(groups) -> str:
