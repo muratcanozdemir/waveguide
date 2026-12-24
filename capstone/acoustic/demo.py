@@ -11,7 +11,7 @@ import wave
 
 import numpy as np
 
-from acoustic.link import hear, play
+from acoustic.link import converse
 from acoustic.passband import FS
 from acoustic.room import room
 
@@ -46,11 +46,18 @@ def run(
     clock_ppm: float = 0.0,
     repeat: int = 1,
     seed: int = 1,
+    rounds: int = 0,
 ):
     data = str(message).encode("utf-8")[:LIMIT]
-    sent = play(data, int(repeat))
-    heard = room(sent, np.random.default_rng(int(seed)), snr_db, reverb_ms / 1000, clock_ppm=clock_ppm)
-    got = hear(heard)
+    rng = np.random.default_rng(int(seed))
+    recorded = []
+
+    def channel(audio):
+        recorded.append(room(audio, rng, snr_db, reverb_ms / 1000, clock_ppm=clock_ppm))
+        return recorded[-1]
+
+    got, turns = converse(data, channel, int(rounds), int(repeat))
+    sent, heard = turns[0], recorded[0]
 
     picture = spectrogram(heard)
     if got.data is not None:
@@ -69,5 +76,10 @@ def run(
                 "pixels": base64.b64encode(picture.tobytes()).decode("ascii"),
             }
         ],
-        "facts": [["Received", outcome], ["Length of the sound", f"{len(sent) / FS:.1f} s"]],
+        "facts": [
+            ["Received", outcome],
+            ["Times sent again", str(len(recorded) // 2 if got.total else len(turns) - 1)],
+            ["Clock error corrected for", f"{got.clock_ppm:+.0f} ppm"],
+            ["Length of the sound, all turns", f"{sum(map(len, turns)) / FS:.1f} s"],
+        ],
     }

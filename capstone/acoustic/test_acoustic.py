@@ -5,7 +5,8 @@ from scipy.signal import resample_poly
 
 from acoustic import FS, hear, play
 from acoustic.__main__ import main, read_wav, write_wav
-from acoustic.packets import BITS, PAYLOAD, parse, split
+from acoustic.link import ask, converse, hear_request
+from acoustic.packets import BITS, PAYLOAD, parse, parse_request, request, split
 from acoustic.passband import to_audio, to_baseband
 from acoustic.room import room
 
@@ -73,11 +74,68 @@ def test_the_file_survives_a_room(conditions):
     assert got.total == 5 and got.missing == []
 
 
+@pytest.mark.parametrize("ppm", [300, -600, 1000])
+def test_a_clock_error_is_found_and_undone(ppm):
+    got = hear(room(play(DATA), rng(), clock_ppm=ppm))
+    assert got.data == DATA
+    assert abs(got.clock_ppm - ppm) <= 250
+
+
+def test_a_request_names_its_packets_and_is_not_taken_for_one():
+    bits = request([3, 700])
+    assert parse_request(bits) == [3, 700]
+    assert parse(bits) is None
+    assert parse_request(split(DATA)[0]) is None
+    assert hear_request(room(ask([0, 4]), rng(), clock_ppm=400)) == [0, 4]
+    assert hear_request(np.zeros(FS)) is None
+
+
+def test_only_what_is_missing_is_sent_again():
+    turns = []
+
+    def channel(audio):
+        turns.append(len(audio))
+        heard = audio.copy()
+        if len(turns) == 1:
+            fifth = len(audio) // 5
+            heard[2 * fifth : 3 * fifth] = 0  # the third packet is drowned out
+        return room(heard, rng())
+
+    got, sent = converse(DATA, channel)
+    assert got.data == DATA
+    assert len(sent) == 3 and len(sent[2]) < 0.3 * len(sent[0])
+
+
+def test_when_nothing_is_heard_the_whole_file_is_sent_again():
+    turns = []
+
+    def channel(audio):
+        turns.append(len(audio))
+        return np.zeros(FS) if len(turns) == 1 else room(audio, rng())
+
+    got, sent = converse(DATA, channel)
+    assert got.data == DATA and len(sent) == 2 and len(sent[0]) == len(sent[1])
+
+
+def test_the_command_asks_and_answers(tmp_path):
+    source, first, request_, second, copy = (tmp_path / n for n in ("in", "1.wav", "ask.wav", "2.wav", "out"))
+    source.write_bytes(DATA)
+    audio = play(DATA)
+    fifth = len(audio) // 5
+    audio[2 * fifth : 3 * fifth] = 0
+    write_wav(first, audio)
+    assert main(["receive", str(first), str(copy), "--ask", str(request_)]) == 1
+    assert main(["send", str(source), str(second), "--answer", str(request_)]) == 0
+    assert main(["receive", str(first), str(second), str(copy)]) == 0
+    assert copy.read_bytes() == DATA
+    assert main(["send", str(source), str(second), "--answer", str(first)]) == 1
+
+
 def test_an_empty_file_arrives():
     assert hear(room(play(b""), rng())).data == b""
 
 
-@pytest.mark.parametrize("conditions", [dict(reverb_s=0.05), dict(clock_ppm=1000)], ids=str)
+@pytest.mark.parametrize("conditions", [dict(reverb_s=0.05), dict(clock_ppm=3000)], ids=str)
 def test_too_much_echo_or_clock_error_is_reported_not_guessed(conditions):
     got = hear(room(play(DATA), rng(), **conditions))
     assert got.data is None

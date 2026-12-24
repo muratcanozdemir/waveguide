@@ -41,3 +41,33 @@ def parse(bits) -> tuple[int, int, bytes] | None:
 
 
 # ANCHOR_END: packets
+
+
+# ANCHOR: request
+ASKED = PAYLOAD // 2  # numbers that one request can name
+
+
+def request(missing) -> np.ndarray:
+    """The bits of a packet that asks for others again.
+
+    It is told apart from the file's packets by saying that there are none.
+    """
+    named = list(missing)[:ASKED]
+    body = _HEADER.pack(0, 0, len(named)) + struct.pack(f">{len(named)}H", *named).ljust(PAYLOAD, b"\0")
+    packet = np.frombuffer(body + _CHECK.pack(zlib.crc32(body)), np.uint8)
+    return np.unpackbits(packet).astype(int)
+
+
+def parse_request(bits) -> list[int] | None:
+    """The numbers a request names, or None if these are not the bits of a whole request."""
+    packet = np.packbits(np.asarray(bits, dtype=np.uint8)).tobytes()
+    body, check = packet[: -_CHECK.size], packet[-_CHECK.size :]
+    if _CHECK.unpack(check)[0] != zlib.crc32(body):
+        return None
+    _, total, used = _HEADER.unpack(body[: _HEADER.size])
+    if total or used > ASKED:
+        return None
+    return list(struct.unpack(f">{used}H", body[_HEADER.size : _HEADER.size + 2 * used]))
+
+
+# ANCHOR_END: request

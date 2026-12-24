@@ -10,7 +10,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 
-from acoustic.link import hear, play
+from acoustic.link import ask, hear, hear_request, play
 from acoustic.passband import FS
 from acoustic.room import room
 
@@ -39,9 +39,11 @@ def main(argv=None):
     send.add_argument("file", type=Path)
     send.add_argument("wav", type=Path)
     send.add_argument("--repeat", type=int, default=1, help="times to send it")
-    receive = commands.add_parser("receive", help="recover the file from a WAV recording")
-    receive.add_argument("wav", type=Path)
+    send.add_argument("--answer", type=Path, help="a recording of a request: send only what it names")
+    receive = commands.add_parser("receive", help="recover the file from WAV recordings")
+    receive.add_argument("wav", type=Path, nargs="+", help="recordings, the first transmission first")
     receive.add_argument("file", type=Path)
+    receive.add_argument("--ask", type=Path, help="if packets are missing, write a request for them here")
     demo = commands.add_parser("demo", help="send some text through a simulated room")
     demo.add_argument("--snr", type=float, default=25.0, help="dB")
     demo.add_argument("--reverb", type=float, default=0.004, help="seconds")
@@ -49,23 +51,34 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.command == "send":
-        audio = play(args.file.read_bytes(), args.repeat)
+        only = None
+        if args.answer:
+            only = hear_request(read_wav(args.answer))
+            if only is None:
+                print("failed: no request was readable", file=sys.stderr)
+                return 1
+        audio = play(args.file.read_bytes(), args.repeat, only)
         write_wav(args.wav, audio)
         print(f"{args.wav}: {len(audio) / FS:.1f} s of audio")
         return 0
 
     if args.command == "receive":
-        audio = read_wav(args.wav)
+        got = None
+        for path in args.wav:
+            got = hear(read_wav(path), got and got.parts, got.total if got else 0)
     else:
         text = b"Waves carry this sentence across a simulated room. " * 8
         sent = play(text)
         audio = room(sent, np.random.default_rng(args.seed), args.snr, args.reverb)
         print(f"sent {len(text)} bytes in {len(sent) / FS:.1f} s of audio")
+        got = hear(audio)
 
-    got = hear(audio)
     if got.data is None:
         lost = f"packets {got.missing} of {got.total}" if got.total else "no packet was readable"
         print(f"failed: {lost}", file=sys.stderr)
+        if args.command == "receive" and args.ask and got.total:
+            write_wav(args.ask, ask(got.missing))
+            print(f"{args.ask}: play this to the sender", file=sys.stderr)
         return 1
     if args.command == "receive":
         args.file.write_bytes(got.data)
