@@ -1,7 +1,18 @@
 import numpy as np
 import pytest
 
-from chirp.link import chirp, dechirp, decode, encode, impair, payload_symbols, receive, synchronise, transmit
+from chirp.link import (
+    chirp,
+    dechirp,
+    decode,
+    decode_soft,
+    encode,
+    impair,
+    payload_symbols,
+    receive,
+    synchronise,
+    transmit,
+)
 
 TEXT = bytes(range(20))
 
@@ -50,8 +61,21 @@ def test_frames_arrive_from_below_the_noise():
 
 
 def test_a_higher_spreading_factor_reaches_further():
-    lost = [sum(not receive(heard(sf, -14, 5, 99, s), len(TEXT), sf).ok for s in range(20)) for sf in (8, 10)]
+    lost = [sum(not receive(heard(sf, -15, 5, 99, s), len(TEXT), sf).ok for s in range(20)) for sf in (8, 10)]
     assert lost[0] > 15 and lost[1] == 0
+
+
+def test_soft_decisions_read_what_was_sent():
+    for sf in (7, 10):
+        lines = np.abs(np.stack([dechirp(chirp(v, sf), sf)[0] for v in encode(TEXT, sf)]))
+        assert decode_soft(lines, len(TEXT), sf) == (TEXT, True)
+
+
+def test_soft_decisions_lose_fewer_frames_than_hard_ones():
+    def lost(soft):
+        return sum(not receive(heard(8, -12.5, 5, 99, s), len(TEXT), 8, soft=soft).ok for s in range(60))
+
+    assert lost(True) < 0.6 * lost(False)
 
 
 def test_noise_alone_fails_the_checksum():

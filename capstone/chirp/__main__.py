@@ -16,14 +16,14 @@ def main(argv=None):
     parser.add_argument("--frames", type=int, default=200, help="frames per measurement")
     args = parser.parse_args(argv)
 
-    def lost(sf, snr_db, coded=True, ideal=False):
+    def lost(sf, snr_db, coded=True, ideal=False, soft=True):
         failed = 0
         for seed in range(args.frames):
             rng = np.random.default_rng(seed)
             delay, cfo = int(rng.integers(0, 4 * 2**sf)), float(rng.uniform(-20, 20))
             samples = impair(transmit(DATA, sf, coded), sf, snr_db, cfo, delay, rng)
             known = {"start": delay, "cfo": cfo} if ideal else {}
-            failed += not receive(samples, len(DATA), sf, coded, **known).ok
+            failed += not receive(samples, len(DATA), sf, coded, soft=soft, **known).ok
         return failed / args.frames
 
     factors = (7, 8, 9, 10)
@@ -34,10 +34,10 @@ def main(argv=None):
         print(f"{db:>3} dB " + " ".join(f"{lost(sf, db):5.2f}" for sf in factors))
 
     print("\nSF8: what the code and synchronisation cost")
-    print(f"{'SNR':>6} {'coded':>6} {'uncoded':>8} {'coded, told the timing and offset':>34}")
-    for db in (-13, -12, -11, -10):
-        uncoded, told = lost(8, db, coded=False), lost(8, db, ideal=True)
-        print(f"{db:>3} dB {lost(8, db):6.2f} {uncoded:8.2f} {told:34.2f}")
+    print(f"{'SNR':>6} {'soft':>5} {'hard':>5} {'uncoded':>8} {'soft, told the timing and offset':>33}")
+    for db in (-14, -13, -12, -11, -10):
+        hard, uncoded = lost(8, db, soft=False), lost(8, db, coded=False)
+        print(f"{db:>3} dB {lost(8, db):5.2f} {hard:5.2f} {uncoded:8.2f} {lost(8, db, ideal=True):33.2f}")
 
     print("\nTime on air at 125 kHz")
     for sf in factors:
