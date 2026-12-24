@@ -16,8 +16,9 @@ touch the demo, so the first run takes a while.
 <label>Message <input type="text" name="message" maxlength="64" value="Hello from the waveguide!"></label>
 <label>Signal to noise <input type="range" name="snr_db" min="-5" max="35" value="25"> <output></output> dB</label>
 <label>Echoes die in <input type="range" name="reverb_ms" min="1" max="30" value="4"> <output></output> ms</label>
-<label>Recorder clock off by <input type="range" name="clock_ppm" min="0" max="500" step="25" value="0"> <output></output> ppm</label>
+<label>Recorder clock off by <input type="range" name="clock_ppm" min="0" max="1000" step="25" value="0"> <output></output> ppm</label>
 <label>Send it <select name="repeat"><option value="1" selected>once</option><option value="2">twice</option><option value="3">three times</option></select></label>
+<label>Ask again for what is missing <select name="rounds"><option value="0" selected>never</option><option value="1">once</option><option value="3">up to three times</option></select></label>
 <label>Room number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
 </form>
@@ -55,7 +56,15 @@ and receive that:
 
 ```sh
 uv run python -m acoustic send notes.txt message.wav
-uv run python -m acoustic receive recording.wav notes-copy.txt
+uv run python -m acoustic receive recording.wav notes-copy.txt --ask request.wav
+```
+
+If packets are missing, play `request.wav` back to the sender, record it there, and answer with
+only those. Then give the receiver both recordings:
+
+```sh
+uv run python -m acoustic send notes.txt again.wav --answer request-heard.wav
+uv run python -m acoustic receive recording.wav recording2.wav notes-copy.txt
 ```
 
 ## Onto a carrier
@@ -79,8 +88,29 @@ believed.
 {{#include ../capstone/acoustic/packets.py:packets}}
 ```
 
-Short packets also limit the harm from two clocks that disagree. A recorder that runs slightly
-fast slides against the transmitter, and each new packet's preamble starts afresh.
+## Two clocks
+
+A recorder whose clock runs slightly fast or slow stretches the sound, and the modem's symbols
+slide out from under it. The receiver does not measure the error. It reads the recording as it
+is, then resampled for one clock error after another, and each packet's CRC says when one is
+right [1]:
+
+```python
+{{#include ../capstone/acoustic/link.py:drift}}
+```
+
+## Asking again
+
+The receiver can say what it lacks, in a packet of its own that names the numbers, and the
+sender sends only those. This is **selective repeat** [2]:
+
+```python
+{{#include ../capstone/acoustic/packets.py:request}}
+```
+
+```python
+{{#include ../capstone/acoustic/link.py:again}}
+```
 
 ## Finding the packets
 
@@ -111,9 +141,21 @@ at their defaults: 25 dB of signal over noise, 4 ms of reverberation, no clock e
 |---|---|---|---|
 | Lost, sent once | none | 0.20 | 0.39 |
 
-| Clock error | 0–100 ppm | 200 ppm | 300 ppm | 500 ppm |
-|---|---|---|---|---|
-| Lost | none | 0.02 | 0.50 | all |
+With no correction, 300 ppm lost half the packets and 500 ppm all of them. Resampling loses none
+from −800 to 1000 ppm.
+
+Asking again, up to three times, in 30 rooms with a file of 10 packets. The last column is the
+time on the air against sending once:
+
+| Condition | File arrives, sent once | With asking again | Time on the air |
+|---|---|---|---|
+| 5 dB | 0.83 | 0.93 | 1.3 |
+| 2 dB | 0.10 | 0.40 | 2.9 |
+| 8 ms echo | 0.77 | 0.73 | 1.7 |
+| 16 ms echo | 0.40 | 0.47 | 2.6 |
+
+Against noise it helps, because the noise is new each time. Against echo it hardly does: the
+room is the same, and the same packet, sent the same way, is spoiled the same way.
 
 The rate is about 1.8 kbit/s: 1 KB takes about five seconds.
 
@@ -125,25 +167,30 @@ instead of 0.20.
 
 ## In real systems
 
-Between real devices the sample clocks differ, so a good receiver measures the drift and resamples.
-It also listens to the room first and leaves out the frequencies that the loudspeaker, microphone
-or echoes spoil, and asks again for packets that fail.
+A good receiver measures the drift from the signal and follows it as it changes, instead of
+trying rates one by one. It also listens to the room first and leaves out the frequencies that the
+loudspeaker, microphone or echoes spoil.
 
 ## Testing
 
 The tests in `capstone/acoustic/` send files through the simulated room with noise, echo, a
 quiet microphone and clock error; read back 8-bit, 44.1 kHz and stereo recordings; drown out
-one packet; and check that silence, noise and hopeless conditions are reported as failures.
+one packet, ask for it again and get it; find and undo clock errors; and check that silence, noise and hopeless conditions are reported as failures.
 
 ## Assumptions and choices
 
 - QPSK with the rate 1/2 code, a 64-point FFT at 6 kHz and a 32-sample prefix.
-- Two computers' clocks are within about 100 parts per million.
+- Two computers' clocks are within 1000 parts per million, and the difference does not change
+  during a recording.
 - The whole recording is available before decoding starts.
 
 ## Not implemented
 
 - Live playing and recording: it reads and writes WAV files.
-- Resampling to correct the clock error.
-- A way for the receiver to ask for a lost packet again.
+- Sending a spoiled packet in a different form the next time, or adding up the copies.
 - Adapting the rate to the room.
+
+## References
+
+1. F. M. Gardner, "Interpolation in digital modems. I. Fundamentals", *IEEE Transactions on Communications*, vol. 41, pp. 501–507, 1993. [doi:10.1109/26.221081](https://doi.org/10.1109/26.221081)
+2. S. Lin, D. J. Costello and M. J. Miller, "Automatic-repeat-request error-control schemes", *IEEE Communications Magazine*, vol. 22, no. 12, pp. 5–17, 1984. [doi:10.1109/MCOM.1984.1091865](https://doi.org/10.1109/MCOM.1984.1091865)
