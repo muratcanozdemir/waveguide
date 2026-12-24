@@ -24,20 +24,30 @@ class Path:
     shortener: np.ndarray | None
     start: int
     prefix: int
+    window: int
 
 
 def connect(
-    channel: modem.Line, band: str = "ADSL2+", teq: bool = True, prefix: int = modem.PREFIX, seed: int = 1
+    channel: modem.Line,
+    band: str = "ADSL2+",
+    teq: bool = True,
+    prefix: int = modem.PREFIX,
+    seed: int = 1,
+    window: int = modem.WINDOW,
 ):
+    """The window gets at most half the prefix: the echo must fit what is left."""
+    window = min(window, prefix // 2)
+    echo_free = prefix - window
     response = modem.impulse_response(channel)
     shortener = None
     if teq:
         quiet = modem.noise(1 << 16, channel, np.random.default_rng(seed + 1000))
-        shortener, _ = modem.shortening_filter(response, quiet, prefix)
-        start = modem.best_start(np.convolve(response, shortener), prefix)
+        shortener, _ = modem.shortening_filter(response, quiet, echo_free)
+        start = modem.best_start(np.convolve(response, shortener), echo_free)
     else:
-        start = modem.best_start(response, prefix)
-    return Path(channel, modem.TONES[band], response, shortener, start, prefix)
+        start = modem.best_start(response, echo_free)
+    # The echo starts where the window does; the FFT's own samples follow it.
+    return Path(channel, modem.TONES[band], response, shortener, start, prefix, window)
 
 
 def carry(path: Path, values, rng):
@@ -52,7 +62,7 @@ def carry(path: Path, values, rng):
     got = got + modem.noise(length, path.channel, rng)
     if path.shortener is not None:
         got = np.convolve(got, path.shortener)[:length]
-    return modem.demodulate(got, symbols, path.start, path.prefix)[:, path.tones]
+    return modem.demodulate(got, symbols, path.start, path.prefix, path.window)[:, path.tones]
 
 
 # ANCHOR: train

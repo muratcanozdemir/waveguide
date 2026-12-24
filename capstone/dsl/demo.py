@@ -24,10 +24,12 @@ def run(
     margin_db: float = 6.0,
     station: bool = False,
     seed: int = 1,
+    window: bool = True,
 ):
     """station comes on the air after the modems have trained."""
     channel = modem.Line(float(km), float(tap_m) / 1000, int(disturbers))
-    path = connect(channel, band, bool(teq), int(prefix), int(seed))
+    taper = modem.WINDOW if window else 0
+    path = connect(channel, band, bool(teq), int(prefix), int(seed), taper)
     rng = np.random.default_rng(int(seed))
     gains, gain = train(path, rng)
     gap_db = GAP_DB + margin_db - CODING_GAIN_DB

@@ -8,7 +8,8 @@ modem, on a model of the copper, its crosstalk and its noise.
 ## Try it
 
 Lengthen the line and watch the high tones die. Cut the cyclic prefix without the shortening
-filter, or let a broadcast station come on after the modems have trained. Python is downloaded
+filter, or let a broadcast station come on after the modems have trained, with the receive
+window and without. Python is downloaded
 when you first touch the demo, so the first run takes a while.
 
 <link rel="stylesheet" href="demo/demo.css">
@@ -20,6 +21,7 @@ when you first touch the demo, so the first run takes a while.
 <label>Band <select name="band"><option value="ADSL">ADSL, to 1.1 MHz</option><option value="ADSL2+" selected>ADSL2+, to 2.2 MHz</option></select></label>
 <label><input type="checkbox" name="teq" checked> Shortening filter (TEQ)</label>
 <label>Cyclic prefix <input type="range" name="prefix" min="0" max="128" step="8" value="64"> <output></output> samples</label>
+<label><input type="checkbox" name="window" checked> Receive window</label>
 <label>Noise margin <input type="range" name="margin_db" min="0" max="12" value="6"> <output></output> dB</label>
 <label><input type="checkbox" name="station"> A station comes on the air after training</label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
@@ -40,7 +42,7 @@ when you first touch the demo, so the first run takes a while.
 ```text
  bits ─▶ QAM on each tone ─▶ inverse FFT ─▶ cyclic prefix ─▶ copper ─▶ + crosstalk, noise
                  ▲                                                              │
-            bit table ◀── SNR of each tone ◀── FFT ◀── drop prefix ◀── TEQ ◀────┘
+            bit table ◀── SNR of each tone ◀── FFT ◀── window ◀────── TEQ ◀────┘
                                                  │
                                      one complex gain per tone ─▶ bits
 ```
@@ -123,6 +125,22 @@ gathers the echo into the prefix's length [6]:
 {{#include ../capstone/dsl/modem.py:teq}}
 ```
 
+## Interference from outside
+
+Cutting a symbol out of the received samples with square edges is kind to the modem's own tones,
+which repeat in the prefix, and unkind to anything else: a radio station's carrier does not fit
+the symbol, so its FFT spreads it, falling off only as one over the distance in tones. A
+**receive window** fades the edges [7]. It takes some samples from the end of the prefix, fades
+them in and the symbol's last samples out, and adds the two, which gives back the modem's own
+signal exactly:
+
+```python
+{{#include ../capstone/dsl/modem.py:window}}
+```
+
+Those samples have to be free of echo, so the shortening filter has that much less prefix to
+work with: 32 samples of the 64 here, and never more than half.
+
 ## When the noise changes
 
 The table made at training is only right while the line stays as it was. When a tone goes bad,
@@ -138,40 +156,51 @@ Megabits a second downstream, 0.4 mm line, 10 other DSL lines in the cable:
 
 | km | 0.5 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
-| ADSL, to 1.1 MHz | 13.0 | 12.5 | 11.6 | 8.1 | 3.8 | 1.6 |
-| ADSL2+, to 2.2 MHz | 23.6 | 21.9 | 16.6 | 8.1 | 3.8 | 1.6 |
+| ADSL, to 1.1 MHz | 13.1 | 12.6 | 11.6 | 8.1 | 3.8 | 1.6 |
+| ADSL2+, to 2.2 MHz | 23.7 | 22.0 | 16.7 | 8.2 | 3.8 | 1.6 |
 
 Doubling the band only helps a short line: beyond 3 km nothing above 1.1 MHz arrives.
 
 The prefix costs no rate here, since a data symbol is counted at 4000 a second either way. In
-a real modem every prefix sample is time not used for data, which is what the TEQ saves:
+a real modem every prefix sample is time not used for data, which is what the TEQ saves. The
+window, half the prefix at these lengths, also softens echo that spills past it:
 
 | km | Prefix 0 | with TEQ | Prefix 16 | with TEQ | Prefix 64 | with TEQ |
 |---|---|---|---|---|---|---|
-| 1 | 4.7 | 16.2 | 12.6 | 21.8 | 20.3 | 21.9 |
-| 2 | 2.3 | 12.0 | 6.6 | 16.4 | 14.6 | 16.6 |
-| 4 | 0.7 | 2.1 | 2.0 | 3.6 | 3.7 | 3.8 |
+| 1 | 4.7 | 16.2 | 18.9 | 21.8 | 21.6 | 22.0 |
+| 2 | 2.3 | 12.0 | 12.7 | 16.4 | 16.3 | 16.7 |
+| 4 | 0.7 | 2.1 | 1.7 | 3.4 | 3.7 | 3.8 |
 
-At 2 km, 49 other lines take the rate from 18.8 Mbit/s, with none, to 15.2. A bridged tap of
-50 to 300 m takes 16.6 down to about 14.4.
+At 2 km, 49 other lines take the rate from 18.9 Mbit/s, with none, to 15.3. A bridged tap of
+50 to 300 m takes 16.7 down to about 14.4.
 
 The same power, shared out three ways, at 3 km:
 
-| Loading | Greedy | 2 bits on each tone | 4 bits | 9 bits, the best single size |
+| Loading | Greedy | 2 bits on each tone | 4 bits | 8 bits, the best single size |
 |---|---|---|---|---|
-| Mbit/s | 8.1 | 1.9 | 3.2 | 4.5 |
+| Mbit/s | 8.2 | 1.9 | 3.2 | 4.5 |
 
 The gap is a good guide. Loaded for a given gap with no margin or code, at 2 km:
 
 | Gap | 3 dB | 6 dB | 8 dB | 9.8 dB |
 |---|---|---|---|---|
-| Mbit/s | 22.4 | 20.7 | 19.5 | 18.4 |
-| Bits wrong | $4.0 \times 10^{-3}$ | $2.5 \times 10^{-4}$ | $1.4 \times 10^{-5}$ | 0 |
+| Mbit/s | 22.5 | 20.8 | 19.6 | 18.5 |
+| Bits wrong | $4.1 \times 10^{-3}$ | $2.7 \times 10^{-4}$ | $1.3 \times 10^{-5}$ | $1.1 \times 10^{-6}$ |
 
-A broadcast station at 810 kHz, 10 kHz wide, coming on after training spoils 170 tones, not
-two or three: the FFT's sidelobes carry it far from where it is. With the old table
-$4.6 \times 10^{-3}$ of the bits are wrong. After swapping none are, but there was not power
-enough to move them all, and the rate falls from 16.6 to 12.8 Mbit/s.
+A broadcast station at 810 kHz, 10 kHz wide, comes on after training. It is two or three tones
+wide, but the FFT spreads it much further, and how far depends on the window:
+
+| Window, samples | 0 | 8 | 16 | 32 |
+|---|---|---|---|---|
+| Tones spoilt at 2 km | 170 | 55 | 48 | 44 |
+| Mbit/s after swapping | 12.8 | 14.6 | 14.9 | 15.1 |
+| Tones spoilt at 3 km | 98 | 133 | 73 | 36 |
+| Mbit/s after swapping | 6.4 | 5.7 | 6.6 | 7.5 |
+
+With the old table $4.4 \times 10^{-3}$ of the bits are wrong at 2 km with a window of 32. After
+swapping none are, but there is not power enough to move them all, and the rate falls from 16.7
+to 15.1 Mbit/s. A very short window is no sure gain: at 3 km, one of 8 samples does worse than
+none.
 
 ## In real systems
 
@@ -184,7 +213,8 @@ retransmission against bursts of noise, and removing bridged taps.
 The tests in `capstone/dsl/` check the line's loss and the notch of a bridged tap, that two
 lengths of line make the whole, that every constellation is read back, that loading keeps
 within its power and beats any single size, that the measured error rate is what the gap
-predicts, that the TEQ saves a short prefix, and that swapping repairs what a station spoils.
+predicts, that the TEQ saves a short prefix, that the window leaves the signal whole and keeps a station
+to fewer tones, and that swapping repairs what a station spoils.
 
 ## Assumptions and choices
 
@@ -197,7 +227,8 @@ predicts, that the TEQ saves a short prefix, and that swapping repairs what a st
 ## Not implemented
 
 - Reed–Solomon and trellis coding, interleaving and framing.
-- Windowing the received symbols, which would hold a station's sidelobes down.
+- Cancelling a station with a reference from a pair's common mode, or shaping the transmitted
+  symbols' edges.
 - Vectoring, which cancels crosstalk, and VDSL2's wider bands.
 
 ## References
@@ -208,3 +239,6 @@ predicts, that the TEQ saves a short prefix, and that swapping repairs what a st
 4. J. M. Cioffi, "A multicarrier primer", ANSI T1E1.4/91-157, 1991.
 5. J. Campello, "Practical bit loading for DMT", *IEEE International Conference on Communications*, 1999. [doi:10.1109/ICC.1999.765384](https://doi.org/10.1109/ICC.1999.765384)
 6. N. Al-Dhahir and J. M. Cioffi, "Optimum finite-length equalization for multicarrier transceivers", *IEEE Transactions on Communications*, vol. 44, pp. 56–64, 1996. [doi:10.1109/26.476097](https://doi.org/10.1109/26.476097)
+7. S. Kapoor and S. Nedic, "Interference suppression in DMT receivers using windowing", *IEEE
+   International Conference on Communications*, pp. 778–782, 2000.
+   [doi:10.1109/ICC.2000.853605](https://doi.org/10.1109/ICC.2000.853605)

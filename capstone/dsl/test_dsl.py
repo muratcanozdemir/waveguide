@@ -69,8 +69,31 @@ def test_longer_lines_carry_less():
 
 
 def test_the_shortening_filter_saves_a_short_prefix():
-    plain, short = (rate(session(prefix=16, teq=teq)[4]) for teq in (False, True))
+    plain, short = (rate(session(prefix=16, teq=teq, window=0)[4]) for teq in (False, True))
     assert short > 2 * plain
+
+
+def test_a_window_leaves_the_signal_whole():
+    rng = np.random.default_rng(0)
+    spectra = np.zeros((3, 513), complex)
+    spectra[:, 40:60] = rng.standard_normal((3, 20)) + 1j * rng.standard_normal((3, 20))
+    got = modem.demodulate(modem.transmit(spectra), 3, 0, window=32)
+    np.testing.assert_allclose(got, spectra, atol=1e-12)
+
+
+def test_a_window_keeps_a_station_to_fewer_tones():
+    bare, windowed = (session(window=w) for w in (0, modem.WINDOW))
+    spoilt = []
+    for path, rng, gains, _, bits, power in (bare, windowed):
+        spoilt.append(repair(path, bits, power, gains, [STATION], GAP, rng))
+    assert len(spoilt[1].bad) < len(spoilt[0].bad) / 2
+    assert rate(spoilt[1].bits) > 1.1 * rate(spoilt[0].bits)
+    assert rate(windowed[4]) >= rate(bare[4])
+
+
+def test_the_window_takes_no_more_than_half_the_prefix():
+    assert connect(modem.Line(), teq=False, prefix=16).window == 8
+    assert connect(modem.Line(), teq=False, prefix=0).window == 0
 
 
 def test_echo_longer_than_the_prefix_is_what_the_filter_removes():
@@ -78,7 +101,7 @@ def test_echo_longer_than_the_prefix_is_what_the_filter_removes():
         h = path.response if path.shortener is None else np.convolve(path.response, path.shortener)
         return 1 - np.sum(h[path.start : path.start + 17] ** 2) / np.sum(h**2)
 
-    plain, short = (connect(modem.Line(), teq=teq, prefix=16) for teq in (False, True))
+    plain, short = (connect(modem.Line(), teq=teq, prefix=16, window=0) for teq in (False, True))
     assert outside(short) < outside(plain) / 10
 
 
