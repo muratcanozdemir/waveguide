@@ -159,6 +159,12 @@ class PulseCoder:
         self.output, self.filter, self.lag = frame[-ORDER:], a, lag
         return frame
 
+    def take_over(self, frame, a):
+        """Learn from a frame that was made some other way, with the filter a."""
+        residual = analyse(frame, a, self.output)
+        self.excitation = np.concatenate([self.excitation, residual])[-self.PAST :]
+        self.output, self.filter = frame[-ORDER:], a
+
     def conceal(self, fade: float):
         """Carry on as before: repeat the last pitch period, fading."""
         lag = getattr(self, "lag", SUB)

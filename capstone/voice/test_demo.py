@@ -20,6 +20,6 @@ def test_the_default_call_arrives_whole():
 
 
 def test_every_impairment_is_counted():
-    got = facts(run(radio=True, ebn0_db=6, loss=10, load=60, buffer_ms=60))
+    got = facts(run(radio=True, ebn0_db=4, loss=10, load=60, buffer_ms=60))
     for name in ("Spoiled by the radio", "Lost in the network", "Too late"):
         assert int(got[name]) > 0, name

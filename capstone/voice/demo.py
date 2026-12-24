@@ -42,6 +42,8 @@ def run(
     buffer_ms: float = 0.0,
     conceal: str = "repeat",
     seed: int = 1,
+    spare: str = "none",
+    code: str = "ldpc",
 ):
     """loss and load are in percent; buffer_ms 0 lets the playout delay adapt."""
     voice = speech(SECONDS)
@@ -55,6 +57,8 @@ def run(
         buffer_ms / 1000 or None,
         conceal,
         int(seed),
+        None if spare == "none" else spare,
+        code,
     )
     delays = np.where(np.isfinite(got.delays), got.delays, 0) * 1000
     return {

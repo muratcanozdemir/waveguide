@@ -6,12 +6,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from voice.codecs import CODECS, FRAME
+from voice.codecs import CODECS, FRAME, Vocoder
+from voice.lpc import ORDER
 from voice.path import PERIOD, bursty_losses, over_radio, queueing_delays
 from voice.speech import FS
 
 QUIET = 0.01  # a frame whose speech is weaker than this is a pause
 CONCEALMENTS = ("silence", "repeat")
+SPARES = (None, "vocoder", "full")
 
 
 # ANCHOR: buffer
@@ -74,13 +76,18 @@ def call(
     buffer: float | None = None,
     conceal: str = "repeat",
     seed: int = 1,
+    spare: str | None = None,
+    code: str = "ldpc",
 ) -> Call:
     """buffer is the fixed playout delay in seconds, or None for one that adapts.
 
-    ebn0_db None leaves out the radio hop.
+    ebn0_db None leaves out the radio hop, and code is how it protects each packet. spare
+    'full' or 'vocoder' sends each frame a second time, in the next packet.
     """
     if conceal not in CONCEALMENTS:
         raise ValueError(f"conceal must be one of {CONCEALMENTS}")
+    if spare not in SPARES:
+        raise ValueError(f"spare must be one of {SPARES}")
     rng = np.random.default_rng(seed)
     kind = CODECS[codec]
     encoder, decoder = kind(), kind()
@@ -88,8 +95,16 @@ def call(
     frames = np.asarray(voice[: count * FRAME]).reshape(count, FRAME)
 
     packets = [encoder.encode(frame) for frame in frames]
+    own = kind.bits_per_frame
+    if spare:
+        # Each packet also says, again, what the one before it said: in the same codec, or
+        # in the vocoder's few bits.
+        second = kind() if spare == "full" else Vocoder()
+        copies = [second.encode(frame) for frame in frames]
+        size = len(copies[0])
+        packets = [p + c for p, c in zip(packets, [[0] * size, *copies[:-1]], strict=True)]
     if ebn0_db is not None:
-        packets = [over_radio(p, ebn0_db, rng) for p in packets]
+        packets = [over_radio(p, ebn0_db, rng, code) for p in packets]
     damaged = sum(p is None for p in packets)
     lost = bursty_losses(count, loss, burst, rng)
     delays = queueing_delays(count, load, rng)
@@ -97,15 +112,31 @@ def call(
 
     pauses = np.sqrt(np.mean(frames**2, axis=1)) < QUIET
     due = playout_delays(delays, pauses, buffer)
+    if spare and buffer is None:
+        due = due + PERIOD  # long enough to hear the next packet, which carries the copy
+    stand_in = Vocoder()
 
     played, run, late, dropped = [], 0, 0, 0
-    for packet, delay, deadline, gone in zip(packets, delays, due, lost, strict=True):
+    for i, (packet, delay, deadline, gone) in enumerate(zip(packets, delays, due, lost, strict=True)):
         if delay <= deadline:
-            played.append(decoder.decode(packet))
+            played.append(decoder.decode(packet[:own]))
             run = 0
             continue
         dropped += int(gone and packet is not None)
         late += int(np.isfinite(delay))
+        # The next packet left one period later, and must be here by the time this one is due.
+        if spare and i + 1 < count and delays[i + 1] + PERIOD <= deadline:
+            copy = packets[i + 1][own:]
+            run = 0
+            if spare == "full":
+                played.append(decoder.decode(copy))
+                continue
+            if played:
+                stand_in.output = played[-1][-ORDER:]
+            played.append(stand_in.decode(copy))
+            if hasattr(decoder, "take_over"):
+                decoder.take_over(played[-1], stand_in.filter)
+            continue
         run += 1
         if conceal == "silence" or not hasattr(decoder, "conceal"):
             # mu-law has no model of the voice: it can only repeat the last samples.

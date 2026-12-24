@@ -17,6 +17,8 @@ Python is downloaded when you first touch the demo, so the first run takes a whi
 <label>Speech codec <select name="codec"><option value="mulaw">mu-law, 64 kbit/s</option><option value="pulses" selected>regular pulses, 13.5 kbit/s</option><option value="vocoder">vocoder, 2.75 kbit/s</option></select></label>
 <label><input type="checkbox" name="radio"> Send over the radio hop</label>
 <label>Radio Eb/N0 <input type="range" name="ebn0_db" min="3" max="12" value="8"> <output></output> dB</label>
+<label>Radio code <select name="code"><option value="ldpc" selected>LDPC</option><option value="conv">convolutional</option></select></label>
+<label>Spare copy in the next packet <select name="spare"><option value="none" selected>none</option><option value="vocoder">in the vocoder</option><option value="full">in full</option></select></label>
 <label>Packets lost in the network <input type="range" name="loss" min="0" max="30" value="0"> <output></output> %</label>
 <label>Mean run of losses <input type="range" name="burst" min="1" max="8" value="2"> <output></output></label>
 <label>Other traffic at the router <input type="range" name="load" min="0" max="85" step="5" value="0"> <output></output> %</label>
@@ -29,7 +31,8 @@ Python is downloaded when you first touch the demo, so the first run takes a whi
 <button type="button" data-preset='{"loss": 15, "conceal": "silence"}'>Losses, silent</button>
 <button type="button" data-preset='{"loss": 15}'>Losses, concealed</button>
 <button type="button" data-preset='{"load": 70, "buffer_ms": 45}'>Buffer too short</button>
-<button type="button" data-preset='{"radio": true, "ebn0_db": 5}'>Weak radio</button>
+<button type="button" data-preset='{"radio": true, "ebn0_db": 5, "code": "conv"}'>Weak radio</button>
+<button type="button" data-preset='{"loss": 15, "spare": "full"}'>Losses, spare copy</button>
 </span>
 </form>
 <p class="demo-status" role="status"></p>
@@ -110,6 +113,22 @@ a machine:
 {{#include ../capstone/voice/codecs.py:vocoder}}
 ```
 
+## Protecting the packets
+
+On the radio hop every packet carries two bits for each one of speech and check sequence. The
+modem's own code is a short convolutional one. The other choice is the low-density
+parity-check code of [the single-carrier receiver](capstone-receiver.md), shortened to the
+packet:
+
+```python
+{{#include ../capstone/voice/path.py:radio}}
+```
+
+No radio code helps with a packet that the network drops. For that, each packet can carry the
+frame before it a second time, in full or as the vocoder's 55 bits [8]. A missing frame is
+then taken from the packet after it, if that one is in time. The receiver waits 20 ms longer for
+this.
+
 ## The playout buffer
 
 Packets leave every 20 ms and arrive unevenly. The receiver holds each one until its time, and a
@@ -141,15 +160,30 @@ Late packets, and the mean delay from mouth to ear, as other traffic fills the r
 | 60 % | 52 %, 65 ms | 9 %, 100 ms | 0 %, 220 ms | 3 %, 122 ms |
 | 80 % | 75 %, 65 ms | 28 %, 100 ms | 0 %, 220 ms | 5 %, 162 ms |
 
-The radio hop spoils whole packets, and the call goes from fine to useless within 3 dB:
+The radio hop spoils whole packets. The better code moves the edge about 2.5 dB down, for the
+same number of bits on the air:
 
-| Eb/N0 | Packets spoiled | Distortion |
-|---|---|---|
-| 4 dB | 79.3 % | 21.8 |
-| 5 dB | 40.0 % | 10.9 |
-| 6 dB | 12.9 % | 7.9 |
-| 7 dB | 2.6 % | 6.4 |
-| 8 dB | 0.6 % | 6.1 |
+| Eb/N0 | Convolutional: spoiled | distortion | LDPC: spoiled | distortion |
+|---|---|---|---|---|
+| 3 dB | 97.3 % | 40.6 | 58.2 % | 15.3 |
+| 4 dB | 79.3 % | 21.8 | 12.3 % | 7.9 |
+| 5 dB | 40.0 % | 10.9 | 1.1 % | 6.3 |
+| 6 dB | 12.9 % | 7.9 | 0.0 % | 6.1 |
+| 7 dB | 2.6 % | 6.4 | 0.0 % | 6.1 |
+
+A spare copy, with packets lost in runs of two on average. Distortion, dB:
+
+| Codec | Spare copy | kbit/s | No loss | 5 % | 15 % |
+|---|---|---|---|---|---|
+| mu-law | none | 64 | 1.7 | 2.6 | 4.0 |
+| mu-law | full | 128 | 1.7 | 2.3 | 3.0 |
+| regular pulses | none | 13.5 | 6.1 | 6.9 | 8.3 |
+| regular pulses | vocoder | 16.25 | 6.1 | 6.8 | 7.9 |
+| regular pulses | full | 27 | 6.1 | 6.6 | 7.3 |
+
+With the regular pulses a full copy takes away about half of what 15 % loss does, and doubles
+the bits. Runs of losses are what it cannot mend: the copy is lost along with the frame after
+it.
 
 The check bits are sent inverted. A receiver that hears only noise can decode a word of zeros,
 and a plain check sequence of a word of zeros is zero, so it would pass.
@@ -157,14 +191,16 @@ and a plain check sequence of a word of zeros is zero, so it would pass.
 ## In real systems
 
 Real calls use codecs such as AMR or Opus, which change rate with the link and hide lost packets.
-They add error correction, stretch or shrink silences to adapt the playout delay, cancel echo, and
+Their error correction protects the bits that matter most, their spare copies skip further than one
+packet to get past runs of losses, and they stretch or shrink silences to adapt the playout delay, cancel echo, and
 give voice packets priority in queues.
 
 ## Testing
 
 The tests in `capstone/voice/` check the recursion against a direct solution, that synthesis
 undoes analysis, each codec's bit count and relative quality, concealment, the burst lengths,
-the buffer, and that noise is not taken for speech.
+the buffer, that the stronger code spoils fewer packets, that a spare copy covers for lost
+ones, and that noise is not taken for speech.
 
 ## Assumptions and choices
 
@@ -177,7 +213,9 @@ the buffer, and that noise is not taken for speech.
 
 - The other direction, echo cancelling and pausing transmission in silences.
 - A standard codec's bit format, so it talks to no real telephone.
-- Interleaving or forward error correction across packets.
+- Interleaving or forward error correction across packets. Spread over four packets, the radio
+  code would spoil fewer at 4 dB, at the price of 60 ms.
+- Spare copies further back than one packet.
 
 ## References
 
@@ -188,3 +226,4 @@ the buffer, and that noise is not taken for speech.
 5. T. E. Tremain, "The government standard linear predictive coding algorithm: LPC-10", *Speech Technology*, pp. 40–49, April 1982.
 6. ITU-T Recommendation G.114, *One-way transmission time*.
 7. H. Schulzrinne, S. Casner, R. Frederick and V. Jacobson, *RTP: A Transport Protocol for Real-Time Applications*, RFC 3550, 2003. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc3550)
+8. C. Perkins and others, *RTP Payload for Redundant Audio Data*, RFC 2198, 1997. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc2198)
