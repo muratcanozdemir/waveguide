@@ -1,10 +1,10 @@
 # Capstone: real recordings
 
 The other receivers in this book are tested on signals the book makes itself, so they are
-tested against its own assumptions. Here three of them get samples that a radio took off the
-air: an American FM station, an airliner near Sicily and the GPS sky over Castelldefels in
-Spain. It uses the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
-[GPS](capstone-gps.md) capstones.
+tested against its own assumptions. Here four of them get samples that a radio took off the
+air: an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
+and amateurs calling one another in FT8. It uses the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
+[GPS](capstone-gps.md) capstones, and of [FT8](capstone-ft8.md).
 
 ## Run it
 
@@ -14,7 +14,7 @@ From the repository root:
 PYTHONPATH=implementations:capstone uv run python -m recordings
 ```
 
-The first run downloads about 26 MB into `~/.cache/waveguide/recordings`, or into the folder
+The first run downloads about 27 MB into `~/.cache/waveguide/recordings`, or into the folder
 named by `WAVEGUIDE_RECORDINGS`. There is no browser demo: the recordings are other people's
 work, and two of them come with no licence to pass them on, so they are fetched from where
 their authors put them and checked against a checksum.
@@ -32,6 +32,10 @@ GPS:
     PRN 20  Doppler    8375 Hz  contrast  28.6
     PRN 23  Doppler   10875 Hz  contrast  44.7
     PRN 32  Doppler    6375 Hz  contrast  37.7
+FT8:
+    ft8-busy.wav: 25 read, 22 of WSJT-X's 24
+    ft8-websdr.wav: 29 read, 27 of WSJT-X's 29
+    ft8-quiet.wav: 4 read, 4 of WSJT-X's 5
 ```
 
 | Recording | From | Samples |
@@ -39,6 +43,7 @@ GPS:
 | FM, 4 s | the example file of PySDR [1] | complex floats, 250 kHz |
 | ADS-B, 0.18 s | the test file of dump1090 (BSD 3-clause) [2] | unsigned bytes, 2 MHz |
 | GPS, the first 1.1 s | the sample capture of GNSS-SDR [3] | 16-bit integers, 4 MHz |
+| FT8, three slots of 15 s | the test files of ft8_lib (MIT) [4] | audio, 12 kHz |
 
 Each needs only a change of sample rate to suit its receiver:
 
@@ -108,3 +113,4 @@ satellites with their movement over a second.
    [pysdr.org/content/rds.html](https://pysdr.org/content/rds.html)
 2. S. Sanfilippo, *dump1090*. [github.com/antirez/dump1090](https://github.com/antirez/dump1090)
 3. GNSS-SDR, "My first position fix". [gnss-sdr.org/my-first-fix](https://gnss-sdr.org/my-first-fix/)
+4. K. Goba, *ft8_lib*. [github.com/kgoba/ft8_lib](https://github.com/kgoba/ft8_lib)

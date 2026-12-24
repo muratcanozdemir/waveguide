@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 from adsb.radio import receive as receive_adsb
 from adsb.tracker import track
 from fm.receiver import receive as receive_fm
 from fm.station import IQ_RATE
+from ft8.__main__ import read as read_wav
+from ft8.decoder import decode as decode_ft8
 from gps.acquisition import SAMPLE_RATE, acquire, contrast, excise
 from scipy.signal import resample_poly
 
@@ -62,3 +66,18 @@ def gps(path, start: float = 0.0, coherent: int = 4, looks: int = 10):
 
 
 # ANCHOR_END: gps
+
+
+def _without_hashes(text: str) -> str:
+    """A call sent as a hash shows as <...> or by name, depending on what was heard before."""
+    return re.sub(r"<[^>]*>", "<>", text)
+
+
+def ft8(wav, listing):
+    """What is decoded, and which of WSJT-X's messages are among it."""
+    decodes = decode_ft8(read_wav(wav))
+    reference = set()
+    for line in listing.read_text(encoding="utf-8").splitlines():
+        if "~" in line:  # after it the message, and sometimes a country some spaces on
+            reference.add(_without_hashes(re.split(r"\s{2,}", line.split("~")[1].strip())[0]))
+    return decodes, reference, reference & {_without_hashes(d.text) for d in decodes}
