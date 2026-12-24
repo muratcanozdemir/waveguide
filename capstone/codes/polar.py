@@ -98,7 +98,18 @@ def decode(likelihood, size: int = 8):
     size 1 is plain successive cancellation. Of the survivors, the likeliest that passes the
     CRC is the answer.
     """
-    mask = frozen()
+    candidates, penalty = survivors(likelihood, frozen(), size)
+    for i in np.argsort(penalty, kind="stable"):
+        if np.array_equal(crc(candidates[i, :K]), candidates[i, K:]):
+            return candidates[i, :K]
+    return candidates[np.argmin(penalty), :K]
+
+
+def survivors(likelihood, mask, size: int):
+    """The list itself, for any code of this kind: mask is True where a position is frozen.
+
+    Returns each surviving word's unfrozen bits, and how unlikely each is.
+    """
     penalty = np.zeros(1)  # how unlikely each word in the list is
 
     def node(alpha, start):
@@ -132,11 +143,7 @@ def decode(likelihood, size: int = 8):
     # Inside, positive means 0.
     words, _ = node(-np.asarray(likelihood, dtype=float)[None, :], 0)
     # The transform undoes itself.
-    candidates = transform(words)[:, ~mask]
-    for i in np.argsort(penalty, kind="stable"):
-        if np.array_equal(crc(candidates[i, :K]), candidates[i, K:]):
-            return candidates[i, :K]
-    return candidates[np.argmin(penalty), :K]
+    return transform(words)[:, ~mask], penalty
 
 
 # ANCHOR_END: decode
