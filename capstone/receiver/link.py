@@ -12,7 +12,10 @@ from dataclasses import dataclass
 
 import numpy as np
 from channel import awgn
+from ofdm.modem import soft_bits
 from stage11_digital_modulation.signals import constellation, detect
+
+from receiver import fec
 
 SPS = 4  # samples per symbol
 BETA = 0.35  # roll-off of the pulse
@@ -20,6 +23,9 @@ SPAN = 8  # symbols the pulse reaches on each side
 RUN_IN = 200  # symbols sent ahead of the preamble, for the timing loop to settle on
 TAIL = 16
 TAPS = 15  # equaliser length, in symbols
+# Small steps: decisions are often wrong in noise, and a loop that believes each one slips.
+STEP = 0.003  # of the equaliser towards each decision
+CARRIER = (0.03, 0.0002)  # the carrier loop's gains, on the phase and on its rate
 
 _KNOWN = np.random.default_rng(1090)
 PREAMBLE = ((2 * _KNOWN.integers(0, 2, 64) - 1) + 1j * (2 * _KNOWN.integers(0, 2, 64) - 1)) / np.sqrt(2)
@@ -49,18 +55,26 @@ def points_of(bits_per_symbol: int):
     return constellation("qam", 2**bits_per_symbol)
 
 
-def frame_symbols(n_bytes: int, bits_per_symbol: int) -> int:
-    """Payload symbols for n_bytes of data and their 32-bit checksum."""
-    return -(-8 * (n_bytes + 4) // bits_per_symbol)
+def frame_symbols(n_bytes: int, bits_per_symbol: int, code: str | None = None) -> int:
+    """Payload symbols for n_bytes of data and their 32-bit checksum, coded or not."""
+    bits = 8 * (n_bytes + 4)
+    if code:
+        bits = fec.sent_bits(code, bits)
+    return -(-bits // bits_per_symbol)
 
 
 # ANCHOR: transmit
-def transmit(data: bytes, bits_per_symbol: int = 2):
-    """The samples of one frame: run-in, preamble, the data with its checksum, tail."""
+def transmit(data: bytes, bits_per_symbol: int = 2, code: str | None = None):
+    """The samples of one frame: run-in, preamble, the data with its checksum, tail.
+
+    code is None, or the rate of an error-correcting code, '1/2' or '3/4'.
+    """
     points = points_of(bits_per_symbol)
     checked = data + zlib.crc32(data).to_bytes(4, "big")
     bits = np.unpackbits(np.frombuffer(checked, np.uint8)).astype(int)
     bits = bits ^ _SCRAMBLE[: len(bits)]
+    if code:
+        bits = fec.encode(bits, code)
     bits = np.pad(bits, (0, -len(bits) % bits_per_symbol))
     labels = bits.reshape(-1, bits_per_symbol) @ (1 << np.arange(bits_per_symbol)[::-1])
 
@@ -209,9 +223,9 @@ def equalise(symbols, start: int, count: int, points, taps: int = TAPS, track: b
             continue
         decided = points[np.argmin(np.abs(points - y))]
         error = float(np.angle(y * np.conj(decided)))
-        w += 0.01 * (decided * turn - x @ w) * x.conj() / max(np.vdot(x, x).real, 1e-30)
-        speed += 0.002 * error
-        phase += speed + 0.08 * error
+        w += STEP * (decided * turn - x @ w) * x.conj() / max(np.vdot(x, x).real, 1e-30)
+        speed += CARRIER[1] * error
+        phase += speed + CARRIER[0] * error
     return out, phases
 
 
@@ -239,8 +253,12 @@ def receive(
     timing: bool = True,
     carrier: bool = True,
     equaliser: bool = True,
+    code: str | None = None,
 ):
-    """Recover a frame of n_bytes. Each switch turns one part of the receiver off."""
+    """Recover a frame of n_bytes. Each switch turns one part of the receiver off.
+
+    code must be what the sender used.
+    """
     points = points_of(bits_per_symbol)
     x = np.asarray(samples, dtype=complex)
     pulse = rrc()
@@ -256,12 +274,17 @@ def receive(
         offsets = np.zeros(len(symbols))
 
     start, match = find_preamble(symbols)
-    count = frame_symbols(n_bytes, bits_per_symbol)
+    count = frame_symbols(n_bytes, bits_per_symbol, code)
     out, phases = equalise(symbols, start, count, points, TAPS if equaliser else 1, carrier)
 
     labels = detect(out, points)
     bits = (labels[:, None] >> np.arange(bits_per_symbol)[::-1]) & 1
     bits = bits.ravel()[: 8 * (n_bytes + 4)]
+    if code:
+        # Soft bits: how much nearer each symbol is to the points that would make each bit a 1.
+        sent = fec.sent_bits(code, 8 * (n_bytes + 4))
+        soft = soft_bits(out, np.ones(len(out)), points)[:sent]
+        bits = fec.decode(soft, 8 * (n_bytes + 4), code)
     checked = np.packbits(bits ^ _SCRAMBLE[: len(bits)]).tobytes()
     data, check = checked[:-4], checked[-4:]
     evm = float(np.sqrt(np.mean(np.abs(out - points[labels]) ** 2)))
