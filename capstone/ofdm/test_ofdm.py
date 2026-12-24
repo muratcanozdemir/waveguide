@@ -6,6 +6,8 @@ from stage11_digital_modulation.signals import ber_bpsk, ber_bpsk_rayleigh
 from ofdm import Config, receive, synchronise, transmit
 from ofdm.__main__ import main
 from ofdm.experiments import MULTIPATH, bit_error_rate, n0_for
+from ofdm.modem import detect
+from ofdm.packet import LONGEST, listen, send
 
 PLAIN = Config(coded=False)
 
@@ -55,6 +57,46 @@ def test_timing_is_rarely_lost_through_multipath():
         # Backing off 3 samples, this window keeps all 8 taps inside the prefix.
         lost += not -6 <= synchronise(x)[0] - delay <= 3
     assert lost <= 6
+
+
+def test_timing_holds_in_noise_as_loud_as_the_signal():
+    generator, lost = rng(), 0
+    for _ in range(300):
+        delay = int(generator.integers(0, 200))
+        x = np.convolve(transmit(generator.integers(0, 2, 96)), rayleigh_taps(MULTIPATH, generator))
+        x = carrier_offset(np.r_[np.zeros(delay), x, np.zeros(64)], generator.uniform(-0.9, 0.9) / 64)
+        lost += not -6 <= synchronise(awgn(x, 1.0, generator))[0] - delay <= 3
+    assert lost <= 9
+
+
+def test_noise_and_silence_hold_no_frame():
+    generator = rng()
+    for _ in range(50):
+        noise = generator.standard_normal(3000) + 1j * generator.standard_normal(3000)
+        assert detect(noise) is None and listen(noise) is None
+    assert listen(np.zeros(3000)) is None
+    assert listen(np.zeros(10)) is None
+
+
+@pytest.mark.parametrize("length", [0, 1, 100, LONGEST])
+@pytest.mark.parametrize("width", [2, 4])
+def test_a_packet_arrives_with_its_length(length, width):
+    config = Config(bits_per_symbol=width)
+    data = bytes(rng().integers(0, 256, length, dtype=np.uint8))
+    x = np.r_[np.zeros(211), send(data, config), np.zeros(90)]
+    got = listen(awgn(carrier_offset(x, 0.4 / 64), 0.01, rng()), config)
+    assert got.ok and got.data == data and got.start == 211
+
+
+def test_a_packet_cut_short_fails_its_check():
+    sent = send(bytes(range(200)))
+    got = listen(np.r_[np.zeros(50), sent[: len(sent) // 2], np.zeros(len(sent))])
+    assert got is not None and not got.ok
+
+
+def test_too_long_a_packet_is_refused():
+    with pytest.raises(ValueError, match="at most"):
+        send(bytes(LONGEST + 1))
 
 
 def test_known_channel_matches_theory_in_noise():

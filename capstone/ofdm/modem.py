@@ -121,34 +121,47 @@ def preamble_metric(samples, config: Config = Config(), floor: float = 0.3):
 
 
 # ANCHOR: synchronise
+OFFSETS = np.arange(-1, 1.01, 0.25)  # carrier offsets tried, in subcarrier spacings
+
+
+def header_match(samples, config: Config = Config()):
+    """How well the known start of a frame fits at every sample, for each offset in OFFSETS.
+
+    The preamble and training symbol are correlated with the samples, twisted by each offset
+    in turn. Returns the correlations and the same divided by the energy under them, which
+    runs from 0 to 1 whatever the level.
+    """
+    r = np.asarray(samples, dtype=complex)
+    known = with_prefix(np.vstack([PREAMBLE, TRAINING]), config.cp)
+    if len(r) < len(known):
+        r = np.pad(r, (0, len(known) - len(r)))
+    size = 1 << int(np.ceil(np.log2(len(r) + 1)))
+    twisted = known * np.exp(2j * np.pi / N * np.outer(OFFSETS, np.arange(len(known))))
+    product = np.fft.fft(r, size) * np.conj(np.fft.fft(twisted, size, axis=1))
+    match = np.abs(np.fft.ifft(product, axis=1))[:, : len(r) - len(known) + 1]
+    energy = np.convolve(np.abs(r) ** 2, np.ones(len(known)), "valid")
+    scale = np.linalg.norm(known) * np.sqrt(np.maximum(energy, 1e-12 * energy.max() + 1e-30))
+    return match, match / scale
+
+
 def synchronise(samples, config: Config = Config()):
     """Where the frame begins, and the carrier offset in subcarrier spacings (within +-1).
 
-    The preamble's two halves differ only by the phase the offset turns in half a symbol
-    (Schmidl and Cox), which finds the frame roughly. A correlation with the training symbol,
-    which does not repeat itself, then finds the first path.
+    A search for the whole known start of a frame finds it. The preamble's two halves differ
+    only by the phase the offset turns in half a symbol (Schmidl and Cox), which then gives
+    the offset exactly.
     """
     r = np.asarray(samples, dtype=complex)
-    half = N // 2
-    step = N + config.cp
-    metric, pair = preamble_metric(r, config)
-    coarse = int(np.argmax(metric))
-    cfo = float(np.angle(pair[coarse]) / np.pi)
-
-    flat = r * np.exp(-2j * np.pi * cfo / N * np.arange(len(r)))
-    # With its prefix the training symbol matches in full at one place only.
-    known = with_prefix(TRAINING[None], config.cp)
-    # It follows the preamble, one symbol after the frame's start.
-    low = max(coarse + step - config.cp - half, 0)
-    window = flat[low : coarse + step + half + len(known)]
-    if len(window) < len(known):  # too little left to hold a frame
-        return coarse, cfo
-    match = np.abs(np.correlate(window, known, "valid"))
-    peak = int(np.argmax(match))
+    match, score = header_match(r, config)
+    at, peak = np.unravel_index(int(np.argmax(score)), score.shape)
     # An earlier, weaker path is still the one to start at, so that no echo comes before it.
-    earliest = max(peak - config.cp // 2, 0)
-    first = earliest + int(np.argmax(match[earliest : peak + 1] >= 0.6 * match[peak]))
-    return max(low + first - step, 0), cfo
+    earliest = max(int(peak) - config.cp // 2, 0)
+    start = earliest + int(np.argmax(match[at, earliest : peak + 1] >= 0.6 * match[at, peak]))
+
+    half = N // 2
+    part = r[start + config.cp // 2 : start + config.cp + N]
+    cfo = float(np.angle(np.vdot(part[:-half], part[half:])) / np.pi) if len(part) > half else 0.0
+    return start, cfo
 
 
 # ANCHOR_END: synchronise
@@ -183,6 +196,16 @@ def soft_bits(symbols, gains, points):
         one = (labels >> (width - 1 - b)) & 1 == 1
         soft[:, b] = distance[:, ~one].min(axis=1) - distance[:, one].min(axis=1)
     return (soft * np.abs(gains[:, None]) ** 2).ravel()
+
+
+DETECT = 0.4  # the least score that is taken for a frame
+
+
+def detect(samples, config: Config = Config()) -> int | None:
+    """Where a frame begins, or None if there is none to be heard."""
+    if not np.any(samples) or header_match(samples, config)[1].max() < DETECT:
+        return None
+    return synchronise(samples, config)[0]
 
 
 # ANCHOR: receive
