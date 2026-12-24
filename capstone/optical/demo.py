@@ -19,10 +19,13 @@ def run(
     compensate: str = "dispersion",
     linewidth_khz: float = 100.0,
     seed: int = 1,
+    code: str = "5/6",
 ):
     """spans is the number of 80 km spans; power_dbm is what both polarisations are launched with."""
     settings = dict(modulation=modulation, spans=int(spans), linewidth_hz=1e3 * linewidth_khz, seed=int(seed))
-    link = run_link(power_dbm=power_dbm, compensate=compensate, **settings)
+    link = run_link(
+        power_dbm=power_dbm, compensate=compensate, code=None if code == "none" else code, **settings
+    )
     ideal = [[float(p.real), float(p.imag)] for p in points_of(modulation)]
 
     def constellation(row, name):
@@ -38,6 +41,10 @@ def run(
             snr = receive(field, sent, int(spans), modulation, p, how)[1]
             series["data"].append(round(max(snr, 0.0), 1))
     bits = {"QPSK": 2, "16QAM": 4, "64QAM": 6}[modulation]
+    corrected = []
+    if link.after_fec is not None:
+        after = f"{link.after_fec:.2e}" if link.after_fec else "none"
+        corrected = [["Wrong after error correction", after]]
     return {
         "points": [constellation(0, "X"), constellation(1, "Y")],
         "lines": [{"title": "SNR, dB, against launch power from -4 to 4 dBm", "series": sweep}],
@@ -45,6 +52,7 @@ def run(
             ["Distance", f"{int(spans) * Fibre().span_km:.0f} km"],
             ["Bit rate, both polarisations", f"{2 * bits * SYMBOL_RATE / 1e9:.0f} Gbit/s"],
             ["Bits wrong", f"{link.ber:.2e}" if link.ber else "none"],
+            *corrected,
             ["SNR after the receiver", f"{link.snr_db:.1f} dB"],
             ["Laser offset the receiver found", f"{link.offset_hz / 1e6:.0f} MHz of 500"],
         ],

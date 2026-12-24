@@ -34,6 +34,21 @@ def main(argv=None):
         ]
         print(f"{spans * 80:>5}{rows[0]}  |{rows[1]}")
 
+    def both(code, **settings):
+        runs = [run_link(seed=s, code=code, **settings) for s in seeds]
+        got = [np.mean([r.ber for r in runs]), np.mean([r.after_fec for r in runs])]
+        return " ".join(f"{'0' if not v else f'{v:.1e}':>9}" for v in got)
+
+    print("\n16QAM, 20 spans, rate 3/4: bits wrong before and after error correction")
+    for power in (-8, -7, -6, 0, 3, 4):
+        print(f"{power:>4} dBm {both('3/4', spans=20, power_dbm=power)}")
+
+    print("\nReach at 0 dBm with each code: before and after")
+    for modulation, spans in (("16QAM", 30), ("16QAM", 40), ("16QAM", 60), ("64QAM", 10), ("64QAM", 15)):
+        for code in ("5/6", "3/4"):
+            cells = both(code, modulation=modulation, spans=spans, power_dbm=0)
+            print(f"{modulation:>6} {spans * 80:>5} km {code:>4} {cells}")
+
     print("\nQPSK with the dispersion left in")
     for spans in (0, 1, 2):
         print(f"{spans * 80:>5} km {ber(modulation='QPSK', spans=spans, power_dbm=0, compensate='none'):>8}")

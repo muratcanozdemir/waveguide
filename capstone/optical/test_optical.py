@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from optical import fec
 from optical.fibre import Fibre, amplify, backpropagate, disperse, frequencies, span
 from optical.link import SYMBOL_RATE, points_of, run_link, transmit
 
@@ -82,6 +83,33 @@ def test_launch_power_has_an_optimum_and_backpropagation_raises_it():
 
     assert snr(0) > snr(-6) + 3 and snr(0) > snr(4) + 5
     assert snr(2, "backpropagation") > snr(0) + 2
+
+
+@pytest.mark.parametrize("code", ["5/6", "3/4"])
+def test_error_correction_clears_what_the_link_gets_wrong(code):
+    got = run_link(spans=20, power_dbm=-5, code=code)
+    assert got.ber > 3e-3
+    assert got.after_fec == 0
+
+
+def test_error_correction_cannot_mend_a_lost_link():
+    assert run_link(spans=20, power_dbm=-8, code="3/4").after_fec > 0.1
+
+
+def test_codewords_fill_the_payload_and_come_back():
+    payload = np.tile(np.arange(4096) % 32 != 0, (2, 1))
+    coded = fec.encode(payload, 4, "5/6", np.random.default_rng(0))
+    assert coded.data.shape == (int(payload.sum()) * 4 // 6144, 5120)
+    points = points_of("16QAM")
+    clean = points[coded.labels[payload]]
+    assert np.array_equal(fec.decode(clean, points, "5/6", len(coded.data)), coded.data)
+
+
+def test_a_code_that_is_unknown_or_has_no_room_is_refused():
+    with pytest.raises(ValueError, match="code must be"):
+        run_link(code="1/7", spans=1)
+    with pytest.raises(ValueError, match="room"):
+        run_link("QPSK", spans=1, code="5/6", symbols=2100)
 
 
 def test_too_few_symbols_are_refused():

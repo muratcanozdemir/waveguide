@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 from stage11_digital_modulation.signals import constellation
 
+from optical import fec
 from optical.fibre import Fibre, backpropagate, disperse, propagate
 
 SYMBOL_RATE = 32e9
@@ -136,6 +137,14 @@ class Reception:
     snr_db: float  # of the symbols after the receiver, noise and distortion together
     offset_hz: float  # as estimated
     symbols: np.ndarray  # 2 rows, without the training and pilots
+    after_fec: float | None = None  # fraction of information bits still wrong, if coded
+
+
+def known_symbols(count: int):
+    """Which of count symbols the receiver is told: the training, then the pilots."""
+    known = np.arange(count) % PILOT == 0
+    known[:TRAINING] = True
+    return known
 
 
 def bits_wrong(decided, sent, modulation: str) -> int:
@@ -172,8 +181,7 @@ def receive(
 
     points = points_of(modulation)
     ideal = points[sent]
-    known = np.arange(sent.shape[1]) % PILOT == 0
-    known[:TRAINING] = True
+    known = known_symbols(sent.shape[1])
     # What the pilots and training were told does not count.
     out = equalise(field, ideal, known, points)[:, ~known]
     wanted, labels = ideal[:, ~known], sent[:, ~known]
@@ -195,16 +203,20 @@ def send(
     symbols: int = 8192,
     seed: int = 1,
     fibre: Fibre = STANDARD,
+    labels=None,
 ):
     """Random symbols over spans of fibre. symbols includes the training.
 
-    Returns what the coherent receiver samples, and the labels of the symbols sent.
+    labels, 2 x symbols, replaces the random ones. Returns what the coherent receiver samples,
+    and the labels of the symbols sent.
     """
     if symbols <= TRAINING:
         raise ValueError(f"need more than the {TRAINING} training symbols")
     rng = np.random.default_rng(seed)
     points = points_of(modulation)
     sent = rng.integers(0, len(points), (2, symbols))
+    if labels is not None:
+        sent = labels
     rate = SYMBOL_RATE * PER_SYMBOL
     field = propagate(transmit(points[sent], power_dbm), rate, spans, rng, fibre)
     return lasers_and_rotation(field, rate, offset_hz, linewidth_hz, rng), sent
@@ -216,9 +228,25 @@ def run_link(
     power_dbm: float = 1.0,
     compensate: str = "dispersion",
     fibre: Fibre = STANDARD,
+    code: str | None = None,
     **settings,
 ) -> Reception:
-    """Send over the fibre and read what arrives; settings are those of send()."""
+    """Send over the fibre and read what arrives; settings are those of send().
+
+    code is None, or the rate of an error-correcting code, "5/6" or "3/4".
+    """
+    coded = None
+    if code:
+        count = settings.get("symbols", 8192)
+        payload = np.tile(~known_symbols(count), (2, 1))
+        width = int(np.log2(FORMATS[modulation]))
+        rng = np.random.default_rng([settings.get("seed", 1), 1])
+        coded = fec.encode(payload, width, code, rng)
+        settings["labels"] = coded.labels
     field, sent = send(modulation, spans, power_dbm, fibre=fibre, **settings)
     ber, snr, offset, out = receive(field, sent, spans, modulation, power_dbm, compensate, fibre)
-    return Reception(ber, snr, offset, out)
+    after = None
+    if coded:
+        data = fec.decode(out, points_of(modulation), code, len(coded.data))
+        after = float(np.mean(data != coded.data))
+    return Reception(ber, snr, offset, out, after)
