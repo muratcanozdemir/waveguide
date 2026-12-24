@@ -173,6 +173,12 @@ two or three: the FFT's sidelobes carry it far from where it is. With the old ta
 $4.6 \times 10^{-3}$ of the bits are wrong. After swapping none are, but there was not power
 enough to move them all, and the rate falls from 16.6 to 12.8 Mbit/s.
 
+## In real systems
+
+The biggest gain is less copper: fibre to a street cabinet leaves a few hundred metres of it.
+Then come **vectoring**, which cancels the crosstalk between a cable's lines, error correction with
+retransmission against bursts of noise, and removing bridged taps.
+
 ## Testing
 
 The tests in `capstone/dsl/` check the line's loss and the notch of a bridged tap, that two

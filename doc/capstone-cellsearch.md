@@ -164,6 +164,12 @@ Two phones that pick the same preamble at the same moment collide. The chance fo
 is 1.6 % with one other phone, 13 % with nine and 37 % with twenty-nine, and they try again
 after random waits, as in [random access](16-random-access.md).
 
+## In real systems
+
+Real cells send the block in one beam after another, and phones add up several periods and
+use more than one antenna, so they reach further down than this one. A phone also remembers where
+it last found cells, and one whose preamble goes unanswered tries again with more power.
+
 ## Testing
 
 The tests in `capstone/cellsearch/` check the sequences' correlations, that the 1008
