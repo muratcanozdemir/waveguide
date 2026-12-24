@@ -132,6 +132,12 @@ with being told where it is:
 | −11 dB | 0.01 | 0.07 | 0.00 |
 | −10 dB | 0.00 | 0.00 | 0.00 |
 
+## In real systems
+
+In the field, height and a clear path for the antenna matter most. Real receivers also track the
+drift of cheap crystals, decode with soft decisions, and can often rescue the stronger of two
+frames that collide.
+
 ## Testing
 
 The tests in `capstone/chirp/` check that each value dechirps to one line, that the code survives

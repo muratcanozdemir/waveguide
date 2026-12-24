@@ -155,6 +155,12 @@ shift grows, the estimate goes stale and the subcarriers stop being orthogonal:
 |---|---|---|---|---|
 | Coded BER at 25 dB | none seen | 1.3e-3 | 2.2e-1 | 3.0e-1 |
 
+## In real systems
+
+Real modems must first notice that a packet is there, follow the two sample clocks and a changing
+channel with pilots, and keep the signal's peaks low enough that the power amplifier does not clip
+them. Stronger codes, such as LDPC, buy several decibels.
+
 ## Testing
 
 The tests in `capstone/ofdm/` and `capstone/channel/` check every constellation with and without

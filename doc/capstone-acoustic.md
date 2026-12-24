@@ -123,6 +123,12 @@ than the 5.3 ms cyclic prefix. Put the microphone close to the loudspeaker, so t
 sound dominates. Sending with `--repeat 3` helps only a little: at 8 ms it loses 0.13 of packets
 instead of 0.20.
 
+## In real systems
+
+Between real devices the sample clocks differ, so a good receiver measures the drift and resamples.
+It also listens to the room first and leaves out the frequencies that the loudspeaker, microphone
+or echoes spoil, and asks again for packets that fail.
+
 ## Testing
 
 The tests in `capstone/acoustic/` send files through the simulated room with noise, echo, a

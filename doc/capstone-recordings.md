@@ -95,6 +95,12 @@ No one tells us what was in the sky, so the results have to check themselves.
 - GNSS-SDR's guide lists PRNs 1, 2, 11, 17, 20 and 32 for this capture [3]. PRN 2 is not found
   in the stretches searched here.
 
+## In real systems
+
+Off the air, the setup counts as much as the code: an antenna suited to the band, a gain that
+neither clips nor buries the signal, a tuner kept away from its own spike at the centre frequency,
+and a correction for the oscillator's error.
+
 ## Testing
 
 The tests in `capstone/recordings/` run where the files have been fetched, as they are in CI:

@@ -121,6 +121,12 @@ round trip while the first one's packets are already queued.
 **One of each** is no contest: Reno gets 3.84 Mbit/s and the delay-based sender 0.87. It
 backs off when a queue appears, and Reno takes the room it leaves.
 
+## In real systems
+
+Real networks do better with queues that mark or drop early and share a link fairly between flows,
+so one sender cannot fill the buffer. Congestion control that watches delay or the delivery rate,
+selective acknowledgements and ready-made backup routes all help.
+
 ## Testing
 
 The tests in `capstone/network/` check that one user fills the slowest link, that packets arrive

@@ -134,6 +134,12 @@ The delivered rate grows with the antennas and no extra power or bandwidth. It n
 at 20 dB the 4×4 link loses most frames and delivers less than the 2×2, because this short code
 is far from capacity.
 
+## In real systems
+
+What antennas buy depends on the paths differing, so their spacing and placing matter. Real systems
+estimate the channel from pilots, search for the likeliest symbols rather than only inverting $H$,
+and precode at the transmitter when it knows the channel.
+
 ## Testing
 
 The tests in `capstone/mimo/` recover clean frames and the true channel in every arrangement,

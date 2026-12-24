@@ -162,6 +162,12 @@ The timing loop looks almost unnecessary without an echo. That is because the eq
 up for a sampling instant that is off by a fixed amount. It cannot follow one that keeps moving:
 with a clock error of 200 parts per million or more and no timing loop, every frame is lost.
 
+## In real systems
+
+A real radio adds its own faults: a constant offset, unequal I and Q branches, clipping and a gain
+that must be set. Receivers correct these first, track the loops over a continuous stream, and lean
+on error-correcting codes. A good antenna and filter help more than any of it.
+
 ## Testing
 
 The tests in `capstone/receiver/` check that the pulse pair leaves no interference, that the

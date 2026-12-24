@@ -140,6 +140,12 @@ A station at -14 dB with a stronger one three tones away:
 | 12 dB | 0.00 | 1.00 |
 | 18 dB | 0.00 | 1.00 |
 
+## In real systems
+
+Real weak-signal modes gain from clocks set over the network, decoders that try harder on near
+misses, and knowing what a message is likely to say. A quiet site often buys more than any of these,
+since local electrical noise is what most stations hear.
+
 ## Testing
 
 The tests in `capstone/weaksignal/` check that text survives its packing, that the check

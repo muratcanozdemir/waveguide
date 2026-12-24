@@ -121,6 +121,12 @@ strengths those peaks clear the noise threshold. So a peak more than 13 dB under
 is not believed. This is the **near–far problem**: a satellite that much weaker than another, say
 one behind a roof, is lost by this rule.
 
+## In real systems
+
+Real receivers find satellites faster and weaker with help from the network: the orbits, the time
+and a rough position narrow the search. Longer integration, a better antenna with a view of the
+sky, and an accurate oscillator each add sensitivity.
+
 ## Testing
 
 The tests in `capstone/gps/` check that all 32 codes begin with the chips that IS-GPS-200 lists,

@@ -162,6 +162,12 @@ A call that moves to a full cell is cut off, which users mind more than being re
 | 2 | 0.131 | 0.007 |
 | 3 | 0.194 | 0.002 |
 
+## In real systems
+
+Operators gain by splitting cells into sectors, tilting antennas downwards, adding small cells where
+the crowds are, and having neighbours keep off each other's cell-edge users. They tune handoff
+margins from measurements, since walls and streets do not follow hexagons.
+
 ## Testing
 
 The tests in `capstone/cellular/` check that the reuse pattern holds all round the surface,

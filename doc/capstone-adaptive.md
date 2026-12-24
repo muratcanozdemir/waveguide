@@ -157,6 +157,12 @@ Adaptation needs a channel that holds still between the report and the transmiss
 |---|---|---|---|---|
 | Bits per symbol | 2.75 | 2.47 | 2.37 | 1.44 |
 
+## In real systems
+
+Real links keep several HARQ processes going so as not to wait for each answer, and use turbo or
+LDPC codes. Reports of the channel arrive late and are imperfect, so an outer loop nudges the
+choice of scheme until the measured block error rate is on target.
+
 ## Testing
 
 The tests in `capstone/adaptive/` check that each scheme fills a slot, that about one block in

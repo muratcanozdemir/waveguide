@@ -147,6 +147,12 @@ Two cars at one distance and speed, side by side:
 Too close to resolve, they are usually reported as one car between them. When their echoes
 happen to arrive out of step they can come out as two cars in the wrong places.
 
+## In real systems
+
+Real radars use several transmitters to act as a larger array, sweep in two patterns to tell a
+wrapped speed from a true one, and follow targets from frame to frame, which discards most false
+alarms. Cameras are often combined with them to say what a target is.
+
 ## Testing
 
 The tests in `capstone/radar/` check the distance, speed and angle of several targets at
