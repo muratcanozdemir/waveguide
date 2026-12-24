@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from network.links import Network, Spec
+from network.links import Network, Packet, Spec
+from network.queues import Fair
 from network.scenario import BOTTLENECK, links, run
 from network.transport import Receiver, Sender
 
@@ -50,6 +51,37 @@ def test_a_large_buffer_bloats_the_round_trip_under_reno_only():
 def test_a_delay_based_sender_is_starved_by_reno():
     got = run(seconds=30, control="reno", other="delay")
     assert late(got, 0) > 2 * late(got, 1)
+
+
+def test_fair_queues_give_the_delay_based_sender_its_half():
+    for places in (30, 200):
+        got = run(seconds=30, control="reno", other="delay", places=places, discipline="fair")
+        assert late(got, 1) == pytest.approx(late(got, 0), rel=0.15)
+        assert late(got, 0) + late(got, 1) == pytest.approx(BOTTLENECK, rel=0.05)
+
+
+def test_fair_queues_keep_a_quiet_flow_clear_of_a_full_one():
+    got = run(seconds=30, control="delay", other="reno", places=200, discipline="fair")
+    assert got.round_trips[0] < got.round_trips[1] / 3
+
+
+def test_early_drops_keep_the_queue_short():
+    tail, early = (run(seconds=30, discipline=d) for d in ("tail", "early"))
+    assert early.queue.mean() < 0.6 * tail.queue.mean()
+    assert late(early, 0) + late(early, 1) > 0.8 * BOTTLENECK
+
+
+def test_a_fair_queue_drops_from_the_longest_line():
+    queue = Fair(3, None)
+    first, second = Packet(0, 0, "A", "B"), Packet(1, 0, "C", "D")
+    assert all(queue.add(p) is None for p in (first, first, first))
+    assert queue.add(second) is first
+    assert [queue.take() for _ in range(3)] == [first, second, first]
+
+
+def test_an_unknown_discipline_is_refused():
+    with pytest.raises(ValueError, match="discipline"):
+        run(discipline="lottery")
 
 
 def test_the_network_goes_round_a_cut_link():

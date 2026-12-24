@@ -19,6 +19,7 @@ while. Each run simulates twenty seconds.
 <label>Loss on A's radio link <input type="range" name="loss" min="0" max="10" step="0.5" value="0"> <output></output> %</label>
 <label>Retries by the radio link <input type="range" name="retries" min="0" max="5" value="3"> <output></output></label>
 <label>Room in the backbone's queues <input type="range" name="places" min="5" max="200" step="5" value="30"> <output></output> packets</label>
+<label>Routers queue <select name="discipline"><option value="tail" selected>one line, dropping when full</option><option value="early">dropping early</option><option value="fair">a line for each flow</option></select></label>
 <label>Cut the backbone after <input type="range" name="cut_at" min="0" max="18" value="0"> <output></output> s (0: never)</label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
 <button type="submit">Run</button>
@@ -26,6 +27,7 @@ while. Each run simulates twenty seconds.
 <button type="button" data-preset='{"loss": 2, "retries": 0}'>Radio loss, no retries</button>
 <button type="button" data-preset='{"places": 200}'>Bloated buffer</button>
 <button type="button" data-preset='{"other": "delay"}'>Reno against delay</button>
+<button type="button" data-preset='{"other": "delay", "discipline": "fair"}'>The same, fair queues</button>
 <button type="button" data-preset='{"cut_at": 8}'>Cut the backbone</button>
 </span>
 </form>
@@ -45,7 +47,8 @@ while. Each run simulates twenty seconds.
 
 | Part | Role | Background |
 |---|---|---|
-| `network.links` | queues, loss, link retries, forwarding | [Retransmission](15-error-detection-and-retransmission.md), [Queueing](18-queueing.md), [Routing](19-routing.md) |
+| `network.queues` | three queue disciplines | [Queueing](18-queueing.md) |
+| `network.links` | loss, link retries, forwarding | [Retransmission](15-error-detection-and-retransmission.md), [Queueing](18-queueing.md), [Routing](19-routing.md) |
 | `network.transport` | windows, acknowledgements, congestion control | [Congestion control](20-congestion-control.md) |
 | `network.scenario` | the topology and what is measured | |
 
@@ -69,6 +72,17 @@ packet again before anything else, the stop-and-wait of Stage 15:
 
 ```python
 {{#include ../capstone/network/links.py:retry}}
+```
+
+## Queues
+
+What a router does with waiting packets decides who gets through. The simplest keeps one line
+and loses whatever finds it full. **Random early detection** drops a packet now and then
+before that, more often the longer the line has been [4]. **Fair queueing** keeps a line for
+each flow and serves them in turn [5]:
+
+```python
+{{#include ../capstone/network/queues.py:queues}}
 ```
 
 ## Routing
@@ -118,20 +132,35 @@ sign of a full queue. One user, Mbit/s of the 4.8 the backbone carries:
 The delay-based users do not share quite evenly: the second to start measures its shortest
 round trip while the first one's packets are already queued.
 
-**One of each** is no contest: Reno gets 3.84 Mbit/s and the delay-based sender 0.87. It
-backs off when a queue appears, and Reno takes the room it leaves.
+**One of each**, with one line in each router, is no contest: the delay-based sender backs off
+when a queue appears, and Reno takes the room it leaves. The routers can change that:
+
+| Places | Queue | Reno | delay | Round trip of delay |
+|---|---|---|---|---|
+| 30 | one line | 3.80 | 0.93 | 99 ms |
+| 30 | early drop | 2.40 | 1.90 | 75 ms |
+| 30 | fair | 2.36 | 2.41 | 80 ms |
+| 200 | one line | 4.38 | 0.42 | 268 ms |
+| 200 | early drop | 4.05 | 0.68 | 120 ms |
+| 200 | fair | 2.40 | 2.40 | 80 ms |
+
+Rates are in Mbit/s; here the delay-based user starts first. Fair queues settle it whatever the
+senders do and however large the buffer: each has a line of its own, so Reno's long queue
+delays only Reno. Early drop helps with a small buffer. With a large one its thresholds, set
+from the buffer's size, let a long queue build before it acts.
 
 ## In real systems
 
-Real networks do better with queues that mark or drop early and share a link fairly between flows,
-so one sender cannot fill the buffer. Congestion control that watches delay or the delivery rate,
+Real routers combine the two, as in FQ-CoDel, which also judges a queue by how long packets wait
+in it and not by their number. Marking a packet can stand in for dropping it. Congestion control that watches delay or the delivery rate,
 selective acknowledgements and ready-made backup routes all help.
 
 ## Testing
 
 The tests in `capstone/network/` check that one user fills the slowest link, that packets arrive
 once and in order, that two alike share, that radio loss costs rate and retries restore it, the
-bloated round trip, the starved sender, and that traffic goes round a cut link.
+bloated round trip, the starved sender, that fair queues give it back its half, that early drops
+keep the queue short, and that traffic goes round a cut link.
 
 ## Assumptions and choices
 
@@ -144,10 +173,12 @@ bloated round trip, the starved sender, and that traffic goes round a cut link.
 
 - Selective acknowledgements, and the rest of TCP: opening, closing and flow control.
 - Routing protocols' own messages.
-- Queues that drop early or take turns between flows.
+- Marking packets instead of dropping them, and queues judged by waiting time.
 
 ## References
 
 1. J. F. Kurose and K. W. Ross, *Computer Networking: A Top-Down Approach*, 8th ed., Pearson, 2021.
 2. S. Floyd, T. Henderson and A. Gurtov, *The NewReno Modification to TCP's Fast Recovery Algorithm*, RFC 6582, 2012. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc6582)
 3. V. Paxson, M. Allman, J. Chu and M. Sargent, *Computing TCP's Retransmission Timer*, RFC 6298, 2011. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc6298)
+4. S. Floyd and V. Jacobson, "Random early detection gateways for congestion avoidance", *IEEE/ACM Transactions on Networking*, vol. 1, pp. 397–413, 1993. [doi:10.1109/90.251892](https://doi.org/10.1109/90.251892)
+5. A. Demers, S. Keshav and S. Shenker, "Analysis and simulation of a fair queueing algorithm", *ACM SIGCOMM*, pp. 1–12, 1989. [doi:10.1145/75246.75248](https://doi.org/10.1145/75246.75248)
