@@ -10,7 +10,8 @@ from __future__ import annotations
 import numpy as np
 from channel import awgn
 from ofdm.experiments import n0_for
-from ofdm.modem import Config, receive, transmit
+from ofdm.modem import DATA, Config, receive, soft_bits, transmit
+from receiver import fec
 from stage15_link_reliability.signals import crc_append, crc_ok
 from stage18_queueing.signals import poisson_arrivals, simulate_queue
 
@@ -20,19 +21,29 @@ FIXED_DELAY = 0.040  # seconds of propagation and handling
 
 
 # ANCHOR: radio
-def over_radio(bits, ebn0_db: float, rng, config: Config | None = None):
+def over_radio(bits, ebn0_db: float, rng, code: str = "ldpc"):
     """The bits after the modem and the noise, or None if the check sequence fails.
 
-    The check bits are sent inverted. Without that, a receiver that hears nothing and decodes
-    all zeros finds that they check.
+    code is 'ldpc', the low-density parity-check code of the single-carrier receiver, or
+    'conv', the modem's own convolutional code. Both send two bits for each one, so they
+    cost the same. The check bits are sent inverted. Without that, a receiver that hears
+    nothing and decodes all zeros finds that they check.
     """
-    config = config or Config()
+    if code not in ("ldpc", "conv"):
+        raise ValueError("code must be 'ldpc' or 'conv'")
     frame = crc_append(np.asarray(bits, int))
     frame[-16:] ^= 1
-    samples = transmit(frame, config)
+    n0 = n0_for(ebn0_db, Config())
+    config = Config(coded=code == "conv")
+    sent = fec.encode(frame, "1/2") if code == "ldpc" else frame
+    samples = transmit(sent, config)
     samples = np.concatenate([np.zeros(40), samples, np.zeros(40)])
-    got = receive(awgn(samples, n0_for(ebn0_db, config), rng), len(frame), config).bits
-    got = np.array(got, int)
+    got = receive(awgn(samples, n0, rng), len(sent), config)
+    if code == "ldpc":
+        soft = soft_bits(got.symbols.ravel(), np.tile(got.channel[DATA], len(got.symbols)), config.points)
+        got = fec.decode(soft[: len(sent)] / n0, len(frame), "1/2")
+    else:
+        got = np.array(got.bits, int)
     got[-16:] ^= 1
     return got[:-16] if crc_ok(got) else None
 

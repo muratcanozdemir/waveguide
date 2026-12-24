@@ -59,11 +59,21 @@ def main(argv=None):
             cells.append(f"{missing:4.0%} {1000 * delay:4.0f} ms")
         print(f"{load:>5.0%} " + " ".join(f"{c:>13}" for c in cells))
 
-    print("\nThe radio hop")
-    print(f"{'Eb/N0':>6} {'packets spoiled':>16} {'distortion':>11}")
-    for db in (4, 5, 6, 7, 8):
-        dist, missing, _ = measure(ebn0_db=db)
-        print(f"{db:>3} dB {missing:16.1%} {dist:11.1f}")
+    print("\nThe radio hop: packets spoiled and distortion, with each code")
+    print(f"{'Eb/N0':>6} {'convolutional':>15} {'LDPC':>13}")
+    for db in (3, 4, 5, 6, 7):
+        cells = []
+        for code in ("conv", "ldpc"):
+            dist, missing, _ = measure(ebn0_db=db, code=code)
+            cells.append(f"{missing:5.1%} {dist:5.1f}")
+        print(f"{db:>3} dB {cells[0]:>15} {cells[1]:>13}")
+
+    print("\nA spare copy of each frame in the next packet: distortion")
+    print(f"{'codec':>8} {'spare':>8} {'none':>6} {'5 %':>6} {'15 %':>6}")
+    for name in CODECS:
+        for spare in (None, "vocoder", "full"):
+            cells = [measure(codec=name, spare=spare, loss=loss)[0] for loss in (0.0, 0.05, 0.15)]
+            print(f"{name:>8} {spare or '-':>8} " + " ".join(f"{c:6.1f}" for c in cells))
 
 
 if __name__ == "__main__":

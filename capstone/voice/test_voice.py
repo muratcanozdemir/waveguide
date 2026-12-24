@@ -88,10 +88,38 @@ def test_the_radio_hop_delivers_or_admits_it_did_not():
     assert over_radio(bits, -5, np.random.default_rng(1)) is None
 
 
-def test_a_word_of_zeros_does_not_pass_the_check(monkeypatch):
+@pytest.mark.parametrize("code", ["conv", "ldpc"])
+def test_a_word_of_zeros_does_not_pass_the_check(monkeypatch, code):
     heard = type("Heard", (), {"bits": np.zeros(286, int)})
-    monkeypatch.setattr("voice.path.receive", lambda *a, **k: heard)
-    assert over_radio(np.ones(270, int), 10, np.random.default_rng(0)) is None
+    if code == "conv":
+        monkeypatch.setattr("voice.path.receive", lambda *a, **k: heard)
+    else:
+        monkeypatch.setattr("voice.path.fec.decode", lambda soft, length, rate: np.zeros(length, int))
+    assert over_radio(np.ones(270, int), 10, np.random.default_rng(0), code) is None
+
+
+def test_the_stronger_code_spoils_fewer_packets():
+    weak = {code: call(VOICE, ebn0_db=4.5, code=code).damaged for code in ("conv", "ldpc")}
+    assert weak["ldpc"] < weak["conv"] / 3
+
+
+@pytest.mark.parametrize("spare", ["vocoder", "full"])
+def test_a_spare_copy_covers_for_lost_packets(spare):
+    def run(spare, loss):
+        calls = [call(VOICE, loss=loss, spare=spare, seed=seed) for seed in range(4)]
+        return np.mean([distortion(VOICE, c.played) for c in calls]), calls[0]
+
+    (plain, without), (covered, with_spare) = run(None, 0.15), run(spare, 0.15)
+    assert covered < plain - 0.2
+    assert with_spare.mouth_to_ear == pytest.approx(without.mouth_to_ear + 0.02)
+    assert run(spare, 0.0)[0] == pytest.approx(run(None, 0.0)[0])
+
+
+def test_unknown_choices_of_protection_are_refused():
+    with pytest.raises(ValueError, match="spare"):
+        call(VOICE, spare="twice")
+    with pytest.raises(ValueError, match="code"):
+        call(VOICE, ebn0_db=8, code="turbo")
 
 
 def test_the_adaptive_buffer_moves_only_in_pauses():
