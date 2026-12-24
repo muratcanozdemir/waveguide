@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 
 from cellsearch import access, message
-from cellsearch.block import Cell, grid, places, samples_to_grid, symbols_to_samples
+from cellsearch.block import SYMBOL, Cell, grid, places, samples_to_grid, symbols_to_samples
 from cellsearch.message import Mib
-from cellsearch.search import air, primary_search, search
+from cellsearch.search import air, cancel, primary_search, search
 from cellsearch.sequences import all_sss, gold, pss, zadoff_chu
 
 
@@ -76,6 +76,24 @@ def test_two_cells_and_echoes():
     cells = [(Cell(10), 600, 0), (Cell(700, 5), 4000, -6)]
     found, _ = search(air(cells, 10, rng, 3000, (1, 0, 0.4j)))
     assert [f.cell.identity for f in found] == [10, 700]
+
+
+@pytest.mark.parametrize("later", [0, 130, 600])
+def test_a_weaker_cell_underneath_is_found_after_cancelling(later):
+    rng = np.random.default_rng(0)
+    cells = [(Cell(10), 600, 0), (Cell(700, 5), 600 + later, -10)]
+    samples = air(cells, 10, rng, 3000, (1, 0, 0.4j))
+    assert [f.cell.identity for f in search(samples, cancelling=False)[0]] == [10]
+    assert [f.cell for f in search(samples)[0]] == [cell for cell, _, _ in cells]
+
+
+def test_cancelling_a_cell_leaves_little_but_noise():
+    rng = np.random.default_rng(0)
+    samples = air([(Cell(10), 600, 0)], 10, rng, 3000, (1, 0, 0.4j))
+    found, _ = search(samples, 1)
+    block = slice(600, 600 + 4 * SYMBOL)
+    left = np.mean(np.abs(cancel(samples, found[0])[block]) ** 2)
+    assert left == pytest.approx(10 ** (-10 / 10), rel=0.15)
 
 
 def test_noise_alone_holds_no_cell():

@@ -7,8 +7,8 @@ cell's number and its first broadcast message, and asks to be let in.
 
 ## Try it
 
-Turn the signal down until the cells vanish, or move the phone away and watch the timing
-advance grow. Python is downloaded when you first touch the demo, so the first run takes a
+Turn the signal down until the cells vanish, slide a weak neighbour's block under the cell's,
+or move the phone away and watch the timing advance grow. Python is downloaded when you first touch the demo, so the first run takes a
 while.
 
 <link rel="stylesheet" href="demo/demo.css">
@@ -18,6 +18,9 @@ while.
 <label>SNR per subcarrier <input type="range" name="snr_db" min="-12" max="20" value="3"> <output></output> dB</label>
 <label>Phone's carrier is off by <input type="range" name="offset_khz" min="-17" max="17" value="7"> <output></output> kHz</label>
 <label><input type="checkbox" name="neighbour" checked> A weaker neighbouring cell</label>
+<label>Its block starts later by <input type="range" name="later" min="0" max="16" step="0.5" value="12"> <output></output> symbols (under 4 they overlap)</label>
+<label>It is weaker by <input type="range" name="weaker_db" min="0" max="15" value="4"> <output></output> dB</label>
+<label><input type="checkbox" name="cancel" checked> Cancel each cell found, and look again</label>
 <label><input type="checkbox" name="echoes"> Echoes</label>
 <label>Distance to the cell <input type="range" name="distance_km" min="0" max="16" step="0.5" value="5"> <output></output> km</label>
 <label>Noise number <input type="number" name="seed" min="0" value="1" style="width: 5em"></label>
@@ -26,6 +29,7 @@ while.
 <button type="button" data-preset='{"snr_db": -5}'>Cell edge</button>
 <button type="button" data-preset='{"snr_db": -12}'>Too far gone</button>
 <button type="button" data-preset='{"echoes": true, "distance_km": 15}'>Far, with echoes</button>
+<button type="button" data-preset='{"later": 1, "weaker_db": 10, "snr_db": 10}'>A neighbour underneath</button>
 </span>
 </form>
 <p class="demo-status" role="status"></p>
@@ -38,6 +42,7 @@ while.
 ```text
  cell:   PSS ─ PBCH ─ SSS ─ PBCH, every 20 ms
  phone:  PSS search ─▶ carrier ─▶ SSS ─▶ pilots ─▶ message ─▶ preamble
+          ▲ and again, with the cell that was read taken out ◀┘
           timing        CP        identity   channel    polar        │
  cell:                                          timing advance ◀─ correlate
 ```
@@ -120,6 +125,22 @@ polar code [4]:
 
 A message that passes its CRC is what separates a cell from a chance peak.
 
+## A cell under a cell
+
+Neighbours' blocks can land on top of one another, and the stronger one then drowns the other.
+But a cell whose message has been read is wholly known: its number, its block's index and its
+bits give back every sample it sent. So the phone fits what the air did to them, a gain at each
+of a few delays and a finer value of the carrier's error, subtracts the result and looks again
+(**successive cancellation**):
+
+```python
+{{#include ../capstone/cellsearch/search.py:cancel}}
+```
+
+```python
+{{#include ../capstone/cellsearch/search.py:search}}
+```
+
 ## Asking to be let in
 
 The phone now sends one of 64 **preambles**, cyclic shifts of Zadoff–Chu sequences [5]. It
@@ -152,6 +173,19 @@ three columns is that step alone, given the right answers to the ones before:
 
 A real phone goes further down by adding up several 20 ms periods and using more antennas.
 
+A second cell whose block overlaps the first's, by any amount, in 200 trials. The SNR is the
+stronger cell's, and no trial reported a cell that was not there:
+
+| SNR | The second is weaker by | 0 dB | 3 dB | 6 dB | 10 dB | 15 dB |
+|---|---|---|---|---|---|---|
+| 10 dB | found in one look | 78 % | 78 % | 65 % | 14 % | 1 % |
+| 10 dB | found by cancelling | 100 % | 100 % | 100 % | 100 % | 75 % |
+| 3 dB | found in one look | 78 % | 72 % | 40 % | 2 % | 0 |
+| 3 dB | found by cancelling | 100 % | 100 % | 91 % | 18 % | 0 |
+
+What is left to limit it is the noise: at 3 dB a cell 10 dB weaker is at -7 dB, where one
+block is hardly enough even alone.
+
 Random access, one phone up to 15 km away, with the SNR taken over the preamble's 1.05 MHz:
 
 | SNR | -12 dB | -15 dB | -18 dB | -21 dB |
@@ -174,8 +208,8 @@ it last found cells, and one whose preamble goes unanswered tries again with mor
 
 The tests in `capstone/cellsearch/` check the sequences' correlations, that the 1008
 identities differ, the block's layout, that the message survives its code and another cell's
-scrambling does not, that cells are found at any time and carrier, that noise holds none, and
-that every preamble is told apart and placed.
+scrambling does not, that cells are found at any time and carrier, that cancelling a cell
+leaves little but noise and uncovers a weaker one, that noise holds none, and that every preamble is told apart and placed.
 
 ## Assumptions and choices
 
@@ -192,7 +226,6 @@ that every preamble is told apart and placed.
 
 - Beam sweeping, and the system information that follows.
 - The rest of random access: the response, and the two messages that settle collisions.
-- Cancelling a strong cell to find one whose block overlaps it.
 
 ## References
 

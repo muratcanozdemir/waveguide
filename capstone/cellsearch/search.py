@@ -28,6 +28,7 @@ from cellsearch.sequences import all_sss, pss
 
 OFFSETS = np.arange(-2, 2.5, 0.5) * SPACING  # carrier errors tried, Hz
 THRESHOLD = 20.0  # of the primary signal's peak over the energy under it; noise alone reaches 18
+DELAYS = np.arange(-6, 13)  # samples around a block's start that a cancelled channel may use
 
 
 @lru_cache
@@ -167,27 +168,86 @@ class Found:
     symbols: np.ndarray = field(repr=False)
 
 
-def search(samples, most: int = 4):
-    """Every cell whose message can be read, strongest first, and the primary correlation."""
-    peaks, heights = primary_search(samples, most + 2)
-    found = []
+def read(samples, peak: Peak) -> Found | None:
+    """The cell behind a peak of the primary signal, if its message can be read."""
     block = 4 * SYMBOL
-    for peak in peaks:
-        if peak.start + block > len(samples) or peak.start < PREFIX:
-            continue
-        offset = fine_offset(samples, peak.start, peak.offset)
-        turned = samples[: peak.start + block] * np.exp(
-            -2j * np.pi * offset / RATE * np.arange(peak.start + block)
-        )
-        values = samples_to_grid(turned, peak.start)
-        n_id1, _ = secondary_search(values, peak.n_id2)
-        identity = 3 * n_id1 + peak.n_id2
-        index, mib, symbols = read_broadcast(values, identity)
-        # A message that passes its CRC is what tells a cell from a chance peak.
-        if mib is not None and all(f.cell.identity != identity for f in found):
-            cell = Cell(identity, index, mib)
-            found.append(Found(cell, peak.start, offset, peak.height, symbols))
-    return found[:most], heights
+    if peak.start + block > len(samples) or peak.start < PREFIX:
+        return None
+    offset = fine_offset(samples, peak.start, peak.offset)
+    turned = samples[: peak.start + block] * np.exp(
+        -2j * np.pi * offset / RATE * np.arange(peak.start + block)
+    )
+    values = samples_to_grid(turned, peak.start)
+    n_id1, _ = secondary_search(values, peak.n_id2)
+    identity = 3 * n_id1 + peak.n_id2
+    index, mib, symbols = read_broadcast(values, identity)
+    # A message that passes its CRC is what tells a cell from a chance peak.
+    if mib is None:
+        return None
+    return Found(Cell(identity, index, mib), peak.start, offset, peak.height, symbols)
+
+
+# ANCHOR: cancel
+def cancel(samples, found: Found):
+    """The samples with a cell's block taken out.
+
+    Its message gives back everything it sent. What the air did to that is fitted by least
+    squares: a gain for each of a few delays, and then a finer value of the carrier's error,
+    from how the phase still turns from one symbol to the next.
+    """
+    burst = symbols_to_samples(grid(found.cell))
+    first = max(found.start + DELAYS[0], 0)
+    n = np.arange(first, min(found.start + len(burst) + DELAYS[-1], len(samples)))
+    copies = np.zeros((len(n), len(DELAYS)), complex)
+    for column, delay in enumerate(DELAYS):
+        at = n - found.start - delay
+        inside = (at >= 0) & (at < len(burst))
+        copies[inside, column] = burst[at[inside]]
+    offset = found.offset
+    for _ in range(3):
+        turn = np.exp(2j * np.pi * offset / RATE * n)
+        heard = samples[n] * np.conj(turn)
+        model = copies @ np.linalg.lstsq(copies, heard, rcond=None)[0]
+        symbol = np.clip((n - found.start) // SYMBOL, 0, 3)
+        left = np.array([np.vdot(model[symbol == s], heard[symbol == s]) for s in range(4)])
+        step = float(np.angle(np.sum(left[1:] * np.conj(left[:-1]))))  # a symbol's turn
+        offset += step / (2 * np.pi * SYMBOL) * RATE
+    out = samples.copy()
+    out[n] -= model * turn
+    return out
+
+
+# ANCHOR_END: cancel
+
+
+# ANCHOR: search
+def search(samples, most: int = 4, cancelling: bool = True):
+    """Every cell whose message can be read, and the primary correlation of what was heard.
+
+    Each cell read is taken out of the samples before looking again, so that a weaker one
+    underneath it can be found. Without cancelling, one look has to find them all.
+    """
+    peaks, heights = primary_search(samples, most + 2)
+    found, left = [], samples
+    while len(found) < most:
+        for peak in peaks:
+            cell = read(left, peak)
+            if cell and all(f.cell.identity != cell.cell.identity for f in found):
+                found.append(cell)
+                if cancelling:
+                    break
+                if len(found) == most:
+                    return found, heights
+        else:
+            break
+        if len(found) == most:
+            break
+        left = cancel(left, found[-1])
+        peaks, _ = primary_search(left, most + 2)
+    return found, heights
+
+
+# ANCHOR_END: search
 
 
 def air(cells, snr_db: float, rng, offset: float = 0.0, taps=(1.0,), length: int = PERIOD // 8):
