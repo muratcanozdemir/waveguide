@@ -8,10 +8,12 @@ from gps.acquisition import (
     SATELLITES,
     Satellite,
     acquire,
+    acquire_in_turn,
     antenna,
     ca_code,
     contrast,
     excise,
+    remove,
     threshold,
 )
 
@@ -67,9 +69,29 @@ def test_a_very_strong_satellite_raises_no_others():
     assert [s.prn for s in acquire(samples) if s.found] == [5]
 
 
+def test_taking_satellites_out_in_turn_finds_the_far_ones():
+    near = Satellite(5, 62, 700.0, 123)
+    far = [Satellite(9, 42, -2100.0, 900), Satellite(21, 43, 3300.0, 1500)]
+    samples = antenna([near, *far], 10, np.random.default_rng(3))
+    assert [s.prn for s in acquire(samples) if s.found] == [5]
+    found = {s.prn: s for s in acquire_in_turn(samples) if s.found}
+    assert set(found) == {5, 9, 21}
+    for want in far:
+        assert abs(found[want.prn].delay - want.delay) <= 1
+
+
+def test_a_removed_satellite_leaves_only_noise():
+    loud = Satellite(5, 60, 737.0, 123)
+    samples = antenna([loud], 40, np.random.default_rng(3))
+    assert np.mean(np.abs(samples) ** 2) > 1.4
+    left = remove(samples, 5, 500.0, 123, 500.0)
+    assert np.mean(np.abs(left) ** 2) == pytest.approx(1.0, abs=0.01)
+
+
 def test_an_empty_sky_stays_empty():
     samples = antenna([], 10, np.random.default_rng(4))
     assert not any(s.found for s in acquire(samples))
+    assert not any(s.found for s in acquire_in_turn(samples))
 
 
 def test_too_few_samples_are_refused():

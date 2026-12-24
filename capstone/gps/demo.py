@@ -9,7 +9,7 @@ import base64
 
 import numpy as np
 
-from gps.acquisition import BLOCK, PER_CHIP, SPREAD, acquire, antenna, sky
+from gps.acquisition import BLOCK, PER_CHIP, SPREAD, Satellite, acquire, acquire_in_turn, antenna, sky
 
 POOL = 6  # samples of delay shown in one pixel
 
@@ -40,11 +40,19 @@ def run(
     looks: int = 10,
     show: int = 0,
     seed: int = 1,
+    louder: float = 0.0,
+    cancel: bool = True,
 ):
+    """louder makes the first satellite that many decibels stronger than it would be."""
     coherent, looks = int(coherent), int(looks)
     rng = np.random.default_rng(int(seed))
-    truth = {s.prn: s for s in sky(int(count), cn0, rng)}
-    searches = acquire(antenna(truth.values(), coherent * looks, rng), coherent, looks)
+    above = sky(int(count), cn0, rng)
+    if above and louder:
+        first = above[0]
+        above[0] = Satellite(first.prn, first.cn0 + louder, first.doppler, first.delay)
+    truth = {s.prn: s for s in above}
+    search = acquire_in_turn if cancel else acquire
+    searches = search(antenna(truth.values(), coherent * looks, rng), coherent, looks)
     found = [s for s in searches if s.found]
     shown = searches[int(show) - 1] if show else max(searches, key=lambda s: s.score)
 

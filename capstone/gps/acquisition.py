@@ -127,7 +127,14 @@ class Search:
 
 
 # ANCHOR: acquire
-def acquire(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES, spread=SPREAD):
+def acquire(
+    samples,
+    coherent: int = 1,
+    looks: int = 10,
+    satellites=SATELLITES,
+    spread=SPREAD,
+    false_alarm: float = 0.01,
+):
     """Search each satellite over every Doppler shift and code delay.
 
     coherent milliseconds are added with their phase, and looks of those are added as powers.
@@ -154,7 +161,7 @@ def acquire(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES, 
         grid = np.sum(np.abs(correlation) ** 2, axis=1)
         row, delay = np.unravel_index(np.argmax(grid), grid.shape)
         noise = np.mean(grid) / looks
-        score = float(grid[row, delay] / noise / threshold(looks, grid.size))
+        score = float(grid[row, delay] / noise / threshold(looks, grid.size, false_alarm))
         power = float(grid[row, delay] - np.mean(grid))
         found.append(Search(prn, score > 1, float(dopplers[row]), int(delay), score, power, grid))
     # The codes are not quite orthogonal: a strong satellite also answers to other codes, up
@@ -196,3 +203,54 @@ def contrast(search: Search) -> float:
 
 
 # ANCHOR_END: real
+
+
+# ANCHOR: cancel
+def remove(samples, prn: int, doppler: float, delay: int, step: float):
+    """Take a found satellite out of the samples.
+
+    Its code and place are known. Its frequency is found more closely, within step of
+    doppler, and then its strength and phase are measured afresh in every millisecond, which
+    also takes care of the message's bits.
+    """
+    blocks = len(samples) // BLOCK
+    r = np.asarray(samples[: blocks * BLOCK], dtype=complex).reshape(blocks, BLOCK)
+    code = sampled_code(prn)[(np.arange(BLOCK) - delay) % BLOCK]
+    t = np.arange(blocks * BLOCK).reshape(blocks, BLOCK) / SAMPLE_RATE
+
+    def fit(frequency):
+        wave = code * np.exp(2j * np.pi * frequency * t)
+        return wave, np.sum(r * wave.conj(), axis=1) / BLOCK
+
+    for width in (step, step / 8, step / 64):
+        tries = doppler + width * np.arange(-4, 5) / 4
+        doppler = tries[np.argmax([np.sum(np.abs(fit(f)[1]) ** 2) for f in tries])]
+    wave, strength = fit(doppler)
+    return (r - strength[:, None] * wave).ravel()
+
+
+def acquire_in_turn(samples, coherent: int = 1, looks: int = 10, satellites=SATELLITES, spread=SPREAD):
+    """Search, take out what was found, and search what is left, until nothing new turns up.
+
+    A weak satellite that a strong one's likenesses hid, or that the rule against them threw
+    away, is then searched for in samples that no longer hold the strong one.
+    """
+    r = np.asarray(samples[: coherent * looks * BLOCK], dtype=complex)
+    results = {s.prn: s for s in acquire(r, coherent, looks, satellites, spread)}
+    new = [s for s in results.values() if s.found]
+    # After a removal no likeness rule hides what noise alone puts up: ask more of each
+    # search, so that one run in a hundred adds a satellite that is not there.
+    each = 0.01 / len(satellites)
+    while new:
+        for s in sorted(new, key=lambda s: -s.power):
+            r = remove(r, s.prn, s.doppler, s.delay, 500 / coherent)
+        rest = [prn for prn in satellites if not results[prn].found]
+        if not rest:
+            break
+        again = acquire(r, coherent, looks, rest, spread, each)
+        new = [s for s in again if s.found]
+        results.update({s.prn: s for s in new})
+    return [results[prn] for prn in satellites]
+
+
+# ANCHOR_END: cancel
