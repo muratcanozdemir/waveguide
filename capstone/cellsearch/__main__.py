@@ -7,7 +7,7 @@ import argparse
 import numpy as np
 
 from cellsearch import access
-from cellsearch.block import RATE, Cell, samples_to_grid
+from cellsearch.block import RATE, SYMBOL, Cell, samples_to_grid
 from cellsearch.message import Mib
 from cellsearch.search import air, primary_search, read_broadcast, search, secondary_search
 
@@ -29,6 +29,25 @@ def trial(snr_db: float, seed: int):
     found, _ = search(samples, 1)
     whole = bool(found) and found[0].cell == cell
     return timed, secondary, broadcast, whole, abs(found[0].offset - offset) if whole else np.nan
+
+
+def overlapped(snr_db: float, weaker_db: float, trials: int):
+    """A second, weaker cell whose block overlaps the first: how often it is found, without
+    cancelling and with, and how many cells that are not there were reported.
+    """
+    found, false = np.zeros(2), 0
+    for seed in range(trials):
+        rng = np.random.default_rng(seed)
+        first = Cell(int(rng.integers(1008)), int(rng.integers(8)), Mib(frame=int(rng.integers(1024))))
+        second = Cell((first.identity + int(rng.integers(1, 1008))) % 1008, int(rng.integers(8)), first.mib)
+        start, later = int(rng.integers(100, 3000)), int(rng.integers(4 * SYMBOL))
+        offset = float(rng.uniform(-17e3, 17e3))
+        samples = air([(first, start, 0), (second, start + later, -weaker_db)], snr_db, rng, offset)
+        for i, cancelling in enumerate((False, True)):
+            cells = [f.cell for f in search(samples, cancelling=cancelling)[0]]
+            found[i] += second in cells
+            false += sum(c not in (first, second) for c in cells)
+    return found / trials, false
 
 
 def preambles(snr_db: float, trials: int):
@@ -57,6 +76,13 @@ def main(argv=None):
         shares = 100 * results[:, :4].mean(axis=0)
         error = np.nanmean(results[:, 4]) if np.isfinite(results[:, 4]).any() else float("nan")
         print(f"{snr:>4} {shares[0]:8.0f} {shares[1]:9.0f} {shares[2]:8.0f} {shares[3]:5.0f} {error:12.0f}")
+
+    print("\nA weaker cell whose block overlaps a stronger one's: percent of times it is found")
+    print(f"{'dB':>4} {'weaker by':>9} {'one look':>8} {'cancelling':>10} {'false':>6}")
+    for snr in (10, 3):
+        for weaker in (0, 3, 6, 10, 15):
+            (without, with_), false = overlapped(snr, weaker, args.trials)
+            print(f"{snr:>4} {weaker:>9} {without:8.0%} {with_:10.0%} {false:>6}")
 
     print("\nRandom access: one phone up to 15 km away")
     print(f"{'dB':>4} {'heard':>6} {'false':>6} {'error, m':>9}")

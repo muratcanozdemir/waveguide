@@ -10,7 +10,7 @@ import base64
 import numpy as np
 
 from cellsearch import access
-from cellsearch.block import PERIOD, RATE, Cell, samples_to_grid
+from cellsearch.block import PERIOD, RATE, SYMBOL, Cell, samples_to_grid
 from cellsearch.message import Mib
 from cellsearch.search import THRESHOLD, air, search
 
@@ -39,17 +39,22 @@ def run(
     echoes: bool = False,
     distance_km: float = 5.0,
     seed: int = 1,
+    later: float = 12.0,
+    weaker_db: float = 4.0,
+    cancel: bool = True,
 ):
-    """snr_db is the cell's, per subcarrier; offset_khz is the error of the phone's clock."""
+    """snr_db is the cell's, per subcarrier; offset_khz is the error of the phone's clock.
+    The neighbour's block starts later symbols after the cell's: under 4, the two overlap.
+    """
     rng = np.random.default_rng(int(seed))
     cell = Cell(int(identity), int(rng.integers(8)), Mib(frame=int(rng.integers(1024)), sib1=164))
     start = int(rng.integers(100, PERIOD // 8 - 6000))
     cells = [(cell, start, 0.0)]
     if neighbour:
         other = Cell((int(identity) + 301) % 1008, int(rng.integers(8)), cell.mib)
-        cells.append((other, start + int(rng.integers(2000, 5000)), -4.0))
+        cells.append((other, start + round(float(later) * SYMBOL), -float(weaker_db)))
     samples = air(cells, snr_db, rng, 1e3 * offset_khz, ECHOES if echoes else (1.0,))
-    found, heights = search(samples)
+    found, heights = search(samples, cancelling=bool(cancel))
 
     step = len(heights) // 480 + 1
     shown = [round(float(heights[i : i + step].max()), 1) for i in range(0, len(heights), step)]

@@ -13,3 +13,8 @@ def test_the_default_run_finds_both_cells_and_places_the_phone():
 
 def test_in_heavy_noise_nothing_is_found():
     assert dict(run(snr_db=-15.0)["facts"])["Cells found"] == "0"
+
+
+def test_a_neighbour_underneath_is_found_only_by_cancelling():
+    found = [dict(run(later=1.0, weaker_db=10.0, snr_db=10.0, cancel=c)["facts"]) for c in (False, True)]
+    assert [f["Cells found"] for f in found] == ["1", "2"]
