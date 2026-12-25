@@ -40,6 +40,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [Ship tracker](https://muratcanozdemir.github.io/waveguide/capstone-ais.html) | AIS messages to ships on a map, from real recordings |
 | [Pictures from space](https://muratcanozdemir.github.io/waveguide/capstone-pictures.html) | weather satellite and space station pictures, from real recordings |
 | [Passive radar](https://muratcanozdemir.github.io/waveguide/capstone-passive.html) | a ship found by the television signal it reflects, in a real recording |
+| [A learned receiver](https://muratcanozdemir.github.io/waveguide/capstone-learned.html) | a small neural network against designed equalisers, and when each wins |
 
 ## Layout
 
