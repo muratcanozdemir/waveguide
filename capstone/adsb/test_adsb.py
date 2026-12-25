@@ -81,3 +81,10 @@ def test_repairing_a_bit_recovers_more_in_noise():
 def test_noise_alone_gives_nothing(length):
     rng = np.random.default_rng(1)
     assert receive(rng.standard_normal(length) + 1j * rng.standard_normal(length)) == []
+
+
+def test_reports_from_far_apart_give_no_place_beyond_a_pole():
+    """An even and an odd report that do not belong together can work out to no place on earth."""
+    even, odd = (14977, 41064), (66684, 23823)
+    assert cpr_decode(even, odd, 0) is None
+    assert cpr_decode(even, odd, 1) is None

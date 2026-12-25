@@ -58,3 +58,8 @@ def test_noise_holds_no_messages():
     rng = np.random.default_rng(1)
     assert receive(narrow(rng.normal(size=100_000) + 1j * rng.normal(size=100_000))) == []
     assert receive(np.zeros(5000, complex)) == []
+
+
+@pytest.mark.parametrize("samples", [0, 1, 39, 100])
+def test_too_few_samples_hold_no_message(samples):
+    assert receive(np.zeros(samples, np.complex64)) == []

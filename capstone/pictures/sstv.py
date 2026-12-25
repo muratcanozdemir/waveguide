@@ -173,6 +173,8 @@ def picture(hz, rate: float, start: int, mode: Mode):
 
 def decode(audio, rate: float):
     """Every picture in the sound that announced itself: (seconds, mode, picture, syncs heard)."""
+    if len(audio) < rate:  # a header alone takes longer
+        return []
     hz = pitch(audio, rate)
     found = []
     for start, mode in headers(hz, rate):

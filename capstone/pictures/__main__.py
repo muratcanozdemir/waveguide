@@ -16,14 +16,13 @@ from pictures.card import png
 from pictures.demo import run
 
 
-def decode(kind: str, path: str, rate: int, out: Path):
-    samples = np.memmap(path, np.complex64, mode="r")
+def decode(kind: str, samples, rate: int, out: Path):
     if kind == "apt":
         picture, sure = apt.decode(samples, rate, max(rate // 50_000, 1))
         (out / "apt.png").write_bytes(png(picture))
         print(f"apt.png: {len(picture)} lines, {np.mean(sure > 0.5):.0%} with a clear sync")
         return
-    step = rate // 24_000
+    step = max(rate // 24_000, 1)
     audio = radio.fm_demodulate(samples, rate, 8000, step) / 5000
     for i, (seconds, mode, picture, syncs) in enumerate(sstv.decode(audio, rate / step)):
         (out / f"sstv{i}.png").write_bytes(png(picture))
@@ -40,7 +39,14 @@ def main(argv=None):
     if args.kind:
         if not args.file or not args.rate:
             parser.error("decoding needs a file and --rate")
-        return decode(args.kind, args.file, args.rate, args.out)
+        if args.rate <= 0:
+            parser.error("--rate must be positive")
+        try:
+            samples = np.memmap(args.file, np.complex64, mode="r")
+            args.out.mkdir(parents=True, exist_ok=True)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        return decode(args.kind, samples, args.rate, args.out)
     for mode in ("sstv", "apt"):
         print(f"{mode}: average error of a pixel, of 255, against the carrier over noise")
         for db in (6, 9, 12, 15, 20, 30):

@@ -70,6 +70,8 @@ def decode(samples, rate: float, step: int = 1):
 
     step: keep every step-th sample before demodulating.
     """
+    if len(samples) < rate:  # two lines take a second, and fewer give no pace
+        return np.zeros((0, WORDS), np.uint8), np.zeros(0)
     frequency = radio.fm_demodulate(samples, rate, 21_000, step)
     level = brightness(frequency, rate / step)
     score = _score(level)

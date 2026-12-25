@@ -50,15 +50,25 @@ def main(argv=None):
     demo.add_argument("--seed", type=int, default=1)
     args = parser.parse_args(argv)
 
+    def load(reader, path):
+        try:
+            return reader(path)
+        except (OSError, ValueError) as error:
+            parser.error(f"{path}: {error}")
+
     if args.command == "send":
         only, version = None, 0
         if args.answer:
-            named = hear_request(read_wav(args.answer))
+            named = hear_request(load(read_wav, args.answer))
             if named is None:
                 print("failed: no request was readable", file=sys.stderr)
                 return 1
             only, version = named[0] or None, named[1]  # naming nothing asks for it all
-        audio = play(args.file.read_bytes(), args.repeat, only, version)
+        data = load(Path.read_bytes, args.file)
+        try:
+            audio = play(data, args.repeat, only, version)
+        except ValueError as error:  # too long to number its packets
+            parser.error(str(error))
         write_wav(args.wav, audio)
         print(f"{args.wav}: {len(audio) / FS:.1f} s of audio")
         return 0
@@ -66,7 +76,7 @@ def main(argv=None):
     if args.command == "receive":
         got = None
         for path in args.wav:
-            got = hear(read_wav(path), got)
+            got = hear(load(read_wav, path), got)
     else:
         text = b"Waves carry this sentence across a simulated room. " * 8
         sent = play(text)
