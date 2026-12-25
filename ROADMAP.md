@@ -1,7 +1,7 @@
 # Roadmap: signals this book did not make
 
-Six projects, approved on 2026-12-25 and built in the order below, one pull request each. Their
-conditions were checked the same day: whether a public recording exists, under what licence, and
+Six projects, approved on 2026-12-25 and all built that day in the order below, one pull request
+each. Their conditions were checked before building: whether a public recording exists, under what licence, and
 what the project can honestly claim with it.
 
 | Order | Project | Recording | Licence | Verdict |
@@ -11,7 +11,7 @@ what the project can honestly claim with it.
 | 3 | Pictures from space | NOAA 18 APT and ISS SSTV, on IQEngine | CC BY 4.0 and CC BY-SA | Done |
 | 4 | Passive radar | DVB-T and ships in Sendai, on IQEngine | CC BY 4.0 | Done, with digital TV and not FM |
 | 5 | Learned receiver | none needed | not applicable | Done |
-| 6 | The whole stack at once | none needed | not applicable | Go, last |
+| 6 | The whole stack at once | none needed | not applicable | Done |
 
 The recordings are fetched when asked for and checked against a checksum, as the
 [existing ones](doc/capstone-recordings.md) are. None is kept in this repository.
