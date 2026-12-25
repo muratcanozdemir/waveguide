@@ -232,12 +232,28 @@ SSTV = Recording(
     "3512ffa74767c2404cefe9ffa4b24c713a820eeec224399a29b163a4e30788c7",
     313_344_000,
 )
+# Passive radar in Sendai, Japan: one receiver towards the ships (ch1), one towards the digital
+# television mast (ch2), 8-bit integers at 2.048 MHz and 509 MHz (Jean-Michel Friedt, CC BY 4.0).
+# The first 24 seconds.
+PASSIVE = tuple(
+    Recording(
+        f"passive-{channel}.ci8",
+        f"{_IQENGINE}passive%20radar%2F171210ship_{channel}.sigmf-data",
+        sha,
+        98_304_000,
+    )
+    for channel, sha in (
+        ("ch1", "2053f9a6c545a4d414d7344b464a12d9d409966faf079e3095732d18435f097d"),
+        ("ch2", "3ce93eff4194943c7518455c527fe6654b404545ff41ddf8c5ec6afb4be59076"),
+    )
+)
 ALL = (
     FM,
     ADSB,
     *AIS,
     APT,
     SSTV,
+    *PASSIVE,
     GPS,
     *(file for pair in FT8 for file in pair),
     *WIFI_CABLE,

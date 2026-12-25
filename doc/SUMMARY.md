@@ -69,3 +69,4 @@
 - [Reading Wi-Fi](capstone-wifi.md)
 - [Ship tracker](capstone-ais.md)
 - [Pictures from space](capstone-pictures.md)
+- [Passive radar](capstone-passive.md)

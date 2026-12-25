@@ -108,3 +108,11 @@ def test_the_space_station_sends_a_picture():
     assert mode.name == "PD120" and 75 < seconds < 78
     assert syncs > 0.98
     assert picture.shape == (496, 640, 3)
+
+
+def test_a_ship_is_seen_by_the_television_it_reflects():
+    ship, *_ = run.passive(*(fetched(recording) for recording in files.PASSIVE))
+    track, by_doppler, by_delay = ship
+    assert len(track) == 5  # every frame there is room for, after the lag
+    assert all(13 < d.doppler < 15 and 80 < d.delay < 85 for _, d in track)
+    assert 7 < by_doppler < 9 and 5 < by_delay < 15  # a short stretch measures the delay roughly
