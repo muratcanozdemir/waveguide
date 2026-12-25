@@ -234,7 +234,9 @@ def folder() -> Path:
 
 
 def _download(recording: Recording) -> bytes:
-    with urllib.request.urlopen(recording.url, timeout=60) as response:
+    # IQEngine refuses the library's own name, so the fetcher says what it is.
+    request = urllib.request.Request(recording.url, headers={"User-Agent": "waveguide-recordings"})
+    with urllib.request.urlopen(request, timeout=60) as response:
         if not recording.archived:
             return response.read(recording.size + 1)
         with tarfile.open(fileobj=response, mode="r|gz") as archive:
