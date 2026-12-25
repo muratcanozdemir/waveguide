@@ -78,7 +78,8 @@ packet again before anything else, the stop-and-wait of Stage 15:
 
 What a router does with waiting packets decides who gets through. The simplest keeps one line
 and loses whatever finds it full. **Random early detection** drops a packet now and then
-before that, more often the longer the line has been [4]. **Fair queueing** keeps a line for
+before that, more often the longer the line has been [4]. Its thresholds stop growing with the
+buffer: more room is there to take a longer burst, not to hold a longer line. **Fair queueing** keeps a line for
 each flow and serves them in turn [5]:
 
 ```python
@@ -138,16 +139,17 @@ when a queue appears, and Reno takes the room it leaves. The routers can change 
 | Places | Queue | Reno | delay | Round trip of delay |
 |---|---|---|---|---|
 | 30 | one line | 3.80 | 0.93 | 99 ms |
-| 30 | early drop | 2.40 | 1.90 | 75 ms |
+| 30 | early drop | 2.36 | 1.92 | 75 ms |
 | 30 | fair | 2.36 | 2.41 | 80 ms |
 | 200 | one line | 4.38 | 0.42 | 268 ms |
-| 200 | early drop | 4.05 | 0.68 | 120 ms |
+| 200 | early drop | 2.39 | 1.94 | 75 ms |
 | 200 | fair | 2.40 | 2.40 | 80 ms |
 
 Rates are in Mbit/s; here the delay-based user starts first. Fair queues settle it whatever the
 senders do and however large the buffer: each has a line of its own, so Reno's long queue
-delays only Reno. Early drop helps with a small buffer. With a large one its thresholds, set
-from the buffer's size, let a long queue build before it acts.
+delays only Reno. Early drop gets the delay-based sender most of the way with one line, and
+with a large buffer as with a small one. Were its thresholds a sixth and a half of the buffer,
+with 200 places the delay-based sender would get 0.68 Mbit/s, at a round trip of 120 ms.
 
 ## In real systems
 
@@ -160,7 +162,7 @@ selective acknowledgements and ready-made backup routes all help.
 The tests in `capstone/network/` check that one user fills the slowest link, that packets arrive
 once and in order, that two alike share, that radio loss costs rate and retries restore it, the
 bloated round trip, the starved sender, that fair queues give it back its half, that early drops
-keep the queue short, and that traffic goes round a cut link.
+keep the queue short however large the buffer, and that traffic goes round a cut link.
 
 ## Assumptions and choices
 

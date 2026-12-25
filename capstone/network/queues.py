@@ -42,7 +42,9 @@ class EarlyDrop(DropTail):
     def __init__(self, places: int, rng):
         super().__init__(places, rng)
         self.rng, self.average = rng, 0.0
-        self.low, self.high = places / 6, places / 2  # packets
+        # Packets. A larger buffer is room for longer bursts, not for a longer standing queue,
+        # so past a point the thresholds stay where they are.
+        self.low, self.high = min(places / 6, 5), min(places / 2, 15)
         self.most = 0.1  # the chance of a drop when the average reaches high
 
     def add(self, packet):
