@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Ozdemir
     given-names: Murat Can
-version: 0.1.0
-date-released: 2026-12-23
+version: 0.2.0
+date-released: 2026-12-25
 license:
   - MIT
   - CC-BY-4.0
