@@ -2,9 +2,9 @@
 
 The other receivers in this book are tested on signals the book makes itself, so they are
 tested against its own assumptions. Here four of them get samples that a radio took off the
-air: Wi-Fi frames, ships off Maryland, pictures from orbit, an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
+air: Wi-Fi frames, ships off Maryland, pictures from orbit, ships seen by the television they reflect, an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
 and amateurs calling one another in FT8. It uses
-the [Wi-Fi](capstone-wifi.md) receiver, the [ship tracker](capstone-ais.md), the [picture](capstone-pictures.md) decoders and the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
+the [Wi-Fi](capstone-wifi.md) receiver, the [ship tracker](capstone-ais.md), the [picture](capstone-pictures.md) decoders, the [passive radar](capstone-passive.md) and the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
 [GPS](capstone-gps.md) capstones, and of [FT8](capstone-ft8.md).
 
 ## Run it
@@ -15,7 +15,7 @@ From the repository root:
 PYTHONPATH=implementations:capstone uv run python -m recordings
 ```
 
-The first run downloads about 750 MB, most of it the pictures and the ships into `~/.cache/waveguide/recordings`, or into the folder
+The first run downloads about 950 MB, most of it the radar, the pictures and the ships into `~/.cache/waveguide/recordings`, or into the folder
 named by `WAVEGUIDE_RECORDINGS`. There is no browser demo: the recordings are other people's
 work, and two of them come with no licence to pass them on, so they are fetched from where
 their authors put them and checked against a checksum.
@@ -56,12 +56,15 @@ AIS:
         AVEMAR, CARRIED AWAY, EVER MAST, ISLAND LOOKOUT, LION FISH, ...
 APT: 479 lines, 438 with a clear sync
 SSTV: a PD120 picture from 76 s, 100% of its sync pulses heard
+Passive radar:
+    5 frames of 4 s, 12.27 to 12.10 km of extra path: shortening 8.2 m/s by Doppler, 11.9 m/s by delay
 ```
 
 | Recording | From | Samples |
 |---|---|---|
 | NOAA 18 weather picture, first 4 min | Gary Schafer on IQEngine (CC BY 4.0) [6] | complex floats, 100 kHz |
 | ISS slow-scan television, first 3.4 min | Jean-Michel Friedt on IQEngine (CC BY-SA) [6] | complex floats, 192 kHz |
+| Passive radar, two channels, first 24 s | Jean-Michel Friedt on IQEngine (CC BY 4.0) [6] | signed bytes, 2.048 MHz |
 | AIS, both channels | Gary Schafer on IQEngine (CC BY 4.0) [6] | 16-bit integers, 240 kHz |
 | Wi-Fi, 11 short captures | the test files of OpenOFDM (Apache-2.0) [5] | 16-bit integers, 20 MHz |
 | FM, 4 s | the example file of PySDR [1] | complex floats, 250 kHz |

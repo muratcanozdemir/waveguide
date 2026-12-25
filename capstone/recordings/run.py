@@ -15,6 +15,8 @@ from fm.station import IQ_RATE
 from ft8.__main__ import read as read_wav
 from ft8.decoder import decode as decode_ft8
 from gps.acquisition import SAMPLE_RATE, acquire, contrast, excise
+from passive import radar
+from passive.__main__ import follow
 from pictures import apt as apt_pictures
 from pictures import sstv as sstv_pictures
 from pictures.radio import fm_demodulate
@@ -146,3 +148,16 @@ def sstv(path):
 
 
 # ANCHOR_END: pictures
+
+
+# ANCHOR: passive
+def passive(surveillance, reference):
+    """The echoes that move, and the two measures of each one's speed.
+
+    509 MHz at 2.048 million samples a second: each sample of delay is 146 m of extra path.
+    """
+    _, found, _ = follow(str(surveillance), str(reference), 2_048_000, 509e6)
+    return [(track, *radar.motion(track, 4.0, 2_048_000, 509e6)) for track in found]
+
+
+# ANCHOR_END: passive

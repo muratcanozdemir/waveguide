@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from recordings import run
-from recordings.files import ADSB, AIS, APT, FM, FT8, GPS, SSTV, WIFI_AIR, WIFI_CABLE, fetch
+from recordings.files import ADSB, AIS, APT, FM, FT8, GPS, PASSIVE, SSTV, WIFI_AIR, WIFI_CABLE, fetch
 
 
 def main(argv=None):
@@ -62,6 +62,14 @@ def main(argv=None):
     print(f"APT: {len(picture)} lines, {(sure > 0.5).sum()} with a clear sync")
     for seconds, mode, _, syncs in run.sstv(fetch(SSTV)):
         print(f"SSTV: a {mode.name} picture from {seconds:.0f} s, {syncs:.0%} of its sync pulses heard")
+
+    print("Passive radar:")
+    for track, doppler, delay in run.passive(*(fetch(recording) for recording in PASSIVE)):
+        km = [d.delay * 0.1464 for _, d in (track[0], track[-1])]
+        print(
+            f"    {len(track)} frames of 4 s, {km[0]:.2f} to {km[1]:.2f} km of extra path: shortening "
+            f"{doppler:.1f} m/s by Doppler, {delay:.1f} m/s by delay"
+        )
 
 
 if __name__ == "__main__":
