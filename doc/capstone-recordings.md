@@ -2,9 +2,9 @@
 
 The other receivers in this book are tested on signals the book makes itself, so they are
 tested against its own assumptions. Here four of them get samples that a radio took off the
-air: Wi-Fi frames, an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
+air: Wi-Fi frames, ships off Maryland, an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
 and amateurs calling one another in FT8. It uses
-the [Wi-Fi](capstone-wifi.md) receiver and the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
+the [Wi-Fi](capstone-wifi.md) receiver, the [ship tracker](capstone-ais.md) and the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
 [GPS](capstone-gps.md) capstones, and of [FT8](capstone-ft8.md).
 
 ## Run it
@@ -15,7 +15,7 @@ From the repository root:
 PYTHONPATH=implementations:capstone uv run python -m recordings
 ```
 
-The first run downloads about 30 MB into `~/.cache/waveguide/recordings`, or into the folder
+The first run downloads about 245 MB, most of it the ships into `~/.cache/waveguide/recordings`, or into the folder
 named by `WAVEGUIDE_RECORDINGS`. There is no browser demo: the recordings are other people's
 work, and two of them come with no licence to pass them on, so they are fetched from where
 their authors put them and checked against a checksum.
@@ -49,10 +49,16 @@ Wi-Fi:
     wifi-air-19.5.dat: 5 of 10 pass, 5 in the author's capture
     wifi-air-26.dat: 6 of 16 pass, 6 in the author's capture
     wifi-air-65.dat: 4 of 8 pass, 4 in the author's capture
+AIS:
+    ais-a.ci16: 162 messages from 30 stations, 17 named
+        AVEMAR, CARRIED AWAY, ERIC MCALLISTER, EVER MAST, GOOD TO GO, ...
+    ais-b.ci16: 179 messages from 26 stations, 10 named
+        AVEMAR, CARRIED AWAY, EVER MAST, ISLAND LOOKOUT, LION FISH, ...
 ```
 
 | Recording | From | Samples |
 |---|---|---|
+| AIS, both channels | Gary Schafer on IQEngine (CC BY 4.0) [6] | 16-bit integers, 240 kHz |
 | Wi-Fi, 11 short captures | the test files of OpenOFDM (Apache-2.0) [5] | 16-bit integers, 20 MHz |
 | FM, 4 s | the example file of PySDR [1] | complex floats, 250 kHz |
 | ADS-B, 0.18 s | the test file of dump1090 (BSD 3-clause) [2] | unsigned bytes, 2 MHz |
@@ -135,3 +141,4 @@ satellites with their movement over a second.
 3. GNSS-SDR, "My first position fix". [gnss-sdr.org/my-first-fix](https://gnss-sdr.org/my-first-fix/)
 4. K. Goba, *ft8_lib*. [github.com/kgoba/ft8_lib](https://github.com/kgoba/ft8_lib)
 5. J. Shi, *OpenOFDM*. [github.com/open-sdr/openofdm](https://github.com/open-sdr/openofdm)
+6. IQEngine, recordings repository. [iqengine.org](https://iqengine.org/)

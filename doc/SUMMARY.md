@@ -67,3 +67,4 @@
 - [5G cell search](capstone-cellsearch.md)
 - [Satellite link](capstone-satellite.md)
 - [Reading Wi-Fi](capstone-wifi.md)
+- [Ship tracker](capstone-ais.md)

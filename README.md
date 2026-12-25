@@ -37,6 +37,7 @@ Whole systems built from the stages. A page with a demo runs it in the browser a
 | [5G cell search](https://muratcanozdemir.github.io/waveguide/capstone-cellsearch.html) | a cell found in noise, its identity and broadcast message read, and random access |
 | [Satellite link](https://muratcanozdemir.github.io/waveguide/capstone-satellite.html) | a low-orbit pass: link budget, Doppler tracking and adaptive coding |
 | [Reading Wi-Fi](https://muratcanozdemir.github.io/waveguide/capstone-wifi.html) | 802.11a and g frames, down to the check sequence, from real captures |
+| [Ship tracker](https://muratcanozdemir.github.io/waveguide/capstone-ais.html) | AIS messages to ships on a map, from real recordings |
 
 ## Layout
 
