@@ -1,7 +1,18 @@
 import numpy as np
 import pytest
 
-from fm.rds import OFFSETS, block, bursts, crc, encode_name, read_groups, read_name, read_text, syndrome
+from fm.rds import (
+    OFFSETS,
+    block,
+    crc,
+    differences,
+    encode_name,
+    mend_block,
+    mend_groups,
+    read_groups,
+    read_name,
+    read_text,
+)
 from fm.receiver import receive
 from fm.station import AUDIO_RATE, MPX_RATE, PILOT, lowpass, modulate, multiplex, on_air
 
@@ -40,25 +51,37 @@ def test_a_wrong_bit_costs_its_group_only():
     assert read_name(read_groups(bits)) == "··dio 42"
 
 
-def test_every_short_burst_has_a_syndrome_of_its_own():
-    table = bursts(2)
-    assert len(table) == 26 + 25
+def levels_of(bits, heard=1.0):
+    """The levels that carry a run of bits, as a receiver without noise would hear them."""
+    return heard * (2.0 * (np.cumsum(np.concatenate([[0], bits])) % 2) - 1)
+
+
+def test_the_levels_carry_the_bits():
+    bits = encode_name("Radio 42")
+    assert differences(levels_of(bits)) == bits.tolist()
+    assert differences(-levels_of(bits)) == bits.tolist()
+
+
+def test_faint_wrong_levels_are_mended_once_the_blocks_are_found():
+    levels = levels_of(np.tile(encode_name("Radio 42"), 3))
+    for at in range(30, len(levels), 104):
+        levels[at] *= -0.1  # heard wrongly, and faintly
+    assert read_groups(differences(levels)) == []
+    assert read_name(mend_groups(levels)) == "Radio 42"
+
+
+def test_a_block_is_left_alone_when_two_explanations_are_as_good():
     sent = int("".join(map(str, block(0xBEEF, OFFSETS[2]))), 2)
-    for pattern in table.values():
-        assert table[syndrome(sent ^ pattern, OFFSETS[2])] == pattern
-
-
-def test_wrong_bits_are_mended_once_the_blocks_are_found():
-    bits = np.tile(encode_name("Radio 42"), 3)
-    for at in range(30, len(bits), 104):
-        bits[at : at + 2] ^= 1  # a pair, as differential coding turns one wrong bit into
-    assert read_groups(bits) == []
-    assert read_name(read_groups(bits, repair=2)) == "Radio 42"
+    spoilt = sent ^ 3 << 10  # one level wrong in the middle
+    strength = np.ones(27)
+    strength[15] = 0.1
+    assert mend_block(spoilt, OFFSETS[2], strength) == (sent, pytest.approx(0.1))
+    assert mend_block(spoilt, OFFSETS[2], np.ones(27)) is None
 
 
 def test_noise_is_not_mended_into_messages():
     rng = np.random.default_rng(0)
-    assert not any(read_groups(rng.integers(0, 2, 1200), repair=2) for _ in range(50))
+    assert not any(mend_groups(rng.normal(size=1200)) for _ in range(50))
 
 
 def test_a_weak_station_is_turned_towards_mono():

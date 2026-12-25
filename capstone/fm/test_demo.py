@@ -32,6 +32,6 @@ def test_stereo_is_noisier_than_mono():
 
 
 def test_a_weak_station_loses_its_name_before_its_sound():
-    result = run(cnr_db=8)
+    result = run(cnr_db=7)
     assert facts(result)["Station"] == "no name heard"
     assert decibels(result, "Sound over noise, both ears together") > 10

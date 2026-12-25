@@ -6,6 +6,8 @@ by a word of its own, so that a receiver finds where the blocks begin from the b
 
 from __future__ import annotations
 
+from itertools import combinations
+
 import numpy as np
 
 POLYNOMIAL = 0x5B9  # x^10 + x^8 + x^7 + x^5 + x^4 + x^3 + 1
@@ -53,15 +55,9 @@ def syndrome(received: int, offset: int) -> int:
     return crc(received >> 10) ^ offset ^ (received & 0x3FF)
 
 
-def read_groups(bits, repair: int = 0) -> list[tuple[int, int, int, int]]:
-    """The groups in a run of bits, as their four data words.
-
-    repair is the longest run of wrong bits that may be put right in a block; 0 takes only
-    groups whose four blocks all check.
-    """
+def read_groups(bits) -> list[tuple[int, int, int, int]]:
+    """The groups in a run of bits whose four blocks all check, as their four data words."""
     bits = [int(b) for b in bits]
-    if repair:
-        return _repaired_groups(bits, repair)
     groups, at = [], 0
     while at + GROUP <= len(bits):
         words = []
@@ -82,25 +78,50 @@ def read_groups(bits, repair: int = 0) -> list[tuple[int, int, int, int]]:
 
 
 # ANCHOR: repair
-def bursts(longest: int) -> dict[int, int]:
-    """The wrong bits that each syndrome points to, for runs of up to longest bits."""
-    table = {}
-    for length in range(1, longest + 1):
-        # A run of this length starts and ends with a wrong bit.
-        for inside in range(1 << max(length - 2, 0)):
-            pattern = 1 if length == 1 else 1 << (length - 1) | inside << 1 | 1
-            for shift in range(BLOCK - length + 1):
-                table.setdefault(syndrome(pattern << shift, 0), pattern << shift)
-    return table
+WEAK = 8  # how many of a block's most faintly heard levels may be doubted
+FLIPS = 3  # and how many of those may be taken as wrong at once
+DOUBT = 0.8  # the most strength, in average levels, that may be overruled in a block
+MARGIN = 0.6  # by how much the best explanation must beat the next
 
 
-def _repaired_groups(bits, repair: int):
-    """Find the blocks' places from those that check, then mend the others.
+def differences(levels) -> list[int]:
+    """The data bits: a 1 where the level changes."""
+    high = np.asarray(levels) > 0
+    return (high[1:] ^ high[:-1]).astype(int).tolist()
 
-    Once the places are known, each block is known by its offset word, and its syndrome says
-    which few bits would explain it. At least two blocks must check as they are, or a
+
+def mend_block(value: int, offset: int, strength) -> tuple[int, float] | None:
+    """A block that checks, and the strength overruled to get it, or None if in doubt.
+
+    strength is how firmly each of the block's 27 levels was heard. A level heard wrongly
+    spoils the bit before it and the bit after. Of the ways of taking a few faint levels as
+    wrong that make the block check, the one overruling the least strength wins.
+    """
+    if not syndrome(value, offset):
+        return value, 0.0
+    faint = np.argsort(strength)[:WEAK].tolist()
+    found = []
+    for count in range(1, FLIPS + 1):
+        for levels in combinations(faint, count):
+            wrong = 0
+            for level in levels:
+                wrong ^= (3 << (BLOCK - level) >> 1) & ((1 << BLOCK) - 1)  # bits level - 1 and level
+            if not syndrome(value ^ wrong, offset):
+                found.append((float(sum(strength[i] for i in levels)), value ^ wrong))
+    found.sort()
+    if not found or found[0][0] > DOUBT or (len(found) > 1 and found[1][0] - found[0][0] < MARGIN):
+        return None
+    return found[0][1], found[0][0]
+
+
+def mend_groups(levels) -> list[tuple[int, int, int, int]]:
+    """The groups in a run of received levels, with faintly heard bits put right.
+
+    The blocks' places are found from those that check as they are. At least two must, or a
     stretch of noise would be mended into messages.
     """
+    bits = differences(levels)
+    strength = np.abs(levels) / max(np.mean(np.abs(levels)), 1e-12) if len(bits) else []
 
     def block_at(at):
         return _value(bits[at : at + BLOCK])
@@ -115,21 +136,19 @@ def _repaired_groups(bits, repair: int):
     start = max(range(GROUP), key=clean)
     if clean(start) < 2:
         return []
-    table, groups = bursts(repair), []
+    groups = []
     for at in range(start, len(bits) - GROUP + 1, GROUP):
-        words, mended = [], 0
+        words, overruled = [], 0.0
         for k, offset in enumerate(OFFSETS):
-            value = block_at(at + k * BLOCK)
-            wrong = syndrome(value, offset)
-            if wrong:
-                if wrong not in table:
-                    break
-                value ^= table[wrong]
-                mended += 1
-            words.append(value >> 10)
+            a = at + k * BLOCK
+            mended = mend_block(block_at(a), offset, strength[a : a + BLOCK + 1])
+            if mended is None:
+                break
+            words.append(mended[0] >> 10)
+            overruled += mended[1]
         if len(words) == 4:
-            groups.append((mended, tuple(words)))
-    # The most mended first, so that what needed less mending has the last word.
+            groups.append((overruled, tuple(words)))
+    # The most doubtful first, so that what needed less mending has the last word.
     return [words for _, words in sorted(groups, key=lambda g: -g[0])]
 
 
