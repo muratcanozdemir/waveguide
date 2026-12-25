@@ -31,7 +31,7 @@ def main(argv=None):
             got = receive(on_air(mono, np.random.default_rng(seed), cnr))
             quiet.append(hiss_db(got.left, (left + right) / 2))
             iq = on_air(stereo, np.random.default_rng(seed), cnr)
-            got = receive(iq, blend=False, repair=0)
+            got = receive(iq, blend=False, repair=False)
             wide.append(hiss_db(got.left, left))
             named += got.name == NAMED
             got = receive(iq)

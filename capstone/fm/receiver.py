@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from fm.rds import read_groups, read_name, read_text
+from fm.rds import differences, mend_groups, read_groups, read_name, read_text
 from fm.station import (
     AUDIO_DOWN,
     DEVIATION,
@@ -22,7 +22,6 @@ from fm.station import (
 )
 
 PILOT_FLOOR = 0.03  # a pilot weaker than this is no pilot
-REPAIR = 2  # the longest run of wrong RDS bits put right in a block
 QUIET = (16_000, 18_000)  # Hz: a station sends nothing here, so what is heard is noise
 BLEND = (20, 30)  # dB: mono below the first, full stereo above the second
 
@@ -113,8 +112,8 @@ def decode_audio(baseband, phase, stereo: bool, seconds: float = EMPHASIS, blend
 
 
 # ANCHOR: rds
-def rds_bits(baseband, phase):
-    """The data bits near the third multiple of the pilot.
+def rds_levels(baseband, phase):
+    """How high or low each half-and-half symbol of the data was heard, near the third multiple of the pilot.
 
     A real station need not hold its data carrier to three times the pilot's phase: it may be
     a quarter turn off, or drift by a few hertz. The square of the signal has lost the data's
@@ -127,9 +126,9 @@ def rds_bits(baseband, phase):
     matched = np.correlate(wave, shape, "valid")
     # Bits start where sampling every RDS_BIT gives the largest values.
     offset = max(range(RDS_BIT), key=lambda k: np.abs(matched[k::RDS_BIT]).sum())
-    level = matched[offset::RDS_BIT] > 0
-    # Differential coding: a 1 is a change, so the sign of the carrier does not matter.
-    return (level[1:] ^ level[:-1]).astype(int)
+    # The sign is the level sent and the size is how firmly it was heard. Differential coding
+    # puts the data in the changes, so the sign of the carrier does not matter.
+    return matched[offset::RDS_BIT]
 
 
 # ANCHOR_END: rds
@@ -148,16 +147,19 @@ class Reception:
     blend: float = 0.0  # how much of the difference channel was used
 
 
-def receive(iq, seconds: float = EMPHASIS, blend: bool = True, repair: int = REPAIR):
+def receive(iq, seconds: float = EMPHASIS, blend: bool = True, repair: bool = True):
     """seconds is the treble boost to undo: 50 us in Europe, 75 us in the Americas.
 
-    blend turns towards mono as noise grows in the difference channel; repair is the longest
-    run of wrong RDS bits to put right.
+    blend turns towards mono as noise grows in the difference channel; repair puts right the
+    RDS bits that were faintly heard.
     """
     baseband = demodulate(iq)
     phase, level = pilot_phase(baseband)
     stereo = level > PILOT_FLOOR
     left, right, weight = decode_audio(baseband, phase, stereo, seconds, blend)
-    groups = read_groups(rds_bits(baseband, phase), repair) if stereo else []
+    groups = []
+    if stereo:
+        levels = rds_levels(baseband, phase)
+        groups = mend_groups(levels) if repair else read_groups(differences(levels))
     name, text = read_name(groups), read_text(groups)
     return Reception(left, right, stereo, level, name, len(groups), baseband, text, weight)

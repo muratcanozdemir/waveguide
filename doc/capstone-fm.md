@@ -26,7 +26,7 @@ while. Each run simulates one second.
 <span class="demo-presets">Try:
 <button type="button" data-preset='{"cnr_db": 15}'>Weak, stereo</button>
 <button type="button" data-preset='{"cnr_db": 15, "stereo": false}'>Weak, mono</button>
-<button type="button" data-preset='{"cnr_db": 8}'>Name lost</button>
+<button type="button" data-preset='{"cnr_db": 7}'>Name lost</button>
 </span>
 </form>
 <p class="demo-status" role="status"></p>
@@ -131,15 +131,18 @@ words in order, and then it knows both where it is and that what it reads is rig
 ## Mending bits
 
 The check bits can do more than check. What is left over when they disagree, the **syndrome**,
-depends only on which bits are wrong, and every run of one or two wrong bits leaves a syndrome
-of its own [5]. Two is the run that matters here: in differential coding one bit heard wrongly
-spoils two. The places of the blocks are still found from blocks that check as they are:
+depends only on which bits are wrong [5]. It does not say which bits, because many different
+mistakes leave the same one. The receiver knows something else: how firmly it heard each half up
+and half down. So it tries taking a few of the faintest as wrong, which is Chase's method [6],
+and keeps the way of doing it that overrules the least. Differential coding means that one of
+them taken as wrong flips the bit before and the bit after.
+
+It mends nothing when even the best way overrules much, or when a second way is nearly as good.
+The places of the blocks are still found from blocks that check as they are:
 
 ```python
 {{#include ../capstone/fm/rds.py:repair}}
 ```
-
-Longer runs could be mended too, but then more of what is really noise finds an explanation.
 
 ## Turning towards mono
 
@@ -160,11 +163,11 @@ fraction in which mending put a wrong letter in it:
 
 | CNR | Mono | Stereo | Name | Name, mended | A wrong letter |
 |---|---|---|---|---|---|
-| 8 dB | 32 | 17 | 0.00 | 0.00 | 0.03 |
-| 10 dB | 35 | 19 | 0.00 | 0.26 | 0.08 |
-| 11 dB | 36 | 20 | 0.05 | 0.83 | 0.02 |
-| 12 dB | 37 | 21 | 0.34 | 1.00 | 0.00 |
-| 15 dB | 40 | 24 | 0.99 | 1.00 | 0.00 |
+| 8 dB | 32 | 17 | 0.00 | 0.02 | 0.03 |
+| 10 dB | 35 | 19 | 0.00 | 0.91 | 0.01 |
+| 11 dB | 36 | 20 | 0.03 | 0.99 | 0.00 |
+| 12 dB | 37 | 21 | 0.31 | 1.00 | 0.00 |
+| 15 dB | 40 | 24 | 1.00 | 1.00 | 0.00 |
 | 20 dB | 45 | 29 | 1.00 | 1.00 | 0.00 |
 | 30 dB | 51 | 34 | 1.00 | 1.00 | 0.00 |
 | 40 dB | 53 | 36 | 1.00 | 1.00 | 0.00 |
@@ -193,8 +196,8 @@ the samples saturate.
 
 The tests in `capstone/fm/` check that the two channels stay apart and the name arrives with a
 tuning error, a much stronger neighbour and noise, that without a pilot both ears get the sum,
-that a weak station is turned towards mono, that short runs of wrong bits are mended and noise is
-not, that the name is read from bits starting anywhere, and that an unmended wrong bit loses only
+that a weak station is turned towards mono, that faint wrong levels are mended, while doubtful blocks and
+noise are not, that the name is read from bits starting anywhere, and that an unmended wrong bit loses only
 its own group.
 
 ## Assumptions and choices
@@ -219,3 +222,4 @@ its own group.
 3. IEC 62106, *Radio data system (RDS)*.
 4. A. B. Carlson and P. B. Crilly, *Communication Systems*, 5th ed., McGraw-Hill, 2010.
 5. T. Kasami, "A decoding procedure for multiple-error-correcting cyclic codes", *IEEE Transactions on Information Theory*, vol. 10, pp. 134–138, 1964. [doi:10.1109/TIT.1964.1053649](https://doi.org/10.1109/TIT.1964.1053649)
+6. D. Chase, "A class of algorithms for decoding block codes with channel measurement information", *IEEE Transactions on Information Theory*, vol. 18, pp. 170–182, 1972. [doi:10.1109/TIT.1972.1054746](https://doi.org/10.1109/TIT.1972.1054746)

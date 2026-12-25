@@ -11,7 +11,7 @@ import wave
 
 import numpy as np
 
-from fm.receiver import REPAIR, receive
+from fm.receiver import receive
 from fm.station import AUDIO_DOWN, AUDIO_RATE, IQ_RATE, MPX_RATE, filtered, modulate, multiplex, on_air
 
 SECONDS = 1.0
@@ -73,7 +73,7 @@ def run(
     signal = modulate(multiplex(left, right, name, pilot=stereo))
     beside = None if neighbour < 0 else neighbour
     iq = on_air(signal, np.random.default_rng(int(seed)), cnr_db, 1000 * error_khz, beside)
-    got = receive(iq, blend=bool(blend), repair=REPAIR if repair else 0)
+    got = receive(iq, blend=bool(blend), repair=bool(repair))
 
     mono = (left + right) / 2
     radio = spectrum(iq, -IQ_RATE / 2, IQ_RATE / 2 - 1000, IQ_RATE)
