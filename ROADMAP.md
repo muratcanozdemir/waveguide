@@ -7,7 +7,7 @@ what the project can honestly claim with it.
 | Order | Project | Recording | Licence | Verdict |
 |---|---|---|---|---|
 | 1 | Real Wi-Fi (802.11a/g) | OpenOFDM test captures | Apache-2.0 (the repository's) | Done |
-| 2 | Ship tracker (AIS) | Fort Smallwood, Maryland, on IQEngine | CC BY 4.0 | Go |
+| 2 | Ship tracker (AIS) | Fort Smallwood, Maryland, on IQEngine | CC BY 4.0 | Done |
 | 3 | Pictures from space | NOAA 18 APT and ISS SSTV, on IQEngine | CC BY 4.0 and CC BY-SA | Go |
 | 4 | Passive radar | DVB-T and ships in Sendai, on IQEngine | CC BY 4.0 | Go, with digital TV and not FM |
 | 5 | Learned receiver | none needed | not applicable | Go |

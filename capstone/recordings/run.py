@@ -7,6 +7,9 @@ import re
 import numpy as np
 from adsb.radio import receive as receive_adsb
 from adsb.tracker import track
+from ais.message import parse as parse_ais
+from ais.radio import narrow
+from ais.radio import receive as receive_ais
 from fm.receiver import receive as receive_fm
 from fm.station import IQ_RATE
 from ft8.__main__ import read as read_wav
@@ -105,3 +108,23 @@ def wifi(path):
 
 
 # ANCHOR_END: wifi
+
+
+# ANCHOR: ais
+def ais(path):
+    """What the ships said: 16-bit integers, I then Q, at 240,000 samples a second.
+
+    Kept to the channel and to 48,000 a second, ten seconds at a time to spare the memory.
+    """
+    raw = np.memmap(path, np.int16, mode="r")
+    step = 2 * 2_400_000
+    samples = np.concatenate(
+        [
+            narrow(raw[i : i + step].astype(np.float32).view(np.complex64), 5, rate=240_000)
+            for i in range(0, len(raw), step)
+        ]
+    )
+    return [(seconds, parse_ais(payload)) for seconds, payload in receive_ais(samples)]
+
+
+# ANCHOR_END: ais

@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from recordings import run
-from recordings.files import ADSB, FM, FT8, GPS, WIFI_AIR, WIFI_CABLE, fetch
+from recordings.files import ADSB, AIS, FM, FT8, GPS, WIFI_AIR, WIFI_CABLE, fetch
 
 
 def main(argv=None):
@@ -49,6 +49,14 @@ def main(argv=None):
         known = set(run.captured(fetch(listing)))
         same = sum(f.psdu in known for f in good)
         print(f"    {recording.name}: {len(good)} of {len(frames)} pass, {same} in the author's capture")
+
+    print("AIS:")
+    for recording in AIS:
+        heard = run.ais(fetch(recording))
+        ships = {said["mmsi"] for _, said in heard}
+        names = sorted({said["name"] for _, said in heard if said.get("name")})
+        print(f"    {recording.name}: {len(heard)} messages from {len(ships)} stations, {len(names)} named")
+        print(f"        {', '.join(names[:5])}, ...")
 
 
 if __name__ == "__main__":

@@ -85,3 +85,13 @@ def test_wifi_frames_off_the_air_are_the_ones_the_author_captured():
         known = set(run.captured(fetched(listing)))
         passed, same = passed + len(good), same + sum(p in known for p in good)
     assert passed >= 60 and same >= passed - 1
+
+
+def test_ships_are_heard_near_the_receiver():
+    for recording in files.AIS:
+        heard = [said for _, said in run.ais(fetched(recording))]
+        assert len(heard) >= 150, recording.name
+        placed = [said for said in heard if "latitude" in said]
+        near = [s for s in placed if 38.5 < s["latitude"] < 40 and -77.5 < s["longitude"] < -75.5]
+        assert len(placed) >= 100 and len(near) >= 0.98 * len(placed)
+        assert "CARRIED AWAY" in {said.get("name") for said in heard}

@@ -198,9 +198,29 @@ WIFI_AIR = (
         ),
     ),
 )
+_IQENGINE = "https://iqengine.org/api/datasources/local/local/"
+_AIS = _IQENGINE + "AIS-Collection-Fort-Smallwood-Pt1-"
+
+# Ships' AIS off Maryland, one recording a channel, 16-bit integers at 240 kHz (Gary Schafer,
+# CC BY 4.0).
+AIS = (
+    Recording(
+        "ais-a.ci16",
+        _AIS + "161M975CF-240K0FS-20260730.sigmf-data",
+        "43548691cd7702c0fe66c25bb00b13729871ea0674e1ee524dbe3472dbcde3b8",
+        113_581_676,
+    ),
+    Recording(
+        "ais-b.ci16",
+        _AIS + "162M025CF-240K0FS-20260730.sigmf-data",
+        "80728f8e8b3d6562db71b6891e6a9076a225c958af84a58428e03041f300895f",
+        101_056_416,
+    ),
+)
 ALL = (
     FM,
     ADSB,
+    *AIS,
     GPS,
     *(file for pair in FT8 for file in pair),
     *WIFI_CABLE,
@@ -214,7 +234,9 @@ def folder() -> Path:
 
 
 def _download(recording: Recording) -> bytes:
-    with urllib.request.urlopen(recording.url, timeout=60) as response:
+    # IQEngine refuses the library's own name, so the fetcher says what it is.
+    request = urllib.request.Request(recording.url, headers={"User-Agent": "waveguide-recordings"})
+    with urllib.request.urlopen(request, timeout=60) as response:
         if not recording.archived:
             return response.read(recording.size + 1)
         with tarfile.open(fileobj=response, mode="r|gz") as archive:
