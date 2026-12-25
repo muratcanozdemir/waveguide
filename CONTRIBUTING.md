@@ -40,6 +40,10 @@ A capstone is a package in `capstone/` with its tests beside it, a page `doc/cap
 and rows in the README and the introduction. A browser demo is a `demo.py` with a `run()`
 function; it may use NumPy but not SciPy.
 
+A `python -m` entry point gets a row in `tests/test_cli.py`, which runs it at its smallest size.
+What a user can get wrong on the command line, such as a missing or empty file, should end in a
+message and not a traceback.
+
 ## Pull requests
 
 Make one change per pull request, with its tests and documentation. CI must pass.

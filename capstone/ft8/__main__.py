@@ -41,9 +41,16 @@ def main(argv=None):
     if args.send:
         if not args.wav:
             parser.error("say which WAV file to write")
-        write(args.wav, slot([(args.send.upper(), 1500.0, 0.0, 0.0)], 30, np.random.default_rng(0)))
+        try:
+            write(args.wav, slot([(args.send.upper(), 1500.0, 0.0, 0.0)], 30, np.random.default_rng(0)))
+        except (OSError, ValueError) as error:  # no such folder, or a text that does not fit
+            parser.error(str(error))
     elif args.wav:
-        for d in decode(read(args.wav), ordered=args.ordered):
+        try:
+            audio = read(args.wav)
+        except (OSError, EOFError, ValueError, wave.Error) as error:
+            parser.error(f"{args.wav}: {error}")
+        for d in decode(audio, ordered=args.ordered):
             print(f"{d.snr:+4.0f} dB {d.offset:+5.1f} s {d.frequency:6.0f} Hz  {d.text}")
     else:
         ways = {

@@ -195,7 +195,11 @@ and that nothing works below Shannon's limit.
 
 - Other rates and lengths, by puncturing and shortening.
 - LTE's other block lengths and its rate matching.
-- Joining these codes to the modems of the other capstones.
+- Joining the turbo code to a modem. The LDPC code is used by the
+  [adaptive link](capstone-adaptive.md), the [receiver](capstone-receiver.md), the
+  [voice call](capstone-voice.md), the [optical link](capstone-optical.md) and the
+  [satellite link](capstone-satellite.md), and the polar code by
+  [5G cell search](capstone-cellsearch.md).
 
 ## References
 

@@ -1,6 +1,6 @@
 # From signals to wireless
 
-Waveguide is a short, hands-on book about the telecommunications stack. It starts at complex numbers and works up through channels, modulation and coding to reliable links, shared media, MIMO and 5G scheduling. Each chapter explains one topic, works an example by hand, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
+Waveguide is a short, hands-on book about the telecommunications stack. It starts at complex numbers and works up through channels, modulation and coding to reliable links, shared media, MIMO and 5G scheduling, and on to queueing, routing and congestion control. Each chapter explains one topic, works an example by hand, shows the code that implements it, links a demo that runs in your browser, and sets exercises with solutions.
 
 The chapters are in dependency order: each uses only what came before it.
 
@@ -29,7 +29,7 @@ The chapters are in dependency order: each uses only what came before it.
 | | 19 | [Routing](19-routing.md) | Link state, distance vectors, prefixes | Find a way across many links |
 | | 20 | [Congestion control](20-congestion-control.md) | Windows, AIMD, fairness | Share a path without swamping it |
 
-The stack here is mostly the physical and link layers, with routing and congestion control above them. Application protocols, and optical and wired access networks, are not covered.
+The stack here is mostly the physical and link layers, with routing and congestion control above them. Application protocols are not covered, nor are security and encryption. Optical fibre and telephone lines have no chapter of their own, only the [optical link](capstone-optical.md) and [DSL modem](capstone-dsl.md) capstones.
 
 ## Capstones
 

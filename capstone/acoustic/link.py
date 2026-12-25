@@ -180,6 +180,8 @@ def hear_request(audio) -> tuple[list[int], int] | None:
 
     The request comes several times over. Each copy is tried alone and added to those before.
     """
+    if len(audio) < CONFIG.frame_length(packets.BITS) * UP // 2:
+        return None
     for ppm in TRIALS:
         total = 0
         for copy, window in enumerate(_windows(to_baseband(resample(audio, ppm)))):

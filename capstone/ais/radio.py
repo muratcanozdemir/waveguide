@@ -50,6 +50,8 @@ def narrow(samples, step: int = 1, cutoff: float = 7000, rate: float = RATE, blo
 def bursts(samples, factor: float = 4.0):
     """Stretches that are stronger than the noise between them: (start, end)."""
     window = 8 * PER_BIT
+    if len(samples) < window:
+        return []
     total = np.concatenate([[0], np.cumsum(np.abs(samples) ** 2)])
     power = (total[window:] - total[:-window]) / window
     floor = np.percentile(power, 20)  # the channel is quiet most of the time

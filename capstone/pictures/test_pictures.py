@@ -52,3 +52,16 @@ def test_noise_holds_no_picture():
 def test_a_png_is_written():
     data = png(card(16, 12))
     assert data.startswith(b"\x89PNG") and data.endswith(b"IEND\xaeB`\x82")
+
+
+@pytest.mark.parametrize("samples", [0, 1, 100, 500_000])
+def test_apt_finds_no_lines_in_silence(samples):
+    lines, sure = apt.decode(np.zeros(samples, np.complex64), 100_000, 2)
+    assert lines.shape[1] == apt.WORDS
+    assert len(lines) == len(sure)
+    assert not np.any(sure > 0.5)
+
+
+@pytest.mark.parametrize("samples", [0, 1, 100])
+def test_sstv_finds_no_picture_in_too_little_sound(samples):
+    assert sstv.decode(np.zeros(samples, np.float32), 24_000) == []

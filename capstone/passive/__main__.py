@@ -7,6 +7,7 @@ python -m passive SURVEILLANCE REFERENCE --rate 2048000 --carrier 509e6.
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import numpy as np
 
@@ -14,12 +15,9 @@ from passive import radar, sim
 
 
 def load(path: str, start: int = 0, count: int = -1):
-    """complex64 from a file of signed bytes."""
-    return (
-        np.fromfile(path, np.int8, 2 * count if count > 0 else -1, offset=2 * start)
-        .astype(np.float32)
-        .view(np.complex64)
-    )
+    """complex64 from a file of signed bytes. A last byte without its partner is left out."""
+    raw = np.fromfile(path, np.int8, 2 * count if count > 0 else -1, offset=2 * start)
+    return raw[: len(raw) // 2 * 2].astype(np.float32).view(np.complex64)
 
 
 def follow(surveillance: str, reference: str, rate: float, carrier: float, seconds: float = 4.0):
@@ -58,6 +56,9 @@ def main(argv=None):
     if args.surveillance:
         if not args.reference:
             parser.error("give both channels")
+        for path in (args.surveillance, args.reference):
+            if not Path(path).is_file() or Path(path).stat().st_size < 2:
+                parser.error(f"{path}: not a recording")
         shift, found, count = follow(args.surveillance, args.reference, args.rate, args.carrier)
         print(f"lag {shift} samples, {count} frames of 4 s")
         for track in found:

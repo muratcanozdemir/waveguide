@@ -1,6 +1,6 @@
 [book]
 title = "Waveguide"
-description = "Interactive implementations of the telecommunications stack, from signals to cellular systems"
+description = "Interactive implementations of the telecommunications stack, from signals to packet networks"
 authors = ["Murat Can Ozdemir"]
 language = "en"
 src = "doc"

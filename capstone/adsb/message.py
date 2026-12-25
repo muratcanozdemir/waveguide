@@ -82,7 +82,8 @@ def cpr_encode(latitude: float, longitude: float, odd: int) -> tuple[int, int]:
 def cpr_decode(even: tuple[int, int], odd: tuple[int, int], latest: int):
     """Latitude and longitude from an even and an odd report; latest says which came last.
 
-    Returns None when the two fall where the number of longitude zones differs.
+    Returns None when the two fall where the number of longitude zones differs, or beyond a
+    pole, which happens when they were not sent from nearly the same place.
     """
     (y0, x0), (y1, x1) = even, odd
     index = np.floor((59 * y0 - 60 * y1) / _CPR + 0.5)
@@ -91,6 +92,8 @@ def cpr_decode(even: tuple[int, int], odd: tuple[int, int], latest: int):
         360 / 59 * (index % 59 + y1 / _CPR),
     ]
     latitudes = [lat - 360 if lat >= 270 else lat for lat in latitudes]
+    if any(abs(lat) > 90 for lat in latitudes):
+        return None
     zones = longitude_zones(latitudes[0])
     if zones != longitude_zones(latitudes[1]):
         return None

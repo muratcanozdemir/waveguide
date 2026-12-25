@@ -89,6 +89,8 @@ def rhythm(score, period: float):
     rows = score[: count * size].reshape(count, size)
     at = np.argmax(rows, axis=1) + size * np.arange(count)
     clear = at[score[at] > score[at].max() / 2]
+    if not len(clear):  # silence, or nothing like a pulse anywhere
+        return 0.0, period
     steps = np.diff(clear)
     lines = np.round(steps / period)
     good = (lines >= 1) & (np.abs(steps / np.maximum(lines, 1) - period) < 0.002 * period)

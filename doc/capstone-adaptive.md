@@ -182,7 +182,7 @@ one, and that the outer loop brings failures back to the target.
 ## Not implemented
 
 - Several HARQ processes at once, so that the link does not wait for each answer.
-- Turbo or LDPC codes.
+- Turbo codes.
 - A new scheme for a retransmission.
 - Running over the OFDM modem: symbols go straight to a flat channel.
 
