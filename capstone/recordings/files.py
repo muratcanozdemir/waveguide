@@ -20,7 +20,7 @@ class Recording:
     name: str
     url: str
     sha256: str
-    size: int  # bytes kept
+    size: int  # bytes kept, from the start
     archived: bool = False  # the first file of a .tar.gz, of which only the start is wanted
 
 
@@ -217,10 +217,27 @@ AIS = (
         101_056_416,
     ),
 )
+# Pictures from orbit, complex floats: the start of each recording is enough.
+# NOAA 18's weather picture at 100 kHz (Gary Schafer, CC BY 4.0), four minutes of the pass.
+APT = Recording(
+    "apt-start.cf32",
+    _IQENGINE + "space%2FNOAA18-APT-137M9125CF-100K0FS-20201213-0934EST.sigmf-data",
+    "854b8662b3b9d80b6f6242a6f5c8699016de202a13121c6f3f7b9ebb4d27292d",
+    192_000_000,
+)
+# The International Space Station's SSTV at 192 kHz (Jean-Michel Friedt, CC BY-SA).
+SSTV = Recording(
+    "sstv-start.cf32",
+    _IQENGINE + "space%2FISS_180412_sstv.sigmf-data",
+    "3512ffa74767c2404cefe9ffa4b24c713a820eeec224399a29b163a4e30788c7",
+    313_344_000,
+)
 ALL = (
     FM,
     ADSB,
     *AIS,
+    APT,
+    SSTV,
     GPS,
     *(file for pair in FT8 for file in pair),
     *WIFI_CABLE,
@@ -238,7 +255,7 @@ def _download(recording: Recording) -> bytes:
     request = urllib.request.Request(recording.url, headers={"User-Agent": "waveguide-recordings"})
     with urllib.request.urlopen(request, timeout=60) as response:
         if not recording.archived:
-            return response.read(recording.size + 1)
+            return response.read(recording.size)  # which may be only the start
         with tarfile.open(fileobj=response, mode="r|gz") as archive:
             return archive.extractfile(archive.next()).read(recording.size)
 

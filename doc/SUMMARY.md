@@ -68,3 +68,4 @@
 - [Satellite link](capstone-satellite.md)
 - [Reading Wi-Fi](capstone-wifi.md)
 - [Ship tracker](capstone-ais.md)
+- [Pictures from space](capstone-pictures.md)
