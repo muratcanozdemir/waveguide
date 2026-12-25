@@ -15,6 +15,9 @@ from fm.station import IQ_RATE
 from ft8.__main__ import read as read_wav
 from ft8.decoder import decode as decode_ft8
 from gps.acquisition import SAMPLE_RATE, acquire, contrast, excise
+from pictures import apt as apt_pictures
+from pictures import sstv as sstv_pictures
+from pictures.radio import fm_demodulate
 from scipy.signal import resample_poly
 from wifi.receiver import receive as receive_wifi
 
@@ -128,3 +131,18 @@ def ais(path):
 
 
 # ANCHOR_END: ais
+
+
+# ANCHOR: pictures
+def apt(path):
+    """The weather picture and how sure each line's sync is: complex floats at 100,000 a second."""
+    return apt_pictures.decode(np.memmap(path, np.complex64, mode="r"), 100_000, 2)
+
+
+def sstv(path):
+    """The pictures the space station announced: complex floats at 192,000 a second."""
+    audio = fm_demodulate(np.memmap(path, np.complex64, mode="r"), 192_000, 8000, 8)
+    return sstv_pictures.decode(audio / 5000, 24_000)
+
+
+# ANCHOR_END: pictures

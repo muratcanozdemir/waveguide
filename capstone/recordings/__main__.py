@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from recordings import run
-from recordings.files import ADSB, AIS, FM, FT8, GPS, WIFI_AIR, WIFI_CABLE, fetch
+from recordings.files import ADSB, AIS, APT, FM, FT8, GPS, SSTV, WIFI_AIR, WIFI_CABLE, fetch
 
 
 def main(argv=None):
@@ -57,6 +57,11 @@ def main(argv=None):
         names = sorted({said["name"] for _, said in heard if said.get("name")})
         print(f"    {recording.name}: {len(heard)} messages from {len(ships)} stations, {len(names)} named")
         print(f"        {', '.join(names[:5])}, ...")
+
+    picture, sure = run.apt(fetch(APT))
+    print(f"APT: {len(picture)} lines, {(sure > 0.5).sum()} with a clear sync")
+    for seconds, mode, _, syncs in run.sstv(fetch(SSTV)):
+        print(f"SSTV: a {mode.name} picture from {seconds:.0f} s, {syncs:.0%} of its sync pulses heard")
 
 
 if __name__ == "__main__":

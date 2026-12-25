@@ -95,3 +95,16 @@ def test_ships_are_heard_near_the_receiver():
         near = [s for s in placed if 38.5 < s["latitude"] < 40 and -77.5 < s["longitude"] < -75.5]
         assert len(placed) >= 100 and len(near) >= 0.98 * len(placed)
         assert "CARRIED AWAY" in {said.get("name") for said in heard}
+
+
+def test_a_weather_picture_comes_down():
+    picture, sure = run.apt(fetched(files.APT))
+    assert len(picture) >= 470
+    assert (sure > 0.5).sum() >= 300  # the first minute or so is below the horizon
+
+
+def test_the_space_station_sends_a_picture():
+    ((seconds, mode, picture, syncs),) = run.sstv(fetched(files.SSTV))
+    assert mode.name == "PD120" and 75 < seconds < 78
+    assert syncs > 0.98
+    assert picture.shape == (496, 640, 3)
