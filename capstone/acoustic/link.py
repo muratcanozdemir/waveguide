@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from ofdm.modem import Config, N, preamble_metric, receive, transmit
+from stage14_error_control.signals import viterbi_decode
 
 from acoustic import packets
 from acoustic.passband import UP, to_audio, to_baseband
@@ -17,6 +18,7 @@ SLACK = 2 * N  # baseband samples kept either side of a detected packet
 # Clock errors to try, parts per million. A packet decodes within about 150 of the right one.
 TRIALS = (0, 250, -250, 500, -500, 750, -750, 1000, -1000)
 PROBES = 3  # packets tried at a clock error before it is given up
+REQUESTS = 3  # copies of a request, each in a version of its own
 
 
 @dataclass
@@ -26,6 +28,9 @@ class Received:
     missing: list[int]  # numbers of the packets that never arrived whole
     parts: dict[int, bytes] = field(default_factory=dict)  # those that did, by number
     clock_ppm: float = 0.0  # the recorder's clock error that was corrected for
+    turn: int = 0  # which recording of the exchange this was, the first being 0
+    # What was heard of the packets that did not pass, to add to the next copy.
+    soft: dict[int, np.ndarray] = field(default_factory=dict)
 
 
 def _sound(frames):
@@ -36,21 +41,22 @@ def _sound(frames):
     return 0.9 * audio / np.max(np.abs(audio))
 
 
-def play(data: bytes, repeat: int = 1, only=None):
+def play(data: bytes, repeat: int = 1, only=None, version: int = 0):
     """Audio samples that carry the data.
 
     repeat sends the whole file that many times; any one good copy of a packet will do. only
-    names the packets to send, as a request for them does.
+    names the packets to send and version the form to send them in, as a request does.
     """
     bits = packets.split(data)
     if only is not None:
         bits = [bits[n] for n in only if n < len(bits)]
-    return _sound([transmit(b, CONFIG) for b in bits] * repeat)
+    return _sound([transmit(b, CONFIG, version) for b in bits] * repeat)
 
 
-def ask(missing):
-    """Audio samples that ask for the packets with these numbers again."""
-    return _sound([transmit(packets.request(missing), CONFIG)])
+def ask(missing, version: int = 1):
+    """Audio samples that ask for the packets with these numbers again, in this version."""
+    request = packets.request(missing, version)
+    return _sound([transmit(request, CONFIG, copy) for copy in range(REQUESTS)])
 
 
 # ANCHOR: detect
@@ -74,11 +80,55 @@ def _windows(baseband):
             yield window
 
 
-def _bits(window):
-    return receive(window, packets.BITS, CONFIG).bits
+def _heard(window, version: int = 0):
+    return receive(window, packets.BITS, CONFIG, version=version)
 
 
 # ANCHOR_END: detect
+
+
+# ANCHOR: combine
+def _layout(count: int, asked: list[int], total: int, turn: int):
+    """Which packet each of count windows holds, and in which version, as far as known.
+
+    An answer to a request holds the packets it named, in order. A whole file holds them all,
+    in order, once or several times over; any other count leaves it unknown, as some packet
+    was missed or imagined. Before anything has passed, not even how many there are is known,
+    and each is called by its place in the recording.
+    """
+    if asked and count == len(asked):
+        return asked, turn
+    if total and count and count % total == 0:
+        return list(range(total)) * (count // total), 0
+    if not total:
+        return list(range(count)), turn
+    return None, 0
+
+
+def _read(windows, asked, total, turn, soft, give_up: bool):
+    """The packets that pass, alone or added to what was heard of them before.
+
+    Returns them, and what was heard of each one that still does not pass.
+    """
+    numbers, version = _layout(len(windows), asked, total, turn)
+    passed, kept = {}, dict(soft)
+    for i, window in enumerate(windows):
+        heard = _heard(window, version)
+        packet = packets.parse(heard.bits)
+        if packet is None and version:  # perhaps the request was not heard
+            packet = packets.parse(_heard(window).bits)
+        if numbers is not None and packet is None:
+            number = numbers[i]
+            kept[number] = heard.soft + kept.get(number, 0)
+            packet = packets.parse(viterbi_decode(kept[number]))
+        if packet:
+            passed[packet[0]] = packet
+        elif give_up and i + 1 == PROBES and not passed:
+            break  # not this clock error
+    return list(passed.values()), {n: s for n, s in kept.items() if n not in passed}
+
+
+# ANCHOR_END: combine
 
 
 # ANCHOR: drift
@@ -90,40 +140,54 @@ def resample(audio, ppm: float):
     return np.interp(at, np.arange(len(audio)), audio)
 
 
-def hear(audio, have: dict[int, bytes] | None = None, total: int = 0) -> Received:
+def hear(audio, before: Received | None = None) -> Received:
     """Find every packet in a recording and put the file together from those that pass.
 
     The recording is read as it is, and then resampled for one clock error after another
-    until nothing is missing: a packet's checksum says when the error is right. have and total
-    carry what earlier recordings gave.
+    until nothing is missing: a packet's checksum says when the error is right. before is
+    what the earlier recordings of the same exchange gave.
     """
-    parts, clock = dict(have or {}), 0.0
+    parts = dict(before.parts) if before else {}
+    total = before.total if before else 0
+    turn = before.turn + 1 if before else 0
+    asked = before.missing[: packets.ASKED] if before else []
+    soft = before.soft if before else {}
+    # The recorder is likely to be the one of last time.
+    first = before.clock_ppm if before else 0.0
+    clock, kept = first, None
     long_enough = len(audio) >= CONFIG.frame_length(packets.BITS) * UP // 2
-    for ppm in TRIALS if long_enough else ():
+    for ppm in sorted(TRIALS, key=lambda t: t != first) if long_enough else ():
         windows = list(_windows(to_baseband(resample(audio, ppm))))
-        heard: list = []
-        for i, window in enumerate(windows):
-            if i == PROBES and not any(heard):
-                break  # not this clock error
-            heard.append(packets.parse(_bits(window)))
-        new = [p for p in heard if p and p[0] not in parts]
+        # The first clock error tried is read to the end, so as to keep all that was heard.
+        heard, unread = _read(windows, asked, total, turn, soft, give_up=kept is not None)
+        if kept is None:
+            kept = unread  # until a packet shows which clock error is right
+        new = [p for p in heard if p[0] not in parts]
         if new:
-            clock = ppm
+            clock, kept = ppm, unread
             total = new[0][1]
             parts.update({number: chunk for number, _, chunk in new})
         if total and len(parts) >= total:
             break
     missing = [n for n in range(total) if n not in parts]
     data = None if missing or not total else b"".join(parts[n] for n in range(total))
-    return Received(data, total, missing, parts, clock)
+    unread = {n: s for n, s in (kept or soft).items() if n not in parts}
+    return Received(data, total, missing, parts, clock, turn, unread)
 
 
-def hear_request(audio) -> list[int] | None:
-    """The packets that a recording of a request names, or None if none is found."""
+def hear_request(audio) -> tuple[list[int], int] | None:
+    """The packets that a recording of a request names and the version it asks for, if any.
+
+    The request comes several times over. Each copy is tried alone and added to those before.
+    """
     for ppm in TRIALS:
-        for window in _windows(to_baseband(resample(audio, ppm))):
-            if (named := packets.parse_request(_bits(window))) is not None:
-                return named
+        total = 0
+        for copy, window in enumerate(_windows(to_baseband(resample(audio, ppm)))):
+            heard = _heard(window, copy % REQUESTS)
+            total = total + heard.soft
+            for bits in (heard.bits, viterbi_decode(total)):
+                if (named := packets.parse_request(bits)) is not None:
+                    return named
     return None
 
 
@@ -142,14 +206,12 @@ def converse(data: bytes, channel, rounds: int = 3, repeat: int = 1):
     for _ in range(rounds):
         if got.data is not None:
             break
-        # With nothing heard at all there is nothing to name: the sender hears no request
-        # and sends the whole file again.
-        only = None
-        if got.total:
-            sent.append(ask(got.missing))
-            only = hear_request(channel(sent[-1]))
-        sent.append(play(data, repeat, only))
-        got = hear(channel(sent[-1]), got.parts, got.total)
+        # With nothing passed there is nothing to name, and naming nothing asks for it all.
+        sent.append(ask(got.missing, got.turn + 1))
+        # A sender that hears no request sends the whole file as it did at first.
+        named, version = hear_request(channel(sent[-1])) or ([], 0)
+        sent.append(play(data, repeat, named or None, version))
+        got = hear(channel(sent[-1]), got)
     return got, sent
 
 

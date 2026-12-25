@@ -1,11 +1,12 @@
 import numpy as np
 import pytest
+from ofdm.modem import receive, transmit
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 
 from acoustic import FS, hear, play
 from acoustic.__main__ import main, read_wav, write_wav
-from acoustic.link import ask, converse, hear_request
+from acoustic.link import CONFIG, ask, converse, hear_request
 from acoustic.packets import BITS, PAYLOAD, parse, parse_request, request, split
 from acoustic.passband import to_audio, to_baseband
 from acoustic.room import room
@@ -83,10 +84,10 @@ def test_a_clock_error_is_found_and_undone(ppm):
 
 def test_a_request_names_its_packets_and_is_not_taken_for_one():
     bits = request([3, 700])
-    assert parse_request(bits) == [3, 700]
+    assert parse_request(bits) == ([3, 700], 1)
     assert parse(bits) is None
     assert parse_request(split(DATA)[0]) is None
-    assert hear_request(room(ask([0, 4]), rng(), clock_ppm=400)) == [0, 4]
+    assert hear_request(room(ask([0, 4], 2), rng(), clock_ppm=400)) == ([0, 4], 2)
     assert hear_request(np.zeros(FS)) is None
 
 
@@ -114,7 +115,37 @@ def test_when_nothing_is_heard_the_whole_file_is_sent_again():
         return np.zeros(FS) if len(turns) == 1 else room(audio, rng())
 
     got, sent = converse(DATA, channel)
-    assert got.data == DATA and len(sent) == 2 and len(sent[0]) == len(sent[1])
+    assert got.data == DATA and len(sent) == 3 and len(sent[0]) == len(sent[2])
+
+
+def same_room(seed, **conditions):
+    """A room that keeps its echoes from one recording to the next, with new noise."""
+    noise = np.random.default_rng([seed, 1])
+    return lambda audio: room(audio, np.random.default_rng(seed), noise_rng=noise, **conditions)
+
+
+def test_a_version_moves_the_bits_and_is_read_back():
+    bits = split(DATA)[0]
+    plain, moved = transmit(bits, CONFIG), transmit(bits, CONFIG, version=2)
+    assert not np.allclose(plain, moved)
+    assert np.array_equal(receive(moved, BITS, CONFIG, version=2).bits, bits)
+
+
+@pytest.mark.parametrize(
+    "seed, conditions, readable",
+    [(2, dict(reverb_s=0.016), True), (1, dict(snr_db=1), False)],
+    ids=["echo", "nothing readable"],
+)
+def test_copies_that_fail_alone_are_added_up(seed, conditions, readable):
+    once = hear(same_room(seed, **conditions)(play(DATA)))
+    assert once.data is None and bool(once.total) == readable
+    assert once.soft and set(once.soft) >= set(once.missing)
+    got, _ = converse(DATA, same_room(seed, **conditions))
+    assert got.data == DATA and got.soft == {}
+
+
+def test_a_request_that_names_nothing_asks_for_it_all():
+    assert hear_request(room(ask([], 2), rng())) == ([], 2)
 
 
 def test_the_command_asks_and_answers(tmp_path):

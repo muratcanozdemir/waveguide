@@ -64,6 +64,7 @@ class Reception:
     cfo: float  # carrier offset it removed, in subcarrier spacings
     channel: np.ndarray  # gain of each of the 64 subcarriers
     symbols: np.ndarray  # equalised data symbols, one row per OFDM symbol
+    soft: np.ndarray  # for each coded bit, how strongly a 1 was heard rather than a 0
 
 
 def with_prefix(spectra, cp: int):
@@ -82,9 +83,16 @@ def deinterleave(x):
     return x.reshape(-1, 16).T.ravel()
 
 
+SHIFT = 30  # places on the air that each version of a frame moves its bits along
+
+
 # ANCHOR: transmit
-def transmit(bits, config: Config = Config()):
-    """The samples of one frame carrying the given bits."""
+def transmit(bits, config: Config = Config(), version: int = 0):
+    """The samples of one frame carrying the given bits.
+
+    Versions carry the same bits on different subcarriers, so that one sent again does not
+    meet the same fades.
+    """
     bits = np.asarray(bits, dtype=int)
     n_symbols = config.symbols(len(bits))
     width = config.bits_per_symbol
@@ -93,6 +101,7 @@ def transmit(bits, config: Config = Config()):
     on_air[: len(coded)] = coded
     if config.coded:
         on_air = interleave(on_air)
+    on_air = np.roll(on_air, version * SHIFT)
     labels = on_air.reshape(-1, width) @ (1 << np.arange(width)[::-1])
 
     spectra = np.zeros((n_symbols, N), complex)
@@ -209,7 +218,9 @@ def detect(samples, config: Config = Config()) -> int | None:
 
 
 # ANCHOR: receive
-def receive(samples, n_bits: int, config: Config = Config(), start: int | None = None, channel=None):
+def receive(
+    samples, n_bits: int, config: Config = Config(), start: int | None = None, channel=None, version=0
+):
     """Recover n_bits from a frame.
 
     Passing start skips synchronisation, and passing the true channel (64 gains) skips
@@ -244,11 +255,14 @@ def receive(samples, n_bits: int, config: Config = Config(), start: int | None =
     used_gains = gains[DATA]
     equalised = data[:, DATA] / np.where(used_gains == 0, 1e-12, used_gains)
     soft = soft_bits(equalised.ravel(), np.tile(used_gains, len(data)), config.points)
+    soft = np.roll(soft, -version * SHIFT)
     if config.coded:
-        bits = viterbi_decode(deinterleave(soft)[: 2 * (n_bits + 2)])
+        soft = deinterleave(soft)[: 2 * (n_bits + 2)]
+        bits = viterbi_decode(soft)
     else:
-        bits = (soft[:n_bits] > 0).astype(int)
-    return Reception(bits, start, cfo, gains, equalised)
+        soft = soft[:n_bits]
+        bits = (soft > 0).astype(int)
+    return Reception(bits, start, cfo, gains, equalised, soft)
 
 
 # ANCHOR_END: receive

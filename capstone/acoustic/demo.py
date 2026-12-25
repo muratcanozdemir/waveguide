@@ -49,11 +49,13 @@ def run(
     rounds: int = 0,
 ):
     data = str(message).encode("utf-8")[:LIMIT]
-    rng = np.random.default_rng(int(seed))
+    noise = np.random.default_rng([int(seed), 1])
     recorded = []
 
     def channel(audio):
-        recorded.append(room(audio, rng, snr_db, reverb_ms / 1000, clock_ppm=clock_ppm))
+        same = np.random.default_rng(int(seed))  # the same echoes every time, and new noise
+        heard = room(audio, same, snr_db, reverb_ms / 1000, clock_ppm=clock_ppm, noise_rng=noise)
+        recorded.append(heard)
         return recorded[-1]
 
     got, turns = converse(data, channel, int(rounds), int(repeat))
@@ -78,7 +80,7 @@ def run(
         ],
         "facts": [
             ["Received", outcome],
-            ["Times sent again", str(len(recorded) // 2 if got.total else len(turns) - 1)],
+            ["Times sent again", str(len(turns) // 2)],
             ["Clock error corrected for", f"{got.clock_ppm:+.0f} ppm"],
             ["Length of the sound, all turns", f"{sum(map(len, turns)) / FS:.1f} s"],
         ],
