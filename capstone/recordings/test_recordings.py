@@ -67,3 +67,21 @@ def test_a_changed_file_is_refused(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="checksum"):
         files.fetch(wrong)
     assert not (tmp_path / "x").exists()
+
+
+def test_every_wifi_frame_off_the_cable_passes():
+    names = set()
+    for recording in files.WIFI_CABLE:
+        frames = run.wifi(fetched(recording))
+        assert len(frames) >= 17 and all(f.ok for f in frames), recording.name
+        names |= {f.frame.network for f in frames if f.frame.network}
+    assert names == {"AP3-5"}
+
+
+def test_wifi_frames_off_the_air_are_the_ones_the_author_captured():
+    passed = same = 0
+    for recording, listing in files.WIFI_AIR:
+        good = [f.psdu for f in run.wifi(fetched(recording)) if f.ok]
+        known = set(run.captured(fetched(listing)))
+        passed, same = passed + len(good), same + sum(p in known for p in good)
+    assert passed >= 60 and same >= passed - 1

@@ -13,6 +13,7 @@ from ft8.__main__ import read as read_wav
 from ft8.decoder import decode as decode_ft8
 from gps.acquisition import SAMPLE_RATE, acquire, contrast, excise
 from scipy.signal import resample_poly
+from wifi.receiver import receive as receive_wifi
 
 AMERICAN_EMPHASIS = 75e-6  # seconds
 GPS_SPREAD = 15_000  # Hz: the radio's own error adds to the Doppler shift
@@ -81,3 +82,26 @@ def ft8(wav, listing):
         if "~" in line:  # after it the message, and sometimes a country some spaces on
             reference.add(_without_hashes(re.split(r"\s{2,}", line.split("~")[1].strip())[0]))
     return decodes, reference, reference & {_without_hashes(d.text) for d in decodes}
+
+
+def captured(path) -> list[bytes]:
+    """The frames of a packet capture with radiotap headers, which are left off."""
+    data = path.read_bytes()
+    order = "little" if data[0] == 0xD4 else "big"
+    frames, at = [], 24
+    while at < len(data):
+        length = int.from_bytes(data[at + 8 : at + 12], order)
+        packet = data[at + 16 : at + 16 + length]
+        frames.append(packet[int.from_bytes(packet[2:4], "little") :])
+        at += 16 + length
+    return frames
+
+
+# ANCHOR: wifi
+def wifi(path):
+    """16-bit integers, I then Q, at 20 million samples a second, which is what the receiver wants."""
+    raw = np.fromfile(path, np.int16).astype(float)
+    return receive_wifi(raw[::2] + 1j * raw[1::2])
+
+
+# ANCHOR_END: wifi

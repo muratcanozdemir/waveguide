@@ -2,8 +2,9 @@
 
 The other receivers in this book are tested on signals the book makes itself, so they are
 tested against its own assumptions. Here four of them get samples that a radio took off the
-air: an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
-and amateurs calling one another in FT8. It uses the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
+air: Wi-Fi frames, an American FM station, an airliner near Sicily, the GPS sky over Castelldefels in Spain
+and amateurs calling one another in FT8. It uses
+the [Wi-Fi](capstone-wifi.md) receiver and the receivers of the [FM](capstone-fm.md), [aircraft](capstone-adsb.md) and
 [GPS](capstone-gps.md) capstones, and of [FT8](capstone-ft8.md).
 
 ## Run it
@@ -14,7 +15,7 @@ From the repository root:
 PYTHONPATH=implementations:capstone uv run python -m recordings
 ```
 
-The first run downloads about 27 MB into `~/.cache/waveguide/recordings`, or into the folder
+The first run downloads about 30 MB into `~/.cache/waveguide/recordings`, or into the folder
 named by `WAVEGUIDE_RECORDINGS`. There is no browser demo: the recordings are other people's
 work, and two of them come with no licence to pass them on, so they are fetched from where
 their authors put them and checked against a checksum.
@@ -33,13 +34,26 @@ GPS:
     PRN 23  Doppler   10875 Hz  contrast  44.7
     PRN 32  Doppler    6375 Hz  contrast  37.7
 FT8:
-    ft8-busy.wav: 25 read, 22 of WSJT-X's 24
-    ft8-websdr.wav: 29 read, 27 of WSJT-X's 29
+    ft8-busy.wav: 27 read, 24 of WSJT-X's 24
+    ft8-websdr.wav: 30 read, 28 of WSJT-X's 29
     ft8-quiet.wav: 4 read, 4 of WSJT-X's 5
+Wi-Fi:
+    wifi-6.dat: 20 of 20 frames pass
+    wifi-9.dat: 18 of 18 frames pass
+    wifi-12.dat: 20 of 20 frames pass
+    wifi-18.dat: 18 of 18 frames pass
+    wifi-24.dat: 19 of 19 frames pass, {'AP3-5'}
+    wifi-36.dat: 18 of 18 frames pass
+    wifi-48.dat: 17 of 17 frames pass, {'AP3-5'}
+    wifi-air-6.5.dat: 45 of 55 pass, 44 in the author's capture
+    wifi-air-19.5.dat: 5 of 10 pass, 5 in the author's capture
+    wifi-air-26.dat: 6 of 16 pass, 6 in the author's capture
+    wifi-air-65.dat: 4 of 8 pass, 4 in the author's capture
 ```
 
 | Recording | From | Samples |
 |---|---|---|
+| Wi-Fi, 11 short captures | the test files of OpenOFDM (Apache-2.0) [5] | 16-bit integers, 20 MHz |
 | FM, 4 s | the example file of PySDR [1] | complex floats, 250 kHz |
 | ADS-B, 0.18 s | the test file of dump1090 (BSD 3-clause) [2] | unsigned bytes, 2 MHz |
 | GPS, the first 1.1 s | the sample capture of GNSS-SDR [3] | 16-bit integers, 4 MHz |
@@ -120,3 +134,4 @@ satellites with their movement over a second.
 2. S. Sanfilippo, *dump1090*. [github.com/antirez/dump1090](https://github.com/antirez/dump1090)
 3. GNSS-SDR, "My first position fix". [gnss-sdr.org/my-first-fix](https://gnss-sdr.org/my-first-fix/)
 4. K. Goba, *ft8_lib*. [github.com/kgoba/ft8_lib](https://github.com/kgoba/ft8_lib)
+5. J. Shi, *OpenOFDM*. [github.com/open-sdr/openofdm](https://github.com/open-sdr/openofdm)
