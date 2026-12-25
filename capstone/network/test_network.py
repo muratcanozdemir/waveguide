@@ -71,6 +71,11 @@ def test_early_drops_keep_the_queue_short():
     assert late(early, 0) + late(early, 1) > 0.8 * BOTTLENECK
 
 
+def test_a_large_buffer_does_not_let_early_drop_queue_longer():
+    small, large = (run(seconds=30, discipline="early", places=p) for p in (30, 200))
+    assert large.queue.mean() < 1.2 * small.queue.mean()
+
+
 def test_a_fair_queue_drops_from_the_longest_line():
     queue = Fair(3, None)
     first, second = Packet(0, 0, "A", "B"), Packet(1, 0, "C", "D")
