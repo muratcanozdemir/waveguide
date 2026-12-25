@@ -61,6 +61,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [DSL modem](capstone-dsl.md) | 4, 5, 11, 13 | How megabits travel down a telephone line |
 | [5G cell search](capstone-cellsearch.md) | 8, 14, 16 | How a phone finds a cell and asks to be let in |
 | [Satellite link](capstone-satellite.md) | 9, 11, 14 | How a link copes with a satellite that crosses the sky in minutes |
+| [Reading Wi-Fi](capstone-wifi.md) | 7, 11, 14, 15 | How a receiver reads what real Wi-Fi equipment sends |
 
 ## Implementation language
 

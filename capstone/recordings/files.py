@@ -92,7 +92,120 @@ FT8 = (
         ),
     ),
 )
-ALL = (FM, ADSB, GPS, *(file for pair in FT8 for file in pair))
+_WIFI = "https://raw.githubusercontent.com/open-sdr/openofdm/2f0e0ba95385affa426dc11eba6effab37b8778b/testing_inputs/"
+
+# Wi-Fi off a cable, one rate to a file, 16-bit integers at 20 MHz (openofdm, Apache-2.0).
+WIFI_CABLE = (
+    Recording(
+        "wifi-6.dat",
+        _WIFI + "conducted/dot11a_6mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "a1d87a9f7f95f5348fb743de247c41e8ef0cd57cbf30b75cc505fb5c3f0ad3e6",
+        208_000,
+    ),
+    Recording(
+        "wifi-9.dat",
+        _WIFI + "conducted/dot11a_9mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "4b780045afedaa7b9136ae3a95b1b926a789d57a1f517846ae8ff9945f74071d",
+        144_000,
+    ),
+    Recording(
+        "wifi-12.dat",
+        _WIFI + "conducted/dot11a_12mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "9abc4fa46685668e0bc1cfc1d9ce594e4a7b709fb9288ce97d5739fa41e7ae66",
+        128_000,
+    ),
+    Recording(
+        "wifi-18.dat",
+        _WIFI + "conducted/dot11a_18mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "f0e25d5b474bfa1a40f05eda543b946633c5928f001581301f73ed4b6fe58a1d",
+        92_160,
+    ),
+    Recording(
+        "wifi-24.dat",
+        _WIFI + "conducted/dot11a_24mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "b7efde0af04cdbbe6e422d8c12483937753a0e56e3c4db68f2625ff2f7722fdc",
+        85_760,
+    ),
+    Recording(
+        "wifi-36.dat",
+        _WIFI + "conducted/dot11a_36mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "7e10e88cbb86c8a33cb3546861dca57b596d76196b357ffc0b191b5e5994bd95",
+        69_120,
+    ),
+    Recording(
+        "wifi-48.dat",
+        _WIFI + "conducted/dot11a_48mbps_qos_data_e4_90_7e_15_2a_16_e8_de_27_90_6e_42.dat",
+        "62670ed1369bd21723812f25679f630ee51bb946a324d843053a02a32042af32",
+        59_840,
+    ),
+)
+# Wi-Fi over the air, each with the frames the author's own adapter captured.
+WIFI_AIR = (
+    (
+        Recording(
+            "wifi-air-6.5.dat",
+            _WIFI + "radiated/dot11n_6.5mbps.dat",
+            "63bcda1ec868ebe7f482f460a040e0b08637c38d98a3153fcc27a3f3976c581f",
+            676_160,
+        ),
+        Recording(
+            "wifi-air-6.5.pcap",
+            _WIFI + "radiated/dot11n_6.5mbps.pcap",
+            "0313bfaca248310320cbdf3e08796d76746fd54ff57ef75154a4b8a13ab091b6",
+            46_306,
+        ),
+    ),
+    (
+        Recording(
+            "wifi-air-19.5.dat",
+            _WIFI + "radiated/dot11n_19.5mbps.dat",
+            "43d6499172c10bebc16ddc455c08e845e1b67d04106cdd74008a8f5ae0974548",
+            96_960,
+        ),
+        Recording(
+            "wifi-air-19.5.pcap",
+            _WIFI + "radiated/dot11n_19.5mbps.pcap",
+            "2c2b8cc465e6e73034d7ed0f75c6ccbb10c8d1c832c8dadd03c8a6fb7a8549bd",
+            23_320,
+        ),
+    ),
+    (
+        Recording(
+            "wifi-air-26.dat",
+            _WIFI + "radiated/dot11n_26mbps.dat",
+            "bffd1dc3ea2469edb08c40024973bb642898f67a2cfa81febd1d5fe39002be4c",
+            196_480,
+        ),
+        Recording(
+            "wifi-air-26.pcap",
+            _WIFI + "radiated/dot11n_26mbps.pcap",
+            "1d96715172c6945fcd346d17b7a59c8f05f33fb8e7c2158c3f7d7d414171994c",
+            23_463,
+        ),
+    ),
+    (
+        Recording(
+            "wifi-air-65.dat",
+            _WIFI + "radiated/dot11n_65mbps.dat",
+            "a43fe8da29f1c9741e4c635b97a685845a2431342e93c6699f44b8de7608502c",
+            64_320,
+        ),
+        Recording(
+            "wifi-air-65.pcap",
+            _WIFI + "radiated/dot11n_65mbps.pcap",
+            "1298e83c55611993364be17d68bcbd129643d0c26b9e9fcafbb9b0b68862b47f",
+            30_748,
+        ),
+    ),
+)
+ALL = (
+    FM,
+    ADSB,
+    GPS,
+    *(file for pair in FT8 for file in pair),
+    *WIFI_CABLE,
+    *(f for pair in WIFI_AIR for f in pair),
+)
 
 
 def folder() -> Path:

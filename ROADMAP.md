@@ -6,7 +6,7 @@ what the project can honestly claim with it.
 
 | Order | Project | Recording | Licence | Verdict |
 |---|---|---|---|---|
-| 1 | Real Wi-Fi (802.11a/g) | OpenOFDM test captures | Apache-2.0 (the repository's) | Go, data frames only |
+| 1 | Real Wi-Fi (802.11a/g) | OpenOFDM test captures | Apache-2.0 (the repository's) | Done |
 | 2 | Ship tracker (AIS) | Fort Smallwood, Maryland, on IQEngine | CC BY 4.0 | Go |
 | 3 | Pictures from space | NOAA 18 APT and ISS SSTV, on IQEngine | CC BY 4.0 and CC BY-SA | Go |
 | 4 | Passive radar | DVB-T and ships in Sendai, on IQEngine | CC BY 4.0 | Go, with digital TV and not FM |
@@ -22,8 +22,9 @@ The recordings are fetched when asked for and checked against a checksum, as the
   one 802.11a data frame at each rate from 6 to 48 Mbit/s, taken with a USRP N210 over a cable.
   `testing_inputs/radiated` holds 802.11n frames over the air, with packet captures.
 - **Can claim:** each frame's check sequence passes or does not; the rate, length and addresses.
-- **Cannot claim:** network names. No openly licensed recording of a beacon was found, so beacons
-  are tested only on frames the book makes. There is no 54 Mbit/s capture, and the 802.11a ones
+- **Cannot claim:** reading beacons off the air. No openly licensed recording of one was found, so beacons
+  are tested only on frames the book makes, though two probe responses do name a network. There is
+  no 54 Mbit/s capture, and the 802.11a ones
   went through a cable, not the air. 802.11n is out of scope.
 - **Licence:** the repository's licence is Apache-2.0; the captures carry no separate statement.
 

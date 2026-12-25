@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from recordings import run
-from recordings.files import ADSB, FM, FT8, GPS, fetch
+from recordings.files import ADSB, FM, FT8, GPS, WIFI_AIR, WIFI_CABLE, fetch
 
 
 def main(argv=None):
@@ -33,6 +33,22 @@ def main(argv=None):
     for wav, listing in FT8:
         decodes, reference, both = run.ft8(fetch(wav), fetch(listing))
         print(f"    {wav.name}: {len(decodes)} read, {len(both)} of WSJT-X's {len(reference)}")
+
+    print("Wi-Fi:")
+    for recording in WIFI_CABLE:
+        frames = run.wifi(fetch(recording))
+        good = [f for f in frames if f.ok]
+        names = {f.frame.network for f in good if f.frame.network}
+        print(
+            f"    {recording.name}: {len(good)} of {len(frames)} frames pass"
+            + (f", {names}" if names else "")
+        )
+    for recording, listing in WIFI_AIR:
+        frames = run.wifi(fetch(recording))
+        good = [f for f in frames if f.ok]
+        known = set(run.captured(fetch(listing)))
+        same = sum(f.psdu in known for f in good)
+        print(f"    {recording.name}: {len(good)} of {len(frames)} pass, {same} in the author's capture")
 
 
 if __name__ == "__main__":
