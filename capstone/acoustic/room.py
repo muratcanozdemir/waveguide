@@ -17,11 +17,15 @@ def room(
     clock_ppm: float = 0.0,
     gain: float = 0.3,
     silence_s: float = 0.2,
+    noise_rng=None,
 ):
     """What a microphone might record.
 
     The direct sound, then echoes that die away with time constant reverb_s; noise; an unknown
     quiet stretch at each end; and a recorder whose clock is fast or slow by clock_ppm.
+
+    rng draws the echoes and the quiet stretches, and the noise too unless noise_rng is given.
+    A generator seeded alike with its own noise_rng is the same room heard another time.
     """
     response = np.zeros(int(5 * reverb_s * FS) + 1)
     response[0] = 1.0
@@ -40,7 +44,7 @@ def room(
 
     loud = heard[np.abs(heard) > 0.01 * np.abs(heard).max()]
     noise = np.sqrt(np.mean(loud**2) * 10 ** (-snr_db / 10))
-    return heard + noise * rng.standard_normal(len(heard))
+    return heard + noise * (noise_rng or rng).standard_normal(len(heard))
 
 
 # ANCHOR_END: room

@@ -59,7 +59,7 @@ uv run python -m acoustic send notes.txt message.wav
 uv run python -m acoustic receive recording.wav notes-copy.txt --ask request.wav
 ```
 
-If packets are missing, play `request.wav` back to the sender, record it there, and answer with
+If anything is missing, play `request.wav` back to the sender, record it there, and answer with
 only those. Then give the receiver both recordings:
 
 ```sh
@@ -102,7 +102,9 @@ right [1]:
 ## Asking again
 
 The receiver can say what it lacks, in a packet of its own that names the numbers, and the
-sender sends only those. This is **selective repeat** [2]:
+sender sends only those. This is **selective repeat** [2]. If nothing at all passed there is
+nothing to name, and a request that names nothing asks for the whole file. The request is sent
+three times, since without it nothing changes:
 
 ```python
 {{#include ../capstone/acoustic/packets.py:request}}
@@ -110,6 +112,18 @@ sender sends only those. This is **selective repeat** [2]:
 
 ```python
 {{#include ../capstone/acoustic/link.py:again}}
+```
+
+## Adding up the copies
+
+A room's echoes spoil the same subcarriers every time, so a packet sent again the same way tends
+to fail again the same way. Each request therefore asks for the next **version**: the same coded
+bits, moved along to other subcarriers. The receiver keeps what it heard of every packet that
+failed, a strength for each coded bit, and adds the next copy to it before decoding. This is
+**Chase combining** [3]. Two copies that each fail can pass together:
+
+```python
+{{#include ../capstone/acoustic/link.py:combine}}
 ```
 
 ## Finding the packets
@@ -144,18 +158,19 @@ at their defaults: 25 dB of signal over noise, 4 ms of reverberation, no clock e
 With no correction, 300 ppm lost half the packets and 500 ppm all of them. Resampling loses none
 from −800 to 1000 ppm.
 
-Asking again, up to three times, in 30 rooms with a file of 10 packets. The last column is the
-time on the air against sending once:
+Asking again, up to three times, in 100 rooms with a file of 10 packets. Each room keeps its
+echoes from one turn to the next, and only the noise is new. The last columns are the time on the
+air, requests included, against sending once:
 
 | Condition | File arrives, sent once | With asking again | Time on the air |
 |---|---|---|---|
-| 5 dB | 0.83 | 0.93 | 1.3 |
-| 2 dB | 0.10 | 0.40 | 2.9 |
-| 8 ms echo | 0.77 | 0.73 | 1.7 |
-| 16 ms echo | 0.40 | 0.47 | 2.6 |
+| 5 dB | 0.77 | 1.00 | 1.1 |
+| 2 dB | 0.20 | 1.00 | 1.6 |
+| 8 ms echo | 0.80 | 1.00 | 1.2 |
+| 16 ms echo | 0.52 | 0.93 | 1.8 |
 
-Against noise it helps, because the noise is new each time. Against echo it hardly does: the
-room is the same, and the same packet, sent the same way, is spoiled the same way.
+Sending the same form again and keeping only whole copies, the file arrived in 0.69 of the rooms
+at 2 dB, 0.81 with 8 ms of echo and 0.54 with 16 ms.
 
 The rate is about 1.8 kbit/s: 1 KB takes about five seconds.
 
@@ -175,7 +190,8 @@ loudspeaker, microphone or echoes spoil.
 
 The tests in `capstone/acoustic/` send files through the simulated room with noise, echo, a
 quiet microphone and clock error; read back 8-bit, 44.1 kHz and stereo recordings; drown out
-one packet, ask for it again and get it; find and undo clock errors; and check that silence, noise and hopeless conditions are reported as failures.
+one packet, ask for it again and get it; add up copies that fail alone, in a room that keeps
+its echoes; find and undo clock errors; and check that silence, noise and hopeless conditions are reported as failures.
 
 ## Assumptions and choices
 
@@ -187,10 +203,11 @@ one packet, ask for it again and get it; find and undo clock errors; and check t
 ## Not implemented
 
 - Live playing and recording: it reads and writes WAV files.
-- Sending a spoiled packet in a different form the next time, or adding up the copies.
+- Adding up the copies made by `--repeat`, or sending them in different versions.
 - Adapting the rate to the room.
 
 ## References
 
 1. F. M. Gardner, "Interpolation in digital modems. I. Fundamentals", *IEEE Transactions on Communications*, vol. 41, pp. 501–507, 1993. [doi:10.1109/26.221081](https://doi.org/10.1109/26.221081)
 2. S. Lin, D. J. Costello and M. J. Miller, "Automatic-repeat-request error-control schemes", *IEEE Communications Magazine*, vol. 22, no. 12, pp. 5–17, 1984. [doi:10.1109/MCOM.1984.1091865](https://doi.org/10.1109/MCOM.1984.1091865)
+3. D. Chase, "Code combining: a maximum-likelihood decoding approach for combining an arbitrary number of noisy packets", *IEEE Transactions on Communications*, vol. 33, pp. 385–393, 1985. [doi:10.1109/TCOM.1985.1096314](https://doi.org/10.1109/TCOM.1985.1096314)

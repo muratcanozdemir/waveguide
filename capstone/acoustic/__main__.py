@@ -51,13 +51,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.command == "send":
-        only = None
+        only, version = None, 0
         if args.answer:
-            only = hear_request(read_wav(args.answer))
-            if only is None:
+            named = hear_request(read_wav(args.answer))
+            if named is None:
                 print("failed: no request was readable", file=sys.stderr)
                 return 1
-        audio = play(args.file.read_bytes(), args.repeat, only)
+            only, version = named[0] or None, named[1]  # naming nothing asks for it all
+        audio = play(args.file.read_bytes(), args.repeat, only, version)
         write_wav(args.wav, audio)
         print(f"{args.wav}: {len(audio) / FS:.1f} s of audio")
         return 0
@@ -65,7 +66,7 @@ def main(argv=None):
     if args.command == "receive":
         got = None
         for path in args.wav:
-            got = hear(read_wav(path), got and got.parts, got.total if got else 0)
+            got = hear(read_wav(path), got)
     else:
         text = b"Waves carry this sentence across a simulated room. " * 8
         sent = play(text)
@@ -76,8 +77,8 @@ def main(argv=None):
     if got.data is None:
         lost = f"packets {got.missing} of {got.total}" if got.total else "no packet was readable"
         print(f"failed: {lost}", file=sys.stderr)
-        if args.command == "receive" and args.ask and got.total:
-            write_wav(args.ask, ask(got.missing))
+        if args.command == "receive" and args.ask:
+            write_wav(args.ask, ask(got.missing, got.turn + 1))
             print(f"{args.ask}: play this to the sender", file=sys.stderr)
         return 1
     if args.command == "receive":
