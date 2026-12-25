@@ -10,7 +10,7 @@ what the project can honestly claim with it.
 | 2 | Ship tracker (AIS) | Fort Smallwood, Maryland, on IQEngine | CC BY 4.0 | Done |
 | 3 | Pictures from space | NOAA 18 APT and ISS SSTV, on IQEngine | CC BY 4.0 and CC BY-SA | Done |
 | 4 | Passive radar | DVB-T and ships in Sendai, on IQEngine | CC BY 4.0 | Done, with digital TV and not FM |
-| 5 | Learned receiver | none needed | not applicable | Go |
+| 5 | Learned receiver | none needed | not applicable | Done |
 | 6 | The whole stack at once | none needed | not applicable | Go, last |
 
 The recordings are fetched when asked for and checked against a checksum, as the

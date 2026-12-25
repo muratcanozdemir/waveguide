@@ -65,6 +65,7 @@ A capstone joins several stages into one working system, with its tests beside i
 | [Ship tracker](capstone-ais.md) | 7, 11, 15, 16 | How ships tell one another where they are |
 | [Pictures from space](capstone-pictures.md) | 6, 7, 9 | How a picture comes down from orbit |
 | [Passive radar](capstone-passive.md) | 3, 5, 9 | How a transmitter built for something else becomes a radar |
+| [A learned receiver](capstone-learned.md) | 8, 11, 13 | When a receiver learned from examples beats one designed from a model |
 
 ## Implementation language
 
