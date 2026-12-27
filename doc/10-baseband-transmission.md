@@ -24,7 +24,7 @@ A **line code** gives each bit a voltage pattern [1].
 | Manchester | low then high | high then low | a transition in every bit, no DC; 10 Mbit/s Ethernet |
 | AMI | $\pm 1$, alternating | 0 | no DC, and a broken alternation reveals an error |
 
-No DC matters when the line passes through a transformer or a capacitor. Faster links keep NRZ's bandwidth and get transitions from **scrambling** or from a **block code** such as 8b/10b, which sends each byte as a balanced 10-bit word.
+No DC matters when the line passes through a transformer or a capacitor. Faster links keep NRZ's bandwidth and get transitions from **scrambling** or from a **block code** such as 8b/10b, which sends each byte as a 10-bit word, chosen so that ones and zeros stay balanced over time.
 
 ## Pulses and intersymbol interference
 

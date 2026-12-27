@@ -57,7 +57,7 @@ The code approximates the integral by a sum times the grid step $dt$.
 
 **Differential equation.** For $\tau y'(t) + y(t) = x(t)$, take the Laplace transform: $(\tau s + 1)\, Y(s) = X(s)$, so $H(s) = 1/(\tau s + 1) = (1/\tau)/(s + 1/\tau)$. From the table in Stage 3, $h(t) = (1/\tau)\, e^{-t/\tau} u(t)$.
 
-An equation with feedback gives an infinite impulse response (**IIR**). Without feedback it gives a finite one (**FIR**), with $h[n]$ equal to the coefficients $b$.
+An equation with feedback usually gives an infinite impulse response (**IIR**). Without feedback it always gives a finite one (**FIR**), with $h[n]$ equal to the coefficients $b$.
 
 ## Causality and stability from h
 

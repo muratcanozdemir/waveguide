@@ -16,7 +16,7 @@ from cellsearch.sequences import zadoff_chu
 LENGTH = 839
 SPACING = 1.25e3  # Hz
 DURATION = 1 / SPACING  # 800 microseconds
-SHIFT = 119  # samples between preambles of one root: room for a cell of about 16 km
+SHIFT = 119  # samples between preambles of one root: room for a cell of about 17 km
 PREAMBLES = 64
 LIGHT = 299_792_458.0
 STEP = 16 * 64 / (2048 * 15e3 * 64)  # the timing advance's unit at 15 kHz, seconds (TS 38.213)

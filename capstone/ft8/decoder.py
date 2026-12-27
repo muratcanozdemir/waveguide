@@ -110,7 +110,7 @@ def _snr(magnitude, start, low, symbols):
     frames = np.clip(start + STEPS * np.arange(SYMBOLS), 0, len(magnitude) - 1)
     signal = np.mean(magnitude[frames, low + BINS * symbols] ** 2)
     noise = np.median(magnitude[frames] ** 2) / np.log(2)  # the median of noise power is ln 2 of its mean
-    bandwidth = FS / SYMBOL * 1.5  # of one symbol's rectangular window, roughly
+    bandwidth = FS / SYMBOL  # the noise bandwidth of one symbol's rectangular window
     return float(10 * np.log10(max(signal - noise, 1e-3 * noise) / noise * bandwidth / 2500))
 
 

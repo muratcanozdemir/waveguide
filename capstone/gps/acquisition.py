@@ -164,8 +164,8 @@ def acquire(
         score = float(grid[row, delay] / noise / threshold(looks, grid.size, false_alarm))
         power = float(grid[row, delay] - np.mean(grid))
         found.append(Search(prn, score > 1, float(dopplers[row]), int(delay), score, power, grid))
-    # The codes are not quite orthogonal: a strong satellite also answers to other codes, up
-    # to 14 dB down once Doppler shifts differ. Believe nothing that weak beside the strongest.
+    # The codes are not quite orthogonal: a strong satellite also answers to other codes, about
+    # 19 dB down once Doppler shifts differ. The floor is set well above that, for a margin.
     floor = max((s.power for s in found if s.found), default=0.0) * 10 ** (-CROSS_DB / 10)
     for s in found:
         s.found = s.found and s.power > floor

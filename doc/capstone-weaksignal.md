@@ -62,10 +62,10 @@ The tables below are its output.
 
 ## The message
 
-Thirteen characters from an alphabet of 42 fit in 71 bits. A 14-bit check is added, then a
-code that nearly doubles the length, and the result is sent three bits to a tone, eight tones
-6.25 Hz apart. Three **Costas arrays**, seven tones in an order that matches itself at no other
-shift [2], mark the start, middle and end:
+Thirteen characters from an alphabet of 42 fit in 71 bits, and are carried in a message of 77.
+A 14-bit check is added, then a code that nearly doubles the length, and the result is sent
+three bits to a tone, eight tones 6.25 Hz apart. Three **Costas arrays**, seven tones in an order that matches itself at no
+other shift [2], mark the start, middle and end:
 
 ```python
 {{#include ../capstone/weaksignal/message.py:tones}}

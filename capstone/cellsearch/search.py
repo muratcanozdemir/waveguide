@@ -85,7 +85,7 @@ def primary_search(samples, most: int = 4, offsets=OFFSETS):
 # ANCHOR: fraction
 def fine_offset(samples, start: int, coarse: float) -> float:
     """Each prefix repeats the symbol's end, SIZE samples later: the phase between the two is
-    the carrier's error, to within a subcarrier either way of the coarse value.
+    the carrier's error, provided the coarse value is within half a subcarrier of it.
     """
     total = 0j
     for symbol in range(4):
