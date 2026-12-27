@@ -118,10 +118,10 @@ A single 10 ms sum stops near 0.9 however strong the signal: those are the satel
 flipped near the middle.
 
 The codes' low cross-correlation holds when two satellites have the same Doppler shift. When
-they differ, a strong satellite shows up under other codes as much as 14 dB down, and at high
+they differ, a strong satellite shows up under other codes about 19 dB down, and at high
 strengths those peaks clear the noise threshold. So a peak more than 13 dB under the strongest
-is not believed. This is the **near–far problem**: a satellite that much weaker than another, say
-one behind a roof, is lost by this rule.
+is not believed, which leaves a margin. This is the **near–far problem**: a satellite that
+much weaker than another, say one behind a roof, is lost by this rule.
 
 ## Taking the strong ones out
 

@@ -220,7 +220,7 @@ leaves little but noise and uncovers a weaker one, that noise holds none, and th
   interleaving, and the broadcast channel is not scrambled a second time over its payload. The
   sequences and the block's layout are the standard's, but **a real phone could not read this
   message**, nor this receiver a real cell's.
-- The preambles use one cyclic shift spacing, for cells up to 16 km.
+- The preambles use one cyclic shift spacing, for cells up to about 17 km.
 
 ## Not implemented
 

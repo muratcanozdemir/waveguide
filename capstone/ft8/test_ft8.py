@@ -111,6 +111,15 @@ def test_several_stations_are_read_at_once():
         assert got[text].snr == pytest.approx(-12 + level, abs=4)
 
 
+@pytest.mark.parametrize("snr_db", [-15, -3])
+def test_the_reported_snr_is_the_one_in_2500_hz(snr_db):
+    errors = []
+    for seed in range(8):
+        audio = slot([(MESSAGES[0], 1000.0 + 37 * seed, 0.0, 0.0)], snr_db, np.random.default_rng(seed))
+        errors.append(decode(audio, 1)[0].snr - snr_db)
+    assert np.mean(errors) == pytest.approx(0, abs=1)
+
+
 def test_taking_out_the_strong_station_finds_the_one_under_it():
     sent = [(MESSAGES[0], 1000.0, 0.0, 20.0), (MESSAGES[1], 1015.0, 0.16, 0.0)]
     audio = slot(sent, -12, np.random.default_rng(3))
