@@ -6,6 +6,10 @@
 
 **Depends on:** Stage 1.
 
+> **Here for the sound?** Adding sines by hand is how a
+> [drawbar organ](https://muratcanozdemir.github.io/signalforge/05-drawbar-organ.html) makes its tones.
+> Signalforge builds one. To stay with telecommunications, read on.
+
 ## Checklist
 
 - [ ] Compute Fourier series coefficients of a periodic signal
