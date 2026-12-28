@@ -5,6 +5,10 @@ mono sound, then stereo, then the station's name. It joins the filters of Stage 
 sampling of Stage 6 to the carriers of Stage 7 and the noise of Stage 8. The broadcast here is
 made up, so no radio is needed.
 
+> **Here for the sound?** The same maths, at audio rates, is how an
+> [FM electric piano](https://muratcanozdemir.github.io/signalforge/01-electric-piano.html) is made.
+> Signalforge builds it, and other well-known synthesizers. To stay with radio, read on.
+
 ## Try it
 
 Listen to the two ears, weaken the station, and hear the hiss arrive in stereo long before it

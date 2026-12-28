@@ -6,6 +6,10 @@
 
 **Depends on:** Stage 4.
 
+> **Here for the sound?** A low-pass filter with feedback is the voice of a
+> [fat synth bass](https://muratcanozdemir.github.io/signalforge/02-synth-bass.html).
+> Signalforge builds it. To stay with telecommunications, read on.
+
 ## Checklist
 
 - [ ] Compute the frequency response of an FIR filter from its impulse response
