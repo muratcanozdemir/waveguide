@@ -6,6 +6,10 @@
 
 **Depends on:** Stages 3 and 5.
 
+> **Here for the sound?** Aliasing is what a digital
+> [overdrive pedal](https://muratcanozdemir.github.io/signalforge/08-overdrive.html) has to fight.
+> Signalforge builds one from its circuit. To stay with telecommunications, read on.
+
 ## Checklist
 
 - [ ] State the sampling theorem and the Nyquist rate
