@@ -5,6 +5,11 @@ cut into packets of 20 ms, sent over a noisy radio hop and a busy router, and pl
 time whether or not every packet made it. It joins the source coding of Stage 12 to the OFDM
 modem, the check sequences of Stage 15 and the queues of Stage 18.
 
+> **Here for the sound?** The vocoder that musicians use is this one's ancestor. Signalforge
+> builds a [vocoder](https://muratcanozdemir.github.io/signalforge/23-vocoder.html), and the
+> [vocal tract](https://muratcanozdemir.github.io/signalforge/22-vocal-tract.html) that the
+> linear-prediction filter stands for. To stay with telecommunications, read on.
+
 ## Try it
 
 Play what was said, then what was heard. Drop to the vocoder, lose packets, fill the router, or
